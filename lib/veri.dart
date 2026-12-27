@@ -1,4 +1,5 @@
 // İçerik yayından önce bir tarih öğretmenine kontrol ettirilmelidir.
+export 'kisiler_veri.dart';
 const kademeler = ['İlkokul', 'Ortaokul', 'Lise'];
 
 const aylar = [
@@ -146,52 +147,6 @@ Olay yaklasanOlay(DateTime t) {
       .where((o) => o.gun != null)
       .reduce((a, b) => uzaklik(a) <= uzaklik(b) ? a : b);
 }
-
-class Kisi {
-  const Kisi(this.ad, this.donem, this.unvan, this.hayat);
-  final String ad, donem, unvan, hayat;
-}
-
-const kisiler = [
-  Kisi('Mete Han', 'MÖ 3. yüzyıl', 'Hükümdar',
-      'Asya Hun Devleti’ni güçlendirdi. Ordudaki onlu düzen onunla anılır.'),
-  Kisi('Bilge Kağan', '683–734', 'Göktürk kağanı',
-      'Orhun Yazıtları onun döneminden kalan en önemli Türkçe belgelerdendir.'),
-  Kisi('Harezmi', 'yaklaşık 780–850', 'Matematikçi',
-      'Cebir üzerine eseriyle tanınır. “Algoritma” sözü onun adından gelir.'),
-  Kisi('Farabi', 'yaklaşık 872–950', 'Filozof',
-      'Mantık, felsefe ve müzik üzerine yazdı; “İkinci Öğretmen” diye anıldı.'),
-  Kisi('Biruni', '973–yaklaşık 1050', 'Bilgin',
-      'Astronomi ve coğrafyada çalıştı; Dünya’nın yarıçapını hesapladı.'),
-  Kisi('İbn Sina', '980–1037', 'Hekim ve filozof',
-      'Tıp Kanunu adlı eseri yüzyıllarca Doğu’da ve Batı’da okutuldu.'),
-  Kisi('Alp Arslan', '1029–1072', 'Selçuklu sultanı',
-      'Malazgirt Zaferi ile Anadolu’nun kapılarını Türklere açtı.'),
-  Kisi('Mevlana', '1207–1273', 'Düşünür ve şair',
-      'Mesnevi adlı eseriyle hoşgörü ve sevgi düşüncesini anlattı.'),
-  Kisi('Yunus Emre', 'yaklaşık 1238–1320', 'Halk şairi',
-      'Sade Türkçesiyle insan sevgisini şiirlerine taşıdı.'),
-  Kisi('Ali Kuşçu', '1403–1474', 'Gök bilimci',
-      'Semerkant’ta yetişti, İstanbul’da matematik ve astronomi okuttu.'),
-  Kisi('Fatih Sultan Mehmet', '1432–1481', 'Osmanlı padişahı',
-      'İstanbul’u fethetti; bilime ve sanata değer verdi.'),
-  Kisi('Piri Reis', 'yaklaşık 1470–1554', 'Denizci ve haritacı',
-      '1513 tarihli dünya haritası ve Kitab-ı Bahriye ile tanınır.'),
-  Kisi('Mimar Sinan', 'yaklaşık 1490–1588', 'Mimar',
-      'Süleymaniye ve Selimiye gibi eserlerle Osmanlı mimarisine damga vurdu.'),
-  Kisi('Kanuni Sultan Süleyman', '1494–1566', 'Osmanlı padişahı',
-      '46 yıl tahtta kaldı; kanunları düzenlemesiyle Kanuni diye anıldı.'),
-  Kisi('Evliya Çelebi', '1611–yaklaşık 1685', 'Gezgin',
-      'Gezdiği yerleri on ciltlik Seyahatname’sinde anlattı.'),
-  Kisi('Nene Hatun', '1857–1955', 'Kahraman',
-      '93 Harbi’nde Erzurum’un savunulmasında gösterdiği cesaretle anılır.'),
-  Kisi('Mehmet Akif Ersoy', '1873–1936', 'Şair',
-      'İstiklal Marşı’nın şairidir; şiirlerini Safahat’ta topladı.'),
-  Kisi('Mustafa Kemal Atatürk', '1881–1938', 'Cumhuriyet’in kurucusu',
-      'Millî Mücadele’ye önderlik etti ve Türkiye Cumhuriyeti’nin ilk cumhurbaşkanı oldu.'),
-  Kisi('Halide Edib Adıvar', '1884–1964', 'Yazar',
-      'Millî Mücadele’ye katıldı; romanları ve anılarıyla dönemi anlattı.'),
-];
 
 class Kissa {
   const Kissa(this.baslik, this.tur, this.metin, this.ders);

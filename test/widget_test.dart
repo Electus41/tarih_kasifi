@@ -7,6 +7,7 @@ import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
+import 'package:tarih_kasifi/kisiler.dart';
 import 'package:tarih_kasifi/muze_servisi.dart';
 import 'package:tarih_kasifi/veri.dart';
 import 'package:tarih_kasifi/wiki.dart';
@@ -267,6 +268,31 @@ void main() {
     const dizi = [(yil: 100, ad: 'a'), (yil: 200, ad: 'b')];
     expect(yerDogru(dizi, (yil: 150, ad: 'x'), 1), isTrue);
     expect(yerDogru(dizi, (yil: 150, ad: 'x'), 0), isFalse);
+  });
+
+  testWidgets('kişi aranır ve ayrıntılı anlatım açılır', (tester) async {
+    anlatimGetir = (ad) async => ['$ad için uzun anlatım'];
+    await ac(tester, ['Keşfet', 'İz Bırakanlar']);
+    await tester.enterText(find.byKey(const Key('kisiKutusu')), 'cezeri');
+    await tester.pump();
+    await tester.tap(find.text('Cezeri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Biliyor muydun?'), findsOneWidget);
+    await tester.tap(find.text('Devamını oku'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cezeri için uzun anlatım'), findsOneWidget);
+  });
+
+  test('kişi kayıtları tutarlı', () {
+    expect(kisiler.length, greaterThanOrEqualTo(90));
+    expect(kisiler.map((k) => k.ad).toSet().length, kisiler.length);
+    for (final s in kisiSatirlari) {
+      expect(s.split('|').length, 6, reason: s);
+    }
+    for (var i = 0; i < kategoriler.length; i++) {
+      expect(kisiler.any((k) => k.kategori == i), isTrue);
+    }
+    expect(anlatimAyikla('kısa\n${'a' * 100}'), ['a' * 100]);
   });
 
   test('tarih yazımı çözülür', () {

@@ -3,6 +3,7 @@ import 'durum.dart';
 import 'ortak.dart';
 import 'veri.dart';
 import 'gun.dart';
+import 'kisiler.dart';
 
 class KesfetEkrani extends StatefulWidget {
   const KesfetEkrani({super.key});
@@ -160,55 +161,6 @@ class _ZamanTuneliState extends State<ZamanTuneli> {
           const SizedBox(height: 14),
           for (final o in olaylar.where((o) => o.cag == cag))
             OlayKarti(olay: o),
-        ]),
-      );
-}
-
-class KisiSatiri extends StatelessWidget {
-  const KisiSatiri({super.key, required this.kisi});
-  final Kisi kisi;
-
-  @override
-  Widget build(BuildContext context) => Satir(
-        baslik: kisi.ad,
-        alt: '${kisi.unvan} • ${kisi.donem}',
-        ikon: Icons.person,
-        renk: kMurekkep,
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
-          builder: (_) => Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Expanded(
-                        child: Text(kisi.ad,
-                            style: const TextStyle(
-                                fontSize: 22, fontWeight: FontWeight.w800))),
-                    YildizDugmesi(kisi.ad),
-                  ]),
-                  Text('${kisi.unvan} • ${kisi.donem}',
-                      style: const TextStyle(color: kSoluk)),
-                  const SizedBox(height: 14),
-                  Text(kisi.hayat,
-                      style: const TextStyle(fontSize: 16, height: 1.5)),
-                ]),
-          ),
-        ),
-      );
-}
-
-class KisilerSayfasi extends StatelessWidget {
-  const KisilerSayfasi({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('İz Bırakanlar')),
-        body: Govde(cocuklar: [
-          for (final k in kisiler) KisiSatiri(kisi: k),
         ]),
       );
 }

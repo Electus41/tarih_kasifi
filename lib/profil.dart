@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ebeveyn.dart';
+import 'kisiler.dart';
 import 'ortak.dart';
 import 'veri.dart';
 import 'sayfalar.dart';
@@ -86,7 +87,7 @@ class ProfilEkrani extends StatelessWidget {
           children: const [
             Text('İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.'),
             SizedBox(height: 12),
-            Text('Günlük kayıtların kaynağı: Vikipedi (CC BY-SA 4.0).'),
+            Text('Günlük kayıtlar ve ayrıntılı anlatımlar: Vikipedi (CC BY-SA 4.0).'),
             Text('Müze verileri: © OpenStreetMap katkıcıları (ODbL).'),
           ],
         ),
