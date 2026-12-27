@@ -12,3 +12,6 @@ GitHub: `main` dalına gönderin, Settings > Pages > Source: GitHub Actions seç
 Android'de yayınlamadan önce `android/app/src/main/AndroidManifest.xml` içine INTERNET iznini ekleyin:
 
     <uses-permission android:name="android.permission.INTERNET"/>
+
+
+Canlı sürüm: https://electus41.github.io/tarih_kasifi/
