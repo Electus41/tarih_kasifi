@@ -232,36 +232,6 @@ const muzeler = <String, List<String>>{
   'Van': ['Van Müzesi'],
 };
 
-class Hikaye {
-  const Hikaye(this.baslik, this.sahneler);
-  final String baslik;
-  final List<(String, String)> sahneler; // resim adı, metin
-}
-
-const hikayeler = [
-  Hikaye('Fatih’in gemileri', [
-    ('kale', 'Genç padişah İstanbul’u almak istiyordu.'),
-    ('gemi', 'Haliç’in girişi zincirle kapalıydı.'),
-    ('dag', 'Gemiler karadan yürütülerek Haliç’e indirildi.'),
-    ('bayrak', '29 Mayıs 1453’te şehir fethedildi.'),
-  ]),
-  Hikaye('Meclis açılıyor', [
-    ('yol', 'Temsilciler yurdun dört yanından yola çıktı.'),
-    ('meclis', '23 Nisan 1920’de Ankara’da toplandılar.'),
-    ('cocuk', 'Bu gün sonradan çocuklara armağan edildi.'),
-  ]),
-  Hikaye('Yazının yolculuğu', [
-    ('tablet', 'Sümerler kil tabletlere işaretler çizdi.'),
-    ('kalem', 'İşaretler zamanla çivi yazısına dönüştü.'),
-    ('kitap', 'Yazı sayesinde bilgi kuşaktan kuşağa aktarıldı.'),
-  ]),
-  Hikaye('Sinan’ın ustalığı', [
-    ('kale', 'Sinan genç yaşta köprüler ve yapılar gördü.'),
-    ('cami', 'İstanbul’da Süleymaniye’yi yükseltti.'),
-    ('yildiz', 'Edirne’deki Selimiye’ye “ustalık eserim” dedi.'),
-  ]),
-];
-
 class Soru {
   const Soru(this.soru, this.dogru, this.yanlis1, this.yanlis2, this.yanlis3);
   final String soru, dogru, yanlis1, yanlis2, yanlis3;

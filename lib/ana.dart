@@ -4,6 +4,7 @@ import 'ortak.dart';
 import 'veri.dart';
 import 'wiki.dart';
 import 'gun.dart';
+import 'hikaye.dart';
 import 'sayfalar.dart';
 import 'oyunlar.dart';
 

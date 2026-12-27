@@ -3,6 +3,7 @@ import 'durum.dart';
 import 'ortak.dart';
 import 'veri.dart';
 import 'gun.dart';
+import 'hikaye.dart';
 import 'kisiler.dart';
 
 class KesfetEkrani extends StatefulWidget {
@@ -196,95 +197,4 @@ class KissaSayfasi extends StatelessWidget {
             ),
         ]),
       );
-}
-
-const _resimler = {
-  'kale': Icons.castle,
-  'gemi': Icons.sailing,
-  'dag': Icons.terrain,
-  'bayrak': Icons.flag,
-  'yol': Icons.route,
-  'meclis': Icons.account_balance,
-  'cocuk': Icons.child_care,
-  'tablet': Icons.grid_on,
-  'kalem': Icons.edit,
-  'kitap': Icons.auto_stories,
-  'cami': Icons.mosque,
-  'yildiz': Icons.auto_awesome,
-};
-
-class HikayeSayfasi extends StatefulWidget {
-  const HikayeSayfasi({super.key});
-
-  @override
-  State<HikayeSayfasi> createState() => _HikayeSayfasiState();
-}
-
-class _HikayeSayfasiState extends State<HikayeSayfasi> {
-  int h = 0, sahne = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final sahneler = hikayeler[h].sahneler;
-    final s = sahneler[sahne];
-    return Scaffold(
-      appBar: AppBar(title: const Text('Canlı Hikâyeler')),
-      body: Govde(cocuklar: [
-        Wrap(spacing: 8, runSpacing: 4, children: [
-          for (var i = 0; i < hikayeler.length; i++)
-            ChoiceChip(
-              label: Text(hikayeler[i].baslik),
-              selected: h == i,
-              onSelected: (_) => setState(() {
-                h = i;
-                sahne = 0;
-              }),
-            ),
-        ]),
-        const SizedBox(height: 16),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 600),
-          child: Container(
-            key: ValueKey('$h-$sahne'),
-            height: 340,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [kMurekkep, kMor]),
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 900),
-                    curve: Curves.elasticOut,
-                    builder: (_, t, c) => Transform.scale(scale: t, child: c),
-                    child: Icon(_resimler[s.$1], size: 130, color: kAltin),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(s.$2,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          color: Colors.white, fontSize: 19, height: 1.4)),
-                ]),
-          ),
-        ),
-        const SizedBox(height: 14),
-        LinearProgressIndicator(
-            value: (sahne + 1) / sahneler.length, color: kBakir),
-        const SizedBox(height: 14),
-        FilledButton(
-          onPressed: () =>
-              setState(() => sahne = (sahne + 1) % sahneler.length),
-          child: Text(sahne == sahneler.length - 1
-              ? 'Baştan izle'
-              : 'Sonraki sahne'),
-        ),
-      ]),
-    );
-  }
 }

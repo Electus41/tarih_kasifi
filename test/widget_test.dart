@@ -7,6 +7,7 @@ import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
+import 'package:tarih_kasifi/hikaye.dart';
 import 'package:tarih_kasifi/kisiler.dart';
 import 'package:tarih_kasifi/muze_servisi.dart';
 import 'package:tarih_kasifi/veri.dart';
@@ -293,6 +294,41 @@ void main() {
       expect(kisiler.any((k) => k.kategori == i), isTrue);
     }
     expect(anlatimAyikla('kısa\n${'a' * 100}'), ['a' * 100]);
+  });
+
+  testWidgets('hikâye baştan sona izlenip sorular çözülür', (tester) async {
+    await ac(tester, ['Keşfet', 'Canlı Hikâyeler', 'Yazının doğuşu']);
+    final h = hikayeler.first;
+    for (var i = 0; i < h.sahneler.length; i++) {
+      final dugme = find.text(
+          i == h.sahneler.length - 1 ? 'Sorulara geç' : 'Sonraki sahne');
+      await tester.ensureVisible(dugme);
+      await tester.tap(dugme);
+      await tester.pumpAndSettle();
+    }
+    for (final s in h.sorular) {
+      final dogru = find.text(s.split('|')[1]);
+      await tester.ensureVisible(dogru);
+      await tester.tap(dogru);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Devam'));
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('3 / 3 doğru'), findsOneWidget);
+  });
+
+  test('hikâye kayıtları tutarlı', () {
+    expect(hikayeler.map((h) => h.baslik).toSet().length, hikayeler.length);
+    for (final h in hikayeler) {
+      expect(h.sahneler.length, greaterThanOrEqualTo(7), reason: h.baslik);
+      for (final s in h.sahneler) {
+        expect(s.split('|').length, 4, reason: s);
+      }
+      for (final s in h.sorular) {
+        expect(s.split('|').length, 5, reason: s);
+      }
+    }
   });
 
   test('tarih yazımı çözülür', () {
