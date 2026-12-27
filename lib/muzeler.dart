@@ -103,6 +103,40 @@ class _IlSayfasiState extends State<IlSayfasi> {
         ]),
       );
 
+  /// Resmî listede olmayan internet kayıtları; ayrı ve uyarılı gösterilir.
+  Widget digerleri(List<OnayliMuze> resmi) => FutureBuilder<List<Muze>>(
+        future: istek,
+        builder: (context, s) {
+          if (s.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (s.hasError) {
+            return TextButton(
+              onPressed: () => setState(() {
+                istek = muzeGetir(widget.il);
+              }),
+              child: const Text('Diğer müzeler alınamadı. Tekrar dene'),
+            );
+          }
+          final diger = [
+            for (final m in s.data!)
+              if (!resmi.any((r) => ayniMuze(r.ad, m.ad, widget.il))) m,
+          ];
+          if (diger.isEmpty) return const SizedBox.shrink();
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 10),
+                  child: Text('Diğer kayıtlar (henüz doğrulanmadı)',
+                      style: TextStyle(
+                          color: kMurekkep, fontWeight: FontWeight.w700)),
+                ),
+                for (final m in diger) satir(m),
+              ]);
+        },
+      );
+
   Widget otomatikListe() => FutureBuilder<List<Muze>>(
             future: istek,
             builder: (context, s) {
@@ -148,9 +182,10 @@ class _IlSayfasiState extends State<IlSayfasi> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
-                      '${liste.muzeler.length} müze • son kontrol ${liste.kontrol}'),
+                      '${liste.muzeler.length} ${liste.tam ? 'müze' : 'resmî kayıt'} • son kontrol ${liste.kontrol}'),
                 ),
                 for (final m in liste.muzeler) onayliKart(m),
+                if (!liste.tam) digerleri(liste.muzeler),
               ]);
             },
           ),

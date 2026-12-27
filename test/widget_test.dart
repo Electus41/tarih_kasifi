@@ -142,6 +142,32 @@ void main() {
     expect(find.text('SEKA Kağıt Müzesi'), findsOneWidget);
   });
 
+  testWidgets('resmî listeli ilde diğer kayıtlar ayrı gösterilir',
+      (tester) async {
+    final veri = onayliCoz(File('assets/muzeler.json').readAsStringSync());
+    await ac(tester);
+    onayliGetir = () async => veri;
+    muzeGetir = (il) async => [(ad: 'Deneme Evi', konum: '3,4')];
+    await tester.tap(find.text('Müzeler'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('ilKutusu')), 'bartın');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bartın'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 resmî kayıt • son kontrol 28.12.2026'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Deneme Evi'), 300,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.text('Diğer kayıtlar (henüz doğrulanmadı)'), findsOneWidget);
+  });
+
+  test('veri dosyasındaki iller geçerli, tekrarlar tanınır', () {
+    final veri = onayliCoz(File('assets/muzeler.json').readAsStringSync());
+    expect(veri.keys.every(iller.contains), isTrue);
+    expect(ayniMuze('Arkeoloji Müzesi', 'Adana Arkeoloji Müzesi', 'Adana'),
+        isTrue);
+    expect(ayniMuze('Atatürk Müzesi', 'Atatürk Evi Müzesi', 'Adana'), isFalse);
+  });
+
   test('tarih yazımı çözülür', () {
     expect(tarihCoz('15.03'), (gun: 15, ay: 3, yil: null));
     expect(tarihCoz('29/5/1453'), (gun: 29, ay: 5, yil: 1453));

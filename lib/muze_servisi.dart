@@ -77,13 +77,15 @@ class OnayliMuze {
   final String ad, ilce, tur, adres, uyari, web;
 }
 
-typedef OnayliListe = ({String kontrol, List<OnayliMuze> muzeler});
+/// [tam] doğruysa il elle tek tek tarandı; yanlışsa yalnızca resmî listeler var.
+typedef OnayliListe = ({String kontrol, bool tam, List<OnayliMuze> muzeler});
 
 /// assets/muzeler.json içeriğini il adına göre çözer.
 Map<String, OnayliListe> onayliCoz(String metin) => {
       for (final il in (jsonDecode(metin) as Map<String, dynamic>).entries)
         il.key: (
           kontrol: il.value['kontrol'] as String,
+          tam: il.value['tam'] as bool? ?? false,
           muzeler: [
             for (final m in il.value['muzeler'] as List)
               OnayliMuze(
@@ -110,6 +112,22 @@ Future<Map<String, OnayliListe>> _onayliGetir() async {
     // Çevrimdışı ya da bozuk dosya: paketteki kopyaya geç.
   }
   return onayliCoz(await rootBundle.loadString('assets/muzeler.json'));
+}
+
+Set<String> _sozcukler(String ad, String il) => kucuk(ad)
+    .split(RegExp(r'[^a-zçğıöşü0-9]+'))
+    .where((s) =>
+        s.isNotEmpty &&
+        !const ['müze', 'müzesi', 'müzeleri', 've'].contains(s) &&
+        s != kucuk(il))
+    .toSet();
+
+/// İki yazım aynı müzeyi mi anlatıyor? (il adı ve "müzesi" sayılmaz)
+bool ayniMuze(String a, String b, String il) {
+  final x = _sozcukler(a, il), y = _sozcukler(b, il);
+  final az = x.length < y.length ? x : y, cok = x.length < y.length ? y : x;
+  if (az.length == cok.length) return az.containsAll(cok);
+  return az.length >= 2 && cok.containsAll(az);
 }
 
 // Testlerde sahte veri verebilmek için değiştirilebilir.
