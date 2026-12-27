@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'veri.dart';
 
@@ -63,3 +64,53 @@ Future<List<Muze>> _internettenGetir(String il) async {
 
 // Testlerde sahte veri verebilmek için değiştirilebilir.
 Future<List<Muze>> Function(String il) muzeGetir = _internettenGetir;
+
+/// Elle doğrulanmış kayıt.
+class OnayliMuze {
+  const OnayliMuze(
+      {required this.ad,
+      this.ilce = '',
+      this.tur = '',
+      this.adres = '',
+      this.uyari = '',
+      this.web = ''});
+  final String ad, ilce, tur, adres, uyari, web;
+}
+
+typedef OnayliListe = ({String kontrol, List<OnayliMuze> muzeler});
+
+/// assets/muzeler.json içeriğini il adına göre çözer.
+Map<String, OnayliListe> onayliCoz(String metin) => {
+      for (final il in (jsonDecode(metin) as Map<String, dynamic>).entries)
+        il.key: (
+          kontrol: il.value['kontrol'] as String,
+          muzeler: [
+            for (final m in il.value['muzeler'] as List)
+              OnayliMuze(
+                ad: m['ad'] as String,
+                ilce: m['ilce'] as String? ?? '',
+                tur: m['tur'] as String? ?? '',
+                adres: m['adres'] as String? ?? '',
+                uyari: m['uyari'] as String? ?? '',
+                web: m['web'] as String? ?? '',
+              ),
+          ],
+        ),
+    };
+
+/// Güncel dosyayı GitHub'dan alır; olmazsa uygulamayla gelen kopyayı kullanır.
+Future<Map<String, OnayliListe>> _onayliGetir() async {
+  try {
+    final y = await http
+        .get(Uri.parse(
+            'https://raw.githubusercontent.com/Electus41/tarih_kasifi/main/assets/muzeler.json'))
+        .timeout(const Duration(seconds: 8));
+    if (y.statusCode == 200) return onayliCoz(utf8.decode(y.bodyBytes));
+  } catch (_) {
+    // Çevrimdışı ya da bozuk dosya: paketteki kopyaya geç.
+  }
+  return onayliCoz(await rootBundle.loadString('assets/muzeler.json'));
+}
+
+// Testlerde sahte veri verebilmek için değiştirilebilir.
+Future<Map<String, OnayliListe>> Function() onayliGetir = _onayliGetir;

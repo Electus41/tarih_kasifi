@@ -43,6 +43,9 @@ class IlSayfasi extends StatefulWidget {
 }
 
 class _IlSayfasiState extends State<IlSayfasi> {
+  late Future<OnayliListe?> onayli =
+      onayliGetir().then((m) => m[widget.il]);
+  // Yalnızca doğrulanmış listesi olmayan illerde çağrılır.
   late Future<List<Muze>> istek = muzeGetir(widget.il);
 
   Future<void> haritadaAc(String konum) => launchUrl(
@@ -68,14 +71,39 @@ class _IlSayfasiState extends State<IlSayfasi> {
     ];
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('${widget.il} Müzeleri')),
-        body: Govde(cocuklar: [
-          const Text('Gitmeden önce müzenin açık olduğunu kontrol et.',
-              style: TextStyle(color: kSoluk, fontSize: 12)),
-          const SizedBox(height: 10),
-          FutureBuilder<List<Muze>>(
+  Widget onayliKart(OnayliMuze m) => Kart(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(m.ad,
+              style: const TextStyle(
+                  color: kMurekkep,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16)),
+          const SizedBox(height: 4),
+          Text([m.ilce, m.tur, m.adres].where((s) => s.isNotEmpty).join(' • '),
+              style: const TextStyle(color: kSoluk, fontSize: 13)),
+          if (m.uyari.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(m.uyari, style: const TextStyle(color: kBakir)),
+            ),
+          Wrap(spacing: 8, children: [
+            TextButton.icon(
+              onPressed: () => haritadaAc('${m.ad}, ${m.ilce} ${widget.il}'),
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Harita'),
+            ),
+            if (m.web.isNotEmpty)
+              TextButton.icon(
+                onPressed: () => launchUrl(Uri.parse(m.web),
+                    mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Kaynak'),
+              ),
+          ]),
+        ]),
+      );
+
+  Widget otomatikListe() => FutureBuilder<List<Muze>>(
             future: istek,
             builder: (context, s) {
               if (s.connectionState != ConnectionState.done) {
@@ -94,9 +122,35 @@ class _IlSayfasiState extends State<IlSayfasi> {
                 ] else
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: Text('${liste.length} müze'),
+                    child: Text('${liste.length} müze • henüz doğrulanmadı'),
                   ),
                 for (final m in liste) satir(m),
+              ]);
+            },
+          );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('${widget.il} Müzeleri')),
+        body: Govde(cocuklar: [
+          const Text('Gitmeden önce müzenin açık olduğunu kontrol et.',
+              style: TextStyle(color: kSoluk, fontSize: 12)),
+          const SizedBox(height: 10),
+          FutureBuilder<OnayliListe?>(
+            future: onayli,
+            builder: (context, o) {
+              if (o.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final liste = o.data;
+              if (liste == null) return otomatikListe();
+              return Column(children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                      '${liste.muzeler.length} müze • son kontrol ${liste.kontrol}'),
+                ),
+                for (final m in liste.muzeler) onayliKart(m),
               ]);
             },
           ),

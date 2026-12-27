@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,7 @@ Future<void> ac(WidgetTester tester, [List<String> yol = const []]) async {
   SharedPreferences.setMockInitialValues({});
   vikiGetir =
       (ay, gun, tur) async => [(yil: 1915, metin: '${tur.ad} $gun.$ay')];
+  onayliGetir = () async => {};
   tester.view.physicalSize = const Size(600, 3000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -59,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kocaeli Deneme Müzesi'), findsOneWidget);
     expect(find.text('Kocaeli Müzesi'), findsOneWidget);
-    expect(find.text('2 müze'), findsOneWidget);
+    expect(find.text('2 müze • henüz doğrulanmadı'), findsOneWidget);
   });
 
   testWidgets('yarışmada doğru cevap 10 puan verir', (tester) async {
@@ -122,6 +124,22 @@ void main() {
     expect(liste.map((m) => m.ad), ['Basın Müzesi', 'Saat Müzesi']);
     expect(liste.first.konum, '3,4');
     expect(iller.length, 81);
+  });
+
+  testWidgets('doğrulanmış il listesi kendi kayıtlarını gösterir',
+      (tester) async {
+    final veri = onayliCoz(File('assets/muzeler.json').readAsStringSync());
+    await ac(tester);
+    onayliGetir = () async => veri;
+    await tester.tap(find.text('Müzeler'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('ilKutusu')), 'kocaeli');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kocaeli'));
+    await tester.pumpAndSettle();
+    expect(veri['Kocaeli']!.muzeler.length, 16);
+    expect(find.text('16 müze • son kontrol 28.12.2026'), findsOneWidget);
+    expect(find.text('SEKA Kağıt Müzesi'), findsOneWidget);
   });
 
   test('tarih yazımı çözülür', () {

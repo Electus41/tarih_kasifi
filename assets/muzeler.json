@@ -1,0 +1,108 @@
+{
+ "Kocaeli": {
+  "kontrol": "28.12.2026",
+  "muzeler": [
+   {
+    "ad": "Kocaeli Arkeoloji Müzesi",
+    "ilce": "İzmit",
+    "tur": "Bakanlık",
+    "adres": "Kozluk Mah., İstasyon Cd. No:5",
+    "web": "https://kocaeli.ktb.gov.tr/TR-398914/muzeler.html"
+   },
+   {
+    "ad": "Atatürk, Redif ve Etnografya Müzesi",
+    "ilce": "İzmit",
+    "tur": "Bakanlık",
+    "web": "https://kocaeli.ktb.gov.tr/TR-398914/muzeler.html"
+   },
+   {
+    "ad": "Kasr-ı Hümayun Saray Müzesi (Av Köşkü)",
+    "ilce": "İzmit",
+    "tur": "Bakanlık",
+    "web": "https://kocaeli.ktb.gov.tr/TR-398914/muzeler.html"
+   },
+   {
+    "ad": "Osman Hamdi Bey Müzesi",
+    "ilce": "Gebze",
+    "tur": "Bakanlık",
+    "adres": "Eskihisar Mah.",
+    "uyari": "Restorasyon nedeniyle kapalı olduğu bildiriliyor.",
+    "web": "https://kvmgm.ktb.gov.tr/TR-44115/kocaeli-muze-mudurlugu.html"
+   },
+   {
+    "ad": "SEKA Kağıt Müzesi",
+    "ilce": "İzmit",
+    "tur": "Belediye",
+    "adres": "Kozluk Mah., Mehmet Ali Kağıtçı Sk. No:77",
+    "web": "https://sekakagitmuzesi.com/"
+   },
+   {
+    "ad": "Selim Sırrı Paşa Konağı",
+    "ilce": "İzmit",
+    "tur": "Belediye",
+    "adres": "Hacıhasan Mah., Sırrı Paşa Cd. No:18",
+    "web": "https://www.kocaelimuze.com/muzeler/selim-sirri-pasa-konagi/"
+   },
+   {
+    "ad": "Fotoğraf Teknolojileri Müzesi",
+    "ilce": "İzmit",
+    "tur": "Belediye",
+    "web": "https://www.kocaelimuze.com/muzeler/"
+   },
+   {
+    "ad": "Mevlevi Evi",
+    "ilce": "İzmit",
+    "tur": "Belediye",
+    "web": "https://www.kocaelimuze.com/muzeler/"
+   },
+   {
+    "ad": "Thököly İmre Anı Evi (Macar Evi)",
+    "ilce": "İzmit",
+    "tur": "Belediye",
+    "web": "https://www.kocaelimuze.com/"
+   },
+   {
+    "ad": "Kocaeli Yerel Kültür Müzesi",
+    "ilce": "İzmit",
+    "tur": "Belediye",
+    "adres": "Çukurbağ Mah., Bahariye Cd. No:94",
+    "web": "https://www.kulturportali.gov.tr/turkiye/kocaeli/gezilecekyer/yerel-kultur-muzesi"
+   },
+   {
+    "ad": "Atatürk ve Milli Mücadele Anı Müzesi",
+    "ilce": "İzmit",
+    "tur": "Özel",
+    "web": "https://kvmgm.ktb.gov.tr/TR-135633/ozel-muzeler.html"
+   },
+   {
+    "ad": "İzmit Oyuncak Müzesi",
+    "ilce": "İzmit",
+    "tur": "Özel",
+    "web": "https://kvmgm.ktb.gov.tr/TR-135633/ozel-muzeler.html"
+   },
+   {
+    "ad": "Hattat Ali Vasfi İzmidi Hüsn-i Hat Müzesi",
+    "ilce": "Gölcük",
+    "tur": "Özel",
+    "web": "https://kvmgm.ktb.gov.tr/TR-135633/ozel-muzeler.html"
+   },
+   {
+    "ad": "Kartepe Çerkez Müzesi",
+    "ilce": "Kartepe",
+    "tur": "Özel",
+    "web": "https://kvmgm.ktb.gov.tr/TR-135633/ozel-muzeler.html"
+   },
+   {
+    "ad": "Osmanlı Günlük Yaşam Müzesi",
+    "ilce": "Kartepe",
+    "tur": "Özel",
+    "web": "https://kvmgm.ktb.gov.tr/TR-135633/ozel-muzeler.html"
+   },
+   {
+    "ad": "TCG Gayret Müze Gemisi",
+    "tur": "Gemi müze",
+    "web": "https://www.kocaeligazetesi.com.tr/haber/28249996/kocaeli-muzeleri-giris-ucretleri-ve-tur-rehberi-kultur-turu-plani"
+   }
+  ]
+ }
+}
