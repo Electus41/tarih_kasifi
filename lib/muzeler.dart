@@ -144,7 +144,7 @@ class _IlSayfasiState extends State<IlSayfasi> {
               }
               final liste = o.data;
               if (liste == null) return otomatikListe();
-              return Column(children: [
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
