@@ -137,8 +137,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kocaeli'));
     await tester.pumpAndSettle();
-    expect(veri['Kocaeli']!.muzeler.length, 16);
-    expect(find.text('16 müze • son kontrol 28.12.2026'), findsOneWidget);
+    expect(veri['Kocaeli']!.muzeler.length, 17);
+    expect(find.text('17 müze • son kontrol 28.12.2026'), findsOneWidget);
     expect(find.text('SEKA Kağıt Müzesi'), findsOneWidget);
   });
 
