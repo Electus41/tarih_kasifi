@@ -1,205 +1,180 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'veri.dart';
 
-// Düzen Yıllık Planlama projesinden, renkler tarih temasına göre.
-const kVurgu = Color(0xFFE0B45C); // eski altın
-const kBar = Color(0xFF17110E); // koyu mürekkep
-const kZemin = Color(0xFF3A1F1C); // bordo
-const kKart = Color(0xFF261B17); // deri kahvesi
-const kParsomen = Color(0xFFF1E3C6);
+const kMurekkep = Color(0xFF14213D);
+const kKagit = Color(0xFFFBF6EC);
+const kBakir = Color(0xFFC8553D);
+const kAltin = Color(0xFFE9A23B);
+const kYesil = Color(0xFF0F766E);
+const kMor = Color(0xFF6D4C91);
+const kSoluk = Color(0xFF6B7280);
 
-class Durum extends ChangeNotifier {
-  int puan = 0, soru = 0, kademe = 1;
-  int? secim;
-  SharedPreferences? _kayit;
+ThemeData tema() => ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+          seedColor: kYesil, primary: kMurekkep, surface: kKagit),
+      scaffoldBackgroundColor: kKagit,
+      appBarTheme: const AppBarTheme(
+          backgroundColor: kKagit,
+          foregroundColor: kMurekkep,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          titleTextStyle: TextStyle(
+              color: kMurekkep, fontSize: 19, fontWeight: FontWeight.w800)),
+      navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: kAltin.withValues(alpha: 0.3)),
+      inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none)),
+    );
 
-  Future<void> yukle() async {
-    final k = await SharedPreferences.getInstance();
-    _kayit = k;
-    puan = k.getInt('puan') ?? 0;
-    soru = k.getInt('soru') ?? 0;
-    kademe = k.getInt('kademe') ?? 1;
-    notifyListeners();
-  }
+/// Pusula biçimindeki uygulama logosu (web ikonlarıyla aynı çizim).
+class Logo extends StatelessWidget {
+  const Logo({super.key, this.boyut = 40});
+  final double boyut;
 
-  void _kaydet() {
-    _kayit?.setInt('puan', puan);
-    _kayit?.setInt('soru', soru);
-    _kayit?.setInt('kademe', kademe);
-    notifyListeners();
-  }
-
-  void puanEkle(int p) {
-    puan += p;
-    _kaydet();
-  }
-
-  void kademeSec(int k) {
-    kademe = k;
-    _kaydet();
-  }
-
-  void cevapla(int yil) {
-    if (secim != null || soru >= olaylar.length) return;
-    secim = yil;
-    if (yil == olaylar[soru].yil) puan += 10;
-    _kaydet();
-  }
-
-  void sonraki() {
-    soru++;
-    secim = null;
-    _kaydet();
-  }
-
-  void bastan() {
-    soru = 0;
-    secim = null;
-    _kaydet();
-  }
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(boyut), painter: _LogoCizer());
 }
 
-PreferredSizeWidget ustBar(String baslik, Durum durum) => AppBar(
-      title: Row(children: [
-        const CircleAvatar(
-          radius: 17,
-          backgroundColor: kParsomen,
-          child: Icon(Icons.history_edu, color: kZemin, size: 21),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(baslik,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        ),
-      ]),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: ListenableBuilder(
-            listenable: durum,
-            builder: (_, __) => Chip(
-              backgroundColor: kKart,
-              avatar: const Icon(Icons.star, color: kVurgu),
-              label: Text('${durum.puan}'),
-            ),
+class _LogoCizer extends CustomPainter {
+  @override
+  void paint(Canvas c, Size size) {
+    c.scale(size.width / 100);
+    Paint boya(Color r) => Paint()
+      ..color = r
+      ..isAntiAlias = true;
+    c.drawRRect(
+        RRect.fromLTRBR(0, 0, 100, 100, const Radius.circular(24)),
+        boya(kMurekkep));
+    c.drawCircle(
+        const Offset(50, 50),
+        34,
+        boya(kAltin)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.5);
+    void ucgen(List<Offset> n, Color r) =>
+        c.drawPath(Path()..addPolygon(n, true), boya(r));
+    Offset kutup(double aci, double u) =>
+        Offset(50 + u * cos(aci), 50 + u * sin(aci));
+    for (var i = 0; i < 4; i++) {
+      final t = pi / 4 + i * pi / 2;
+      ucgen([kutup(t, 27), kutup(t + 1.2, 8), kutup(t - 1.2, 8)], kAltin);
+    }
+    ucgen(const [Offset(50, 9), Offset(61, 50), Offset(39, 50)], kBakir);
+    ucgen(const [Offset(50, 91), Offset(39, 50), Offset(61, 50)], kKagit);
+    ucgen(const [Offset(9, 50), Offset(50, 42), Offset(50, 58)], kAltin);
+    ucgen(const [Offset(91, 50), Offset(50, 58), Offset(50, 42)], kAltin);
+    c.drawCircle(const Offset(50, 50), 6, boya(kMurekkep));
+    c.drawCircle(const Offset(50, 50), 2.5, boya(kKagit));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Telefon düzeni; geniş ekranda ortalanır.
+class Govde extends StatelessWidget {
+  const Govde({super.key, required this.cocuklar});
+  final List<Widget> cocuklar;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                children: cocuklar),
           ),
         ),
-      ],
-    );
+      );
+}
 
-// Telefon düzeni, geniş ekranda ortalanır.
-Widget sayfa(List<Widget> cocuklar) => Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
-        child: ListView(padding: const EdgeInsets.all(16), children: cocuklar),
-      ),
-    );
+class Kart extends StatelessWidget {
+  const Kart(
+      {super.key, required this.child, this.onTap, this.renk = Colors.white});
+  final Widget child;
+  final VoidCallback? onTap;
+  final Color renk;
 
-Widget satir({
-  required String baslik,
-  required String alt,
-  required IconData ikon,
-  required Color renk,
-  VoidCallback? onTap,
-}) =>
-    Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: kKart,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Material(
+          color: renk,
+          elevation: 1,
+          shadowColor: kMurekkep.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(padding: const EdgeInsets.all(16), child: child),
+          ),
         ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                    color: renk.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10)),
-                child: Icon(ikon, color: renk, size: 26),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(baslik,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 15)),
-                      const SizedBox(height: 2),
-                      Text(alt,
-                          style: const TextStyle(
-                              fontSize: 11, color: Colors.white60)),
-                    ]),
-              ),
-              if (onTap != null)
-                const Icon(Icons.arrow_forward_ios,
-                    size: 16, color: Colors.white54),
+      );
+}
+
+class Satir extends StatelessWidget {
+  const Satir(
+      {super.key,
+      required this.baslik,
+      required this.alt,
+      required this.ikon,
+      this.renk = kYesil,
+      this.onTap,
+      this.son});
+  final String baslik, alt;
+  final IconData ikon;
+  final Color renk;
+  final VoidCallback? onTap;
+  final Widget? son;
+
+  @override
+  Widget build(BuildContext context) => Kart(
+        onTap: onTap,
+        child: Row(children: [
+          CircleAvatar(
+              backgroundColor: renk.withValues(alpha: 0.13),
+              child: Icon(ikon, color: renk)),
+          const SizedBox(width: 14),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(baslik,
+                  style: const TextStyle(
+                      color: kMurekkep,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15)),
+              const SizedBox(height: 2),
+              Text(alt,
+                  style: const TextStyle(color: kSoluk, fontSize: 13)),
             ]),
           ),
-        ),
-      ),
-    );
-
-Widget olayKarti(Olay o, int kademe) => Card(
-      color: kKart,
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: kVurgu.withValues(alpha: 0.25)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: kVurgu.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: kVurgu.withValues(alpha: 0.5)),
-            ),
-            child: Text('${o.yil}',
-                style: const TextStyle(
-                    color: kVurgu,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
-          ),
-          const SizedBox(height: 8),
-          Text(o.baslik,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text('${o.gun} ${aylar[o.ay - 1]} ${o.yil}',
-              style: const TextStyle(color: kParsomen, fontSize: 12)),
-          const SizedBox(height: 4),
-          Text(o.metinler[kademe],
-              style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          if (son != null) son!,
+          if (son == null && onTap != null)
+            const Icon(Icons.chevron_right, color: kSoluk),
         ]),
-      ),
-    );
+      );
+}
 
-Widget sayac(String deger, String ad, Color renk) => Expanded(
-      child: Column(children: [
-        Text(deger,
-            style: TextStyle(
-                color: renk, fontSize: 22, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        Text(ad, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-      ]),
-    );
+class Baslik extends StatelessWidget {
+  const Baslik(this.yazi, {super.key});
+  final String yazi;
 
-Widget ayrac() => Container(height: 30, width: 1, color: Colors.white24);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 14, bottom: 10),
+        child: Text(yazi,
+            style: const TextStyle(
+                color: kMurekkep, fontSize: 18, fontWeight: FontWeight.w800)),
+      );
+}
 
-Widget baslikYazi(String s) => Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
-      child: Text(s,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-    );
+void git(BuildContext context, Widget sayfa) =>
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => sayfa));

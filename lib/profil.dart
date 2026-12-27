@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'durum.dart';
+import 'ortak.dart';
+import 'veri.dart';
+import 'sayfalar.dart';
+
+class ProfilEkrani extends StatelessWidget {
+  const ProfilEkrani({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Kapsam.of(context);
+    final sonraki = d.sonrakiRozet;
+    return Govde(cocuklar: [
+      const Baslik('Profilim'),
+      Kart(
+        child: Column(children: [
+          Icon(d.rozet.ikon, size: 56, color: kAltin),
+          Text(d.rozet.ad,
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text('${d.puan} puan • ${d.seri} günlük seri'),
+          if (sonraki != null) ...[
+            const SizedBox(height: 12),
+            LinearProgressIndicator(value: d.puan / sonraki.puan, color: kYesil),
+            const SizedBox(height: 6),
+            Text('Sıradaki rozet: ${sonraki.ad} (${sonraki.puan} puan)',
+                style: const TextStyle(color: kSoluk, fontSize: 12)),
+          ],
+        ]),
+      ),
+      const Baslik('Okul kademem'),
+      SegmentedButton<int>(
+        segments: [
+          for (var i = 0; i < kademeler.length; i++)
+            ButtonSegment(value: i, label: Text(kademeler[i])),
+        ],
+        selected: {d.kademe},
+        onSelectionChanged: (s) => d.kademeSec(s.first),
+      ),
+      const Baslik('Kaydettiklerim'),
+      if (d.favoriler.isEmpty)
+        const Text('Olay ve kişilerdeki yer imi simgesine dokunarak kaydet.',
+            style: TextStyle(color: kSoluk)),
+      for (final o in olaylar.where((o) => d.favoriler.contains(o.baslik)))
+        OlayKarti(olay: o),
+      for (final k in kisiler.where((k) => d.favoriler.contains(k.ad)))
+        KisiSatiri(kisi: k),
+      const Baslik('Uygulama'),
+      Satir(
+        baslik: 'Hakkında',
+        alt: 'Tarih Kâşifi 0.2',
+        ikon: Icons.info_outline,
+        onTap: () => showAboutDialog(
+          context: context,
+          applicationName: 'Tarih Kâşifi',
+          applicationVersion: '0.2',
+          applicationIcon: const Logo(),
+          children: const [
+            Text('İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.'),
+            SizedBox(height: 12),
+            Text('Günlük kayıtların kaynağı: Vikipedi (CC BY-SA 4.0).'),
+          ],
+        ),
+      ),
+    ]);
+  }
+}

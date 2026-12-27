@@ -1,73 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/oyunlar.dart';
+import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/veri.dart';
 import 'package:tarih_kasifi/wiki.dart';
 
-Future<void> ac(WidgetTester tester, [String? modul]) async {
+Future<void> ac(WidgetTester tester, [List<String> yol = const []]) async {
   SharedPreferences.setMockInitialValues({});
-  vikiGetir = (ay, gun) async => [(yil: 1915, metin: 'Deneme $gun.$ay')];
-  tester.view.physicalSize = const Size(600, 2400);
+  vikiGetir =
+      (ay, gun, tur) async => [(yil: 1915, metin: '${tur.ad} $gun.$ay')];
+  tester.view.physicalSize = const Size(600, 3000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(const TarihApp());
   await tester.pumpAndSettle();
-  if (modul != null) {
-    await tester.tap(find.text(modul));
+  for (final adim in yol) {
+    await tester.tap(find.text(adim));
     await tester.pumpAndSettle();
   }
 }
 
 void main() {
-  testWidgets('kademe seçimi önerileri değiştirir', (tester) async {
+  testWidgets('ana sayfa sade: tek olay ve kaynak yazısı yok', (tester) async {
     await ac(tester);
-    await tester.tap(find.text('İlkokul'));
-    await tester.pumpAndSettle();
-    expect(find.text('İlkokul için önerilenler'), findsOneWidget);
-  });
-
-  testWidgets('fetih araması olayı bulur', (tester) async {
-    await ac(tester, 'Kelime Ara');
-    await tester.enterText(find.byType(TextField), 'fetih');
-    await tester.pump();
-    expect(find.text('İstanbul’un Fethi'), findsOneWidget);
-  });
-
-  testWidgets('doğru cevap 10 puan verir', (tester) async {
-    await ac(tester, 'Yıl Bulmacası');
-    await tester.tap(find.text('${olaylar.first.yil}'));
-    await tester.pump();
-    expect(find.text('10'), findsOneWidget);
-  });
-
-  testWidgets('müze ile göre süzülür', (tester) async {
-    await ac(tester, 'İllere Göre Müzeler');
-    await tester.enterText(find.byType(TextField), 'çanak');
-    await tester.pump();
-    expect(find.text('Troya Müzesi'), findsOneWidget);
-    expect(find.text('Mevlana Müzesi'), findsNothing);
-  });
-
-  testWidgets('sıralama oyunu 20 puan verir', (tester) async {
-    await ac(tester, 'Zaman Sıralama');
-    for (final s in siralanacak) {
-      await tester.tap(find.text(s));
-      await tester.pump();
-    }
-    expect(find.text('20'), findsOneWidget);
-  });
-
-  testWidgets('eşleştirme oyunu 20 puan verir', (tester) async {
-    await ac(tester, 'Eşleştirme');
-    for (final e in eslesmeler.entries) {
-      await tester.tap(find.text(e.key));
-      await tester.pump();
-      await tester.tap(find.text(e.value));
-      await tester.pump();
-    }
-    expect(find.text('20'), findsOneWidget);
+    expect(find.text(yaklasanOlay(DateTime.now()).baslik), findsOneWidget);
+    expect(find.textContaining('Vikipedi'), findsNothing);
   });
 
   testWidgets('yazılan tarih internetten getirilir', (tester) async {
@@ -76,12 +34,82 @@ void main() {
         find.byKey(const Key('tarihKutusu')), '18 Mart 1915');
     await tester.tap(find.byTooltip('Tarihi getir'));
     await tester.pumpAndSettle();
-    expect(find.text('Deneme 18.3'), findsOneWidget);
+    expect(find.text('Olaylar 18.3'), findsOneWidget);
+    expect(find.text('Çanakkale Deniz Zaferi'), findsOneWidget);
+    await tester.tap(find.text('Doğanlar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Doğanlar 18.3'), findsOneWidget);
+    expect(find.textContaining('Vikipedi'), findsNothing);
+  });
+
+  testWidgets('keşfet araması olayı bulur', (tester) async {
+    await ac(tester, ['Keşfet']);
+    await tester.enterText(find.byKey(const Key('aramaKutusu')), 'fetih');
+    await tester.pump();
+    expect(find.text('İstanbul’un Fethi'), findsOneWidget);
+  });
+
+  testWidgets('müze ile göre süzülür', (tester) async {
+    await ac(tester, ['Müzeler']);
+    await tester.enterText(find.byKey(const Key('ilKutusu')), 'çanak');
+    await tester.pumpAndSettle();
+    expect(find.text('Troya Müzesi'), findsOneWidget);
+    expect(find.text('Mevlana Müzesi'), findsNothing);
+  });
+
+  testWidgets('yarışmada doğru cevap 10 puan verir', (tester) async {
+    await ac(tester, ['Oyna', 'Bilgi Yarışması']);
+    final soru = sorular.firstWhere((s) => find.text(s.soru).evaluate().isNotEmpty);
+    await tester.tap(find.widgetWithText(OutlinedButton, soru.dogru));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10 puan •'), findsOneWidget);
+  });
+
+  testWidgets('eşleştirme oyunu tamamlanır', (tester) async {
+    await ac(tester, ['Oyna', 'Eşleştirme']);
+    for (final e in eslesmeler.entries) {
+      await tester.tap(find.text(e.key));
+      await tester.pump();
+      await tester.tap(find.text(e.value));
+      await tester.pump();
+    }
+    expect(find.text('Hepsini buldun, +20 puan!'), findsOneWidget);
+  });
+
+  testWidgets('tüm bölümler açılır', (tester) async {
+    for (final ad in [
+      'Zaman Tüneli',
+      'İz Bırakanlar',
+      'Kıssalar',
+      'Canlı Hikâyeler'
+    ]) {
+      await ac(tester, ['Keşfet', ad]);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+    for (final ad in ['Hangi Yıl?', 'Zaman Sıralama', 'Kelime Kur']) {
+      await ac(tester, ['Oyna', ad]);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   test('tarih yazımı çözülür', () {
     expect(tarihCoz('15.03'), (gun: 15, ay: 3, yil: null));
     expect(tarihCoz('29/5/1453'), (gun: 29, ay: 5, yil: 1453));
     expect(tarihCoz('31.02'), isNull);
+  });
+
+  test('olaylar sıralı ve yaklaşan olay doğru', () {
+    for (var i = 1; i < olaylar.length; i++) {
+      expect(olaylar[i].yil >= olaylar[i - 1].yil, isTrue);
+    }
+    expect(yaklasanOlay(DateTime(2026, 12, 31)).gun, isNotNull);
+    expect(yaklasanOlay(DateTime(2026, 10, 29)).baslik,
+        'Cumhuriyet ilan edildi');
   });
 }

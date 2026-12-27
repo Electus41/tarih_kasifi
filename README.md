@@ -15,3 +15,8 @@ Android'de yayınlamadan önce `android/app/src/main/AndroidManifest.xml` içine
 
 
 Canlı sürüm: https://electus41.github.io/tarih_kasifi/
+
+## Sürüm 0.2
+- Yeni atlas teması ve pusula logosu
+- Alt menü: Ana Sayfa, Keşfet, Oyna, Müzeler, Profil
+- Zaman tüneli, iz bırakanlar, bilgi yarışması, rozetler, kaydedilenler

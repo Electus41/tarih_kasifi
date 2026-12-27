@@ -1,52 +1,228 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'durum.dart';
 import 'ortak.dart';
 import 'veri.dart';
 
-class BulmacaSayfasi extends StatelessWidget {
-  const BulmacaSayfasi({super.key, required this.durum});
-  final Durum durum;
+class OyunEkrani extends StatelessWidget {
+  const OyunEkrani({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: ustBar('Yıl Bulmacası', durum),
-        body: ListenableBuilder(
-          listenable: durum,
-          builder: (context, _) {
-            if (durum.soru >= olaylar.length) {
-              return sayfa([
-                Text('Tebrikler! Puanın: ${durum.puan}'),
-                const SizedBox(height: 12),
-                FilledButton(
-                    onPressed: durum.bastan, child: const Text('Baştan oyna')),
-              ]);
-            }
-            final o = olaylar[durum.soru];
-            final secenekler = [o.yil, ...o.yanlislar]..sort();
-            return sayfa([
-              Text('${o.baslik}: hangi yıl?',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 16),
-              for (final y in secenekler)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: OutlinedButton(
-                    onPressed:
-                        durum.secim != null ? null : () => durum.cevapla(y),
-                    child: Text('$y'),
-                  ),
-                ),
-              if (durum.secim != null) ...[
-                Text(durum.secim == o.yil
-                    ? 'Doğru, +10 puan!'
-                    : 'Doğru cevap: ${o.yil}'),
-                const SizedBox(height: 8),
-                FilledButton(
-                    onPressed: durum.sonraki, child: const Text('Devam et')),
-              ],
-            ]);
-          },
+  Widget build(BuildContext context) => Govde(cocuklar: [
+        const Baslik('Oyna ve puan topla'),
+        for (final (ad, alt, ikon, renk, Widget hedef) in const [
+          ('Bilgi Yarışması', '10 soruluk tur', Icons.emoji_events, kBakir,
+              YarismaOyunu()),
+          ('Hangi Yıl?', 'Olayın yılını bul', Icons.event, kYesil, YilOyunu()),
+          ('Zaman Sıralama', 'Eskiden yeniye diz', Icons.swap_vert, kMurekkep,
+              SiralamaOyunu()),
+          ('Eşleştirme', 'Kişiyi eseriyle buluştur', Icons.join_inner, kMor,
+              EslestirmeOyunu()),
+          ('Kelime Kur', 'Harflerden kelimeyi bul', Icons.abc, kAltin,
+              KelimeOyunu()),
+        ])
+          Satir(
+              baslik: ad,
+              alt: alt,
+              ikon: ikon,
+              renk: renk,
+              onTap: () => git(context, hedef)),
+      ]);
+}
+
+Widget _oyunSayfasi(String baslik, List<Widget> cocuklar) => Scaffold(
+      appBar: AppBar(title: Text(baslik)),
+      body: Govde(cocuklar: cocuklar),
+    );
+
+Widget _secenek(String yazi, VoidCallback? sec, [Color? renk]) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: renk?.withValues(alpha: 0.2) ?? Colors.white,
+          disabledForegroundColor: kMurekkep,
+          minimumSize: const Size.fromHeight(52),
         ),
+        onPressed: sec,
+        child: Text(yazi, textAlign: TextAlign.center),
+      ),
+    );
+
+/// Dört seçenekli tur; doğru cevap 10 puan.
+class _Tur extends StatefulWidget {
+  const _Tur({required this.baslik, required this.hazirla});
+  final String baslik;
+  final List<({String soru, String dogru, List<String> secenekler})> Function()
+      hazirla;
+
+  @override
+  State<_Tur> createState() => _TurState();
+}
+
+class _TurState extends State<_Tur> {
+  late var liste = widget.hazirla();
+  int no = 0, dogruSayisi = 0;
+  String? secim;
+
+  @override
+  Widget build(BuildContext context) {
+    if (no >= liste.length) {
+      return _oyunSayfasi(widget.baslik, [
+        const Icon(Icons.emoji_events, size: 90, color: kAltin),
+        Text('$dogruSayisi / ${liste.length} doğru',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() {
+            liste = widget.hazirla();
+            no = 0;
+            dogruSayisi = 0;
+            secim = null;
+          }),
+          child: const Text('Yeni tur'),
+        ),
+      ]);
+    }
+    final s = liste[no];
+    return _oyunSayfasi(widget.baslik, [
+      LinearProgressIndicator(value: no / liste.length, color: kBakir),
+      const SizedBox(height: 8),
+      Text('Soru ${no + 1} / ${liste.length}',
+          style: const TextStyle(color: kSoluk)),
+      const SizedBox(height: 10),
+      Kart(
+          child: Text(s.soru,
+              style:
+                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      for (final y in s.secenekler)
+        _secenek(
+          y,
+          secim != null
+              ? null
+              : () {
+                  if (y == s.dogru) {
+                    dogruSayisi++;
+                    Kapsam.of(context).puanEkle(10);
+                  }
+                  setState(() => secim = y);
+                },
+          secim == null
+              ? null
+              : y == s.dogru
+                  ? kYesil
+                  : y == secim
+                      ? kBakir
+                      : null,
+        ),
+      if (secim != null)
+        FilledButton(
+          onPressed: () => setState(() {
+            no++;
+            secim = null;
+          }),
+          child: const Text('Devam et'),
+        ),
+    ]);
+  }
+}
+
+class YarismaOyunu extends StatelessWidget {
+  const YarismaOyunu({super.key});
+
+  @override
+  Widget build(BuildContext context) => _Tur(
+        baslik: 'Bilgi Yarışması',
+        hazirla: () => [
+          for (final s in ([...sorular]..shuffle()).take(10))
+            (soru: s.soru, dogru: s.dogru, secenekler: s.secenekler..shuffle()),
+        ],
       );
+}
+
+class YilOyunu extends StatelessWidget {
+  const YilOyunu({super.key});
+
+  @override
+  Widget build(BuildContext context) => _Tur(
+        baslik: 'Hangi Yıl?',
+        hazirla: () {
+          final r = Random();
+          final havuz = olaylar.where((o) => o.yil > 1000).toList()..shuffle(r);
+          return [
+            for (final o in havuz.take(8))
+              (
+                soru: '${o.baslik}: hangi yıl?',
+                dogru: '${o.yil}',
+                secenekler: [
+                  '${o.yil}',
+                  '${o.yil - 2 - r.nextInt(12)}',
+                  '${o.yil + 2 + r.nextInt(12)}',
+                  '${o.yil - 20 - r.nextInt(30)}',
+                ]..sort(),
+              ),
+          ];
+        },
+      );
+}
+
+/// Farklı yıllardan dört olay seçer.
+List<Olay> siralamaSec() {
+  final sonuc = <Olay>[];
+  for (final o in [...olaylar]..shuffle()) {
+    if (sonuc.every((x) => x.yil != o.yil)) sonuc.add(o);
+    if (sonuc.length == 4) break;
+  }
+  return sonuc;
+}
+
+class SiralamaOyunu extends StatefulWidget {
+  const SiralamaOyunu({super.key});
+
+  @override
+  State<SiralamaOyunu> createState() => _SiralamaOyunuState();
+}
+
+class _SiralamaOyunuState extends State<SiralamaOyunu> {
+  List<Olay> karisik = siralamaSec();
+  int sira = 0;
+  String mesaj = 'En eski olaydan başlayarak dokun.';
+
+  @override
+  Widget build(BuildContext context) {
+    final dogruSira = [...karisik]..sort((a, b) => a.yil.compareTo(b.yil));
+    return _oyunSayfasi('Zaman Sıralama', [
+      Text(mesaj),
+      const SizedBox(height: 12),
+      for (final o in karisik)
+        _secenek(
+          dogruSira.indexOf(o) < sira ? '${o.baslik} (${o.tarih})' : o.baslik,
+          dogruSira.indexOf(o) < sira
+              ? null
+              : () {
+                  if (dogruSira[sira] != o) {
+                    setState(() => mesaj = 'Daha eski bir olay var.');
+                    return;
+                  }
+                  sira++;
+                  if (sira == 4) Kapsam.of(context).puanEkle(20);
+                  setState(() => mesaj = sira == 4
+                      ? 'Zaman çizgisi tamam, +20 puan!'
+                      : 'Doğru, sıradaki?');
+                },
+          dogruSira.indexOf(o) < sira ? kYesil : null,
+        ),
+      if (sira == 4)
+        FilledButton(
+          onPressed: () => setState(() {
+            karisik = siralamaSec();
+            sira = 0;
+            mesaj = 'En eski olaydan başlayarak dokun.';
+          }),
+          child: const Text('Yeni tur'),
+        ),
+    ]);
+  }
 }
 
 const eslesmeler = {
@@ -54,11 +230,12 @@ const eslesmeler = {
   'Alp Arslan': 'Malazgirt',
   'Mimar Sinan': 'Selimiye Camii',
   'Mehmet Akif': 'İstiklal Marşı',
+  'Piri Reis': 'Dünya Haritası',
+  'Evliya Çelebi': 'Seyahatname',
 };
 
 class EslestirmeOyunu extends StatefulWidget {
-  const EslestirmeOyunu({super.key, required this.durum});
-  final Durum durum;
+  const EslestirmeOyunu({super.key});
 
   @override
   State<EslestirmeOyunu> createState() => _EslestirmeOyunuState();
@@ -72,101 +249,44 @@ class _EslestirmeOyunuState extends State<EslestirmeOyunu> {
 
   void sec(String eser) {
     if (kisi == null) return;
-    setState(() {
-      if (eslesmeler[kisi] == eser) {
-        bulunan.add(kisi!);
-        mesaj = 'Doğru!';
-        if (bulunan.length == eslesmeler.length) {
-          widget.durum.puanEkle(20);
-          mesaj = 'Hepsini buldun, +20 puan!';
-        }
-      } else {
-        mesaj = 'Tekrar dene.';
+    if (eslesmeler[kisi] == eser) {
+      bulunan.add(kisi!);
+      mesaj = 'Doğru!';
+      if (bulunan.length == eslesmeler.length) {
+        Kapsam.of(context).puanEkle(20);
+        mesaj = 'Hepsini buldun, +20 puan!';
       }
-      kisi = null;
-    });
+    } else {
+      mesaj = 'Tekrar dene.';
+    }
+    setState(() => kisi = null);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: ustBar('Eşleştirme', widget.durum),
-        body: sayfa([
-          Text(mesaj),
-          baslikYazi('Kişiler'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final k in eslesmeler.keys)
-              ChoiceChip(
-                label: Text(k),
-                selected: kisi == k,
-                onSelected: bulunan.contains(k)
-                    ? null
-                    : (_) => setState(() => kisi = k),
-              ),
-          ]),
-          baslikYazi('Eserler ve olaylar'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final e in sagdakiler)
-              ActionChip(
-                label: Text(e),
-                onPressed: bulunan.any((k) => eslesmeler[k] == e)
-                    ? null
-                    : () => sec(e),
-              ),
-          ]),
-        ]),
-      );
-}
-
-const siralanacak = [
-  'Malazgirt Zaferi',
-  'İstanbul’un Fethi',
-  'TBMM’nin açılışı',
-  'Cumhuriyet’in ilanı',
-];
-
-class SiralamaOyunu extends StatefulWidget {
-  const SiralamaOyunu({super.key, required this.durum});
-  final Durum durum;
-
-  @override
-  State<SiralamaOyunu> createState() => _SiralamaOyunuState();
-}
-
-class _SiralamaOyunuState extends State<SiralamaOyunu> {
-  final karisik = [...siralanacak]..shuffle();
-  int sira = 0;
-  String mesaj = 'En eski olaydan başlayarak dokun.';
-
-  void sec(String s) => setState(() {
-        if (siralanacak[sira] != s) {
-          mesaj = 'Daha eski bir olay var.';
-          return;
-        }
-        sira++;
-        mesaj = 'Doğru, sıradaki?';
-        if (sira == siralanacak.length) {
-          widget.durum.puanEkle(20);
-          mesaj = 'Zaman çizgisi tamam, +20 puan!';
-        }
-      });
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: ustBar('Zaman Sıralama', widget.durum),
-        body: sayfa([
-          Text(mesaj),
-          const SizedBox(height: 12),
-          for (final s in karisik)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: OutlinedButton(
-                onPressed:
-                    siralanacak.indexOf(s) < sira ? null : () => sec(s),
-                child: Text(s),
-              ),
+  Widget build(BuildContext context) => _oyunSayfasi('Eşleştirme', [
+        Text(mesaj),
+        const Baslik('Kişiler'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final k in eslesmeler.keys)
+            ChoiceChip(
+              label: Text(k),
+              selected: kisi == k,
+              onSelected: bulunan.contains(k)
+                  ? null
+                  : (_) => setState(() => kisi = k),
             ),
         ]),
-      );
+        const Baslik('Eserler ve olaylar'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final e in sagdakiler)
+            ActionChip(
+              label: Text(e),
+              onPressed: bulunan.any((k) => eslesmeler[k] == e)
+                  ? null
+                  : () => sec(e),
+            ),
+        ]),
+      ]);
 }
 
 const kelimeler = [
@@ -174,11 +294,14 @@ const kelimeler = [
   ('SİNAN', 'Selimiye’nin mimarı'),
   ('MECLİS', '1920’de Ankara’da açıldı'),
   ('FETİH', '1453’te İstanbul’da yaşandı'),
+  ('TABLET', 'Sümerlerin üzerine yazı yazdığı kil parça'),
+  ('KERVAN', 'İpek Yolu’nda birlikte yol alan topluluk'),
+  ('FERMAN', 'Padişahın yazılı buyruğu'),
+  ('HARİTA', 'Piri Reis’in ünlü çalışması'),
 ];
 
 class KelimeOyunu extends StatefulWidget {
-  const KelimeOyunu({super.key, required this.durum});
-  final Durum durum;
+  const KelimeOyunu({super.key});
 
   @override
   State<KelimeOyunu> createState() => _KelimeOyunuState();
@@ -194,115 +317,40 @@ class _KelimeOyunuState extends State<KelimeOyunu> {
 
   void harfSec(int i) {
     setState(() => secilen.add(i));
-    if (yazilan == kelimeler[no].$1) widget.durum.puanEkle(10);
+    if (yazilan == kelimeler[no].$1) Kapsam.of(context).puanEkle(10);
   }
 
   @override
   Widget build(BuildContext context) {
     final dogru = yazilan == kelimeler[no].$1;
-    return Scaffold(
-      appBar: ustBar('Kelime Bulmaca', widget.durum),
-      body: sayfa([
-        Text('İpucu: ${kelimeler[no].$2}'),
-        const SizedBox(height: 16),
-        Text(yazilan.isEmpty ? '...' : yazilan,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 30, letterSpacing: 6)),
-        const SizedBox(height: 16),
-        Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
-          for (var i = 0; i < harfler.length; i++)
-            ActionChip(
-              label: Text(harfler[i]),
-              onPressed: secilen.contains(i) ? null : () => harfSec(i),
-            ),
-        ]),
-        const SizedBox(height: 16),
-        if (dogru) const Text('Doğru, +10 puan!'),
-        if (!dogru)
-          TextButton(
-              onPressed: () => setState(secilen.clear),
-              child: const Text('Temizle')),
-        if (dogru && no < kelimeler.length - 1)
-          FilledButton(
-            onPressed: () => setState(() {
-              no++;
-              secilen.clear();
-              harfler = karistir();
-            }),
-            child: const Text('Sonraki kelime'),
+    return _oyunSayfasi('Kelime Kur', [
+      Kart(child: Text('İpucu: ${kelimeler[no].$2}')),
+      Text(yazilan.isEmpty ? '...' : yazilan,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 30, letterSpacing: 6)),
+      const SizedBox(height: 16),
+      Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+        for (var i = 0; i < harfler.length; i++)
+          ActionChip(
+            label: Text(harfler[i]),
+            onPressed: secilen.contains(i) ? null : () => harfSec(i),
           ),
       ]),
-    );
-  }
-}
-
-const resimler = {
-  'kale': Icons.castle,
-  'gemi': Icons.sailing,
-  'dag': Icons.terrain,
-  'bayrak': Icons.flag,
-  'yol': Icons.route,
-  'meclis': Icons.account_balance,
-  'cocuk': Icons.child_care,
-};
-
-class HikayeSayfasi extends StatefulWidget {
-  const HikayeSayfasi({super.key, required this.durum});
-  final Durum durum;
-
-  @override
-  State<HikayeSayfasi> createState() => _HikayeSayfasiState();
-}
-
-class _HikayeSayfasiState extends State<HikayeSayfasi> {
-  int h = 0, sahne = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = hikayeler[h].sahneler[sahne];
-    return Scaffold(
-      appBar: ustBar('Canlı Hikâyeler', widget.durum),
-      body: sayfa([
-        Wrap(spacing: 8, children: [
-          for (var i = 0; i < hikayeler.length; i++)
-            ChoiceChip(
-              label: Text(hikayeler[i].baslik),
-              selected: h == i,
-              onSelected: (_) => setState(() {
-                h = i;
-                sahne = 0;
-              }),
-            ),
-        ]),
-        const SizedBox(height: 16),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 600),
-          transitionBuilder: (c, a) => FadeTransition(
-              opacity: a, child: ScaleTransition(scale: a, child: c)),
-          child: Container(
-            key: ValueKey('$h-$sahne'),
-            width: double.infinity,
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-                color: kKart, borderRadius: BorderRadius.circular(16)),
-            child: Column(children: [
-              Icon(resimler[s.$1], size: 120, color: kVurgu),
-              const SizedBox(height: 20),
-              Text(s.$2,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18)),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 16),
+      const SizedBox(height: 16),
+      if (dogru) ...[
+        const Text('Doğru, +10 puan!', textAlign: TextAlign.center),
         FilledButton(
-          onPressed: () => setState(
-              () => sahne = (sahne + 1) % hikayeler[h].sahneler.length),
-          child: Text(sahne == hikayeler[h].sahneler.length - 1
-              ? 'Baştan izle'
-              : 'Sonraki sahne'),
+          onPressed: () => setState(() {
+            no = (no + 1) % kelimeler.length;
+            secilen.clear();
+            harfler = karistir();
+          }),
+          child: const Text('Sonraki kelime'),
         ),
-      ]),
-    );
+      ] else
+        TextButton(
+            onPressed: () => setState(secilen.clear),
+            child: const Text('Temizle')),
+    ]);
   }
 }
