@@ -37,12 +37,18 @@ class Profil {
         sureGunu = m['sureGunu'] as int? ?? 0,
         saniye = m['saniye'] as int? ?? 0,
         ekSaniye = m['ekSaniye'] as int? ?? 0,
+        rekor = m['rekor'] as int? ?? 0,
+        yildizlar = Map<String, int>.from(m['yildizlar'] as Map? ?? {}),
         favoriler = {...(m['favoriler'] as List? ?? []).cast<String>()};
 
   String ad;
   int kademe, puan = 0, seri = 1, sonGun = 0;
   int sureGunu = 0, saniye = 0, ekSaniye = 0;
   Set<String> favoriler = {};
+
+  /// Zaman Yolculuğu bölüm yıldızları ve Kronoloji seri rekoru.
+  Map<String, int> yildizlar = {};
+  int rekor = 0;
 
   Map<String, dynamic> yaz() => {
         'ad': ad,
@@ -54,6 +60,8 @@ class Profil {
         'saniye': saniye,
         'ekSaniye': ekSaniye,
         'favoriler': favoriler.toList(),
+        'yildizlar': yildizlar,
+        'rekor': rekor,
       };
 }
 
@@ -184,6 +192,22 @@ class Durum extends ChangeNotifier {
 
   void pinSec(String yeni) {
     pin = yeni;
+    _degisti();
+  }
+
+  int yildiz(String bolum) => aktif?.yildizlar[bolum] ?? 0;
+  int get rekor => aktif?.rekor ?? 0;
+
+  /// En iyi sonuç saklanır.
+  void yildizKaydet(String bolum, int n) {
+    if (n <= yildiz(bolum)) return;
+    aktif?.yildizlar[bolum] = n;
+    _degisti();
+  }
+
+  void rekorKaydet(int seri) {
+    if (seri <= rekor) return;
+    aktif?.rekor = seri;
     _degisti();
   }
 

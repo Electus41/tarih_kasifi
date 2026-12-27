@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tarih_kasifi/durum.dart';
 import 'package:tarih_kasifi/oyunlar.dart';
+import 'package:tarih_kasifi/oyun_veri.dart';
+import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/muze_servisi.dart';
 import 'package:tarih_kasifi/veri.dart';
@@ -211,6 +213,60 @@ void main() {
     await tester.enterText(find.byKey(const Key('pinKutusu')), '1234');
     await tester.pumpAndSettle();
     expect(find.text('Bugünlük bu kadar!'), findsNothing);
+  });
+
+  testWidgets('yolculukta altı doğru üç yıldız verir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Zaman Yolculuğu']);
+    await tester.tap(find.byTooltip('Bölüm 1'));
+    await tester.pumpAndSettle();
+    final sualler = [
+      for (final s in cagSorulari[0].take(6)) sualCoz(s, 1)
+    ];
+    for (var i = 0; i < 6; i++) {
+      final s = sualler.firstWhere((s) => find.text(s.soru).evaluate().isNotEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, s.dogru));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Devam et'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('6 / 6 doğru. Sıradaki durak açıldı!'), findsOneWidget);
+    await tester.tap(find.text('Haritaya dön'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 36 yıldız topladın'), findsOneWidget);
+  });
+
+  testWidgets('yeni oyunlar açılır ve oynanır', (tester) async {
+    await ac(tester, ['Oyunlar', 'Tarih Dedektifi']);
+    await tester.tap(find.text('Bir ipucu daha (puan azalır)'));
+    await tester.pump();
+    expect(find.text('30 puan'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await ac(tester, ['Oyunlar', 'Kronoloji Kartları']);
+    await tester.tap(find.byKey(const Key('yer0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('yer2')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await ac(tester, ['Oyunlar', 'Düello']);
+    expect(find.text('İlk doğru dokunan puanı alır'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('oyun içerikleri tutarlı', () {
+    for (final c in cagSorulari) {
+      expect(c.length, 18);
+      for (final s in c) {
+        expect(s.split('|').length, 5, reason: s);
+        expect(s.split('|').sublist(1).toSet().length, 4, reason: s);
+      }
+    }
+    for (final d in dosyalar) {
+      expect(d.split('|').length, 6, reason: d);
+    }
+    const dizi = [(yil: 100, ad: 'a'), (yil: 200, ad: 'b')];
+    expect(yerDogru(dizi, (yil: 150, ad: 'x'), 1), isTrue);
+    expect(yerDogru(dizi, (yil: 150, ad: 'x'), 0), isFalse);
   });
 
   test('tarih yazımı çözülür', () {

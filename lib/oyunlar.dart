@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ortak.dart';
 import 'veri.dart';
+import 'yeni_oyunlar.dart';
 
 class OyunEkrani extends StatelessWidget {
   const OyunEkrani({super.key});
@@ -10,6 +11,41 @@ class OyunEkrani extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Govde(cocuklar: [
         const Baslik('Oyunlar'),
+        for (final (ad, alt, ikon, renk, Widget hedef) in const [
+          ('Zaman Yolculuğu', '12 durak, yıldız topla, çağları aç',
+              Icons.rocket_launch, kMor, YolculukSayfasi()),
+          ('Tarih Dedektifi', 'İpuçlarından dosyayı çöz', Icons.search,
+              kYesil, DedektifOyunu()),
+          ('Kronoloji Kartları', 'Kartları yerine koy, rekor kır',
+              Icons.style, kBakir, KronolojiOyunu()),
+          ('Düello', 'Aynı telefonda iki kişi yarış', Icons.sports_kabaddi,
+              kMurekkep, DuelloOyunu()),
+        ])
+          Kart(
+            renk: renk,
+            onTap: () => git(context, hedef),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(children: [
+                Icon(ikon, size: 44, color: Colors.white),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(ad,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900)),
+                        Text(alt,
+                            style: const TextStyle(color: Colors.white)),
+                      ]),
+                ),
+              ]),
+            ),
+          ),
+        const Baslik('Hızlı oyunlar'),
         for (final (ad, alt, ikon, renk, Widget hedef) in const [
           ('Bilgi Yarışması', '10 soruluk tur', Icons.emoji_events, kBakir,
               YarismaOyunu()),
