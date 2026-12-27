@@ -50,17 +50,18 @@ class ProfilEkrani extends StatelessWidget {
       const Baslik('Uygulama'),
       Satir(
         baslik: 'Hakkında',
-        alt: 'Tarih Kâşifi 0.2',
+        alt: 'Tarih Kâşifi 0.3',
         ikon: Icons.info_outline,
         onTap: () => showAboutDialog(
           context: context,
           applicationName: 'Tarih Kâşifi',
-          applicationVersion: '0.2',
+          applicationVersion: '0.3',
           applicationIcon: const Logo(),
           children: const [
             Text('İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.'),
             SizedBox(height: 12),
             Text('Günlük kayıtların kaynağı: Vikipedi (CC BY-SA 4.0).'),
+            Text('Müze verileri: © OpenStreetMap katkıcıları (ODbL).'),
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
+import 'package:tarih_kasifi/muze_servisi.dart';
 import 'package:tarih_kasifi/veri.dart';
 import 'package:tarih_kasifi/wiki.dart';
 
@@ -49,12 +50,16 @@ void main() {
     expect(find.text('İstanbul’un Fethi'), findsOneWidget);
   });
 
-  testWidgets('müze ile göre süzülür', (tester) async {
+  testWidgets('il seçilince müzeleri getirilir', (tester) async {
+    muzeGetir = (il) async => [(ad: '$il Deneme Müzesi', konum: '1,2')];
     await ac(tester, ['Müzeler']);
-    await tester.enterText(find.byKey(const Key('ilKutusu')), 'çanak');
+    await tester.enterText(find.byKey(const Key('ilKutusu')), 'kocaeli');
     await tester.pumpAndSettle();
-    expect(find.text('Troya Müzesi'), findsOneWidget);
-    expect(find.text('Mevlana Müzesi'), findsNothing);
+    await tester.tap(find.text('Kocaeli'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kocaeli Deneme Müzesi'), findsOneWidget);
+    expect(find.text('Kocaeli Müzesi'), findsOneWidget);
+    expect(find.text('2 müze'), findsOneWidget);
   });
 
   testWidgets('yarışmada doğru cevap 10 puan verir', (tester) async {
@@ -103,6 +108,20 @@ void main() {
     expect(uygunMu('İNTİHAR eylemi düzenlendi.'), isFalse);
     expect(uygunMu('Fatih Sultan Mehmet İstanbul’u fethetti.'), isTrue);
     expect(uygunMu('Türkiye olimpiyatlara katıldı.'), isTrue);
+  });
+
+  test('müze yanıtı tekrarsız ve sıralı çözülür', () {
+    final liste = muzeleriCoz({
+      'elements': [
+        {'lat': 1, 'lon': 2, 'tags': {'name': 'Saat Müzesi'}},
+        {'center': {'lat': 3, 'lon': 4}, 'tags': {'name': 'Basın Müzesi'}},
+        {'lat': 1, 'lon': 2, 'tags': {'name': 'Saat Müzesi'}},
+        {'lat': 5, 'lon': 6, 'tags': <String, dynamic>{}},
+      ]
+    });
+    expect(liste.map((m) => m.ad), ['Basın Müzesi', 'Saat Müzesi']);
+    expect(liste.first.konum, '3,4');
+    expect(iller.length, 81);
   });
 
   test('tarih yazımı çözülür', () {
