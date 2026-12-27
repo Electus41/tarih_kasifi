@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
+import 'ebeveyn.dart';
 import 'ortak.dart';
 import 'veri.dart';
 import 'sayfalar.dart';
@@ -12,7 +13,20 @@ class ProfilEkrani extends StatelessWidget {
     final d = Kapsam.of(context);
     final sonraki = d.sonrakiRozet;
     return Govde(cocuklar: [
-      const Baslik('Profilim'),
+      Baslik(d.aktif?.ad ?? 'Profilim'),
+      // Süre sınırı varken profil değiştirmek ebeveyn bölümünden yapılır.
+      if (d.profiller.length > 1 && !(d.kilitli && d.sinir > 0))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Wrap(spacing: 8, children: [
+            for (var i = 0; i < d.profiller.length; i++)
+              ChoiceChip(
+                label: Text(d.profiller[i].ad),
+                selected: d.sira == i,
+                onSelected: (_) => d.profilSec(i),
+              ),
+          ]),
+        ),
       Kart(
         child: Column(children: [
           Icon(d.rozet.ikon, size: 56, color: kAltin),
@@ -31,13 +45,25 @@ class ProfilEkrani extends StatelessWidget {
         ]),
       ),
       const Baslik('Okul kademem'),
-      SegmentedButton<int>(
-        segments: [
-          for (var i = 0; i < kademeler.length; i++)
-            ButtonSegment(value: i, label: Text(kademeler[i])),
-        ],
-        selected: {d.kademe},
-        onSelectionChanged: (s) => d.kademeSec(s.first),
+      if (d.kilitli)
+        Text('${kademeler[d.kademe]} • ebeveyn bölümünden değiştirilir',
+            style: const TextStyle(color: kSoluk))
+      else
+        SegmentedButton<int>(
+          segments: [
+            for (var i = 0; i < kademeler.length; i++)
+              ButtonSegment(value: i, label: Text(kademeler[i])),
+          ],
+          selected: {d.kademe},
+          onSelectionChanged: (s) => d.kademeSec(s.first),
+        ),
+      const Baslik('Aile'),
+      Satir(
+        baslik: 'Ebeveyn bölümü',
+        alt: 'Süre sınırı, profiller, ilerleme',
+        ikon: Icons.family_restroom,
+        renk: kMor,
+        onTap: () => git(context, const EbeveynSayfasi()),
       ),
       const Baslik('Kaydettiklerim'),
       if (d.favoriler.isEmpty)

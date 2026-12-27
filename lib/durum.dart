@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,10 +17,66 @@ const rozetler = [
   Rozet('Tarih Ustası', 600, Icons.workspace_premium),
 ];
 
+/// Takvim gününün sıra numarası.
+int gunNo([DateTime? t]) {
+  final s = t ?? DateTime.now();
+  return DateTime.utc(s.year, s.month, s.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+}
+
+/// Cihazda tutulan çocuk profili. Ad yerine takma ad yeterlidir.
+class Profil {
+  Profil({required this.ad, required this.kademe});
+
+  Profil.coz(Map<String, dynamic> m)
+      : ad = m['ad'] as String,
+        kademe = m['kademe'] as int? ?? 1,
+        puan = m['puan'] as int? ?? 0,
+        seri = m['seri'] as int? ?? 1,
+        sonGun = m['sonGun'] as int? ?? 0,
+        sureGunu = m['sureGunu'] as int? ?? 0,
+        saniye = m['saniye'] as int? ?? 0,
+        ekSaniye = m['ekSaniye'] as int? ?? 0,
+        favoriler = {...(m['favoriler'] as List? ?? []).cast<String>()};
+
+  String ad;
+  int kademe, puan = 0, seri = 1, sonGun = 0;
+  int sureGunu = 0, saniye = 0, ekSaniye = 0;
+  Set<String> favoriler = {};
+
+  Map<String, dynamic> yaz() => {
+        'ad': ad,
+        'kademe': kademe,
+        'puan': puan,
+        'seri': seri,
+        'sonGun': sonGun,
+        'sureGunu': sureGunu,
+        'saniye': saniye,
+        'ekSaniye': ekSaniye,
+        'favoriler': favoriler.toList(),
+      };
+}
+
 class Durum extends ChangeNotifier {
-  int puan = 0, kademe = 1, seri = 1;
-  final favoriler = <String>{};
+  bool hazir = false;
+  final profiller = <Profil>[];
+  int sira = 0;
+
+  /// Ebeveyn PIN'i; boşsa henüz belirlenmemiştir.
+  String pin = '';
+
+  /// Günlük süre sınırı (dakika); 0 sınırsız.
+  int sinir = 0;
   SharedPreferences? _kayit;
+
+  Profil? get aktif => profiller.isEmpty ? null : profiller[sira];
+  int get puan => aktif?.puan ?? 0;
+  int get kademe => aktif?.kademe ?? 1;
+  int get seri => aktif?.seri ?? 1;
+  Set<String> get favoriler => aktif?.favoriler ?? {};
+
+  /// Ayar değiştirmek için PIN istenmeli mi?
+  bool get kilitli => pin.isNotEmpty;
 
   Rozet get rozet => rozetler.lastWhere((r) => puan >= r.puan);
 
@@ -30,44 +87,121 @@ class Durum extends ChangeNotifier {
     return null;
   }
 
+  bool get sureDoldu {
+    final p = aktif;
+    if (p == null || sinir == 0 || p.sureGunu != gunNo()) return false;
+    return p.saniye >= sinir * 60 + p.ekSaniye;
+  }
+
   Future<void> yukle() async {
     final k = await SharedPreferences.getInstance();
     _kayit = k;
-    puan = k.getInt('puan') ?? 0;
-    kademe = k.getInt('kademe') ?? 1;
-    favoriler.addAll(k.getStringList('favoriler') ?? []);
-
-    // Arka arkaya kaç gün girildiği.
-    final simdi = DateTime.now();
-    final bugun =
-        DateTime.utc(simdi.year, simdi.month, simdi.day).millisecondsSinceEpoch ~/
-            Duration.millisecondsPerDay;
-    final son = k.getInt('sonGun');
-    seri = k.getInt('seri') ?? 1;
-    if (son != bugun) {
-      seri = son == bugun - 1 ? seri + 1 : 1;
-      await k.setInt('sonGun', bugun);
-      await k.setInt('seri', seri);
+    pin = k.getString('pin') ?? '';
+    sinir = k.getInt('sinir') ?? 0;
+    final metin = k.getString('profiller');
+    if (metin != null) {
+      profiller.addAll([
+        for (final m in jsonDecode(metin) as List)
+          Profil.coz(m as Map<String, dynamic>)
+      ]);
+    } else if (k.containsKey('puan') || k.containsKey('favoriler')) {
+      // Profil öncesi sürümden kalan ilerleme korunur.
+      profiller.add(Profil(ad: 'Kâşif', kademe: k.getInt('kademe') ?? 1)
+        ..puan = k.getInt('puan') ?? 0
+        ..seri = k.getInt('seri') ?? 1
+        ..sonGun = k.getInt('sonGun') ?? 0
+        ..favoriler = {...k.getStringList('favoriler') ?? []});
     }
+    final secili = k.getInt('sira') ?? 0;
+    sira = secili < profiller.length ? secili : 0;
+    hazir = true;
+    _girisSay();
+    _degisti();
+  }
+
+  /// Arka arkaya kaç gün girildiği.
+  void _girisSay() {
+    final p = aktif;
+    final bugun = gunNo();
+    if (p == null || p.sonGun == bugun) return;
+    p.seri = p.sonGun == bugun - 1 ? p.seri + 1 : 1;
+    p.sonGun = bugun;
+  }
+
+  void _degisti() {
+    _kayit?.setString(
+        'profiller', jsonEncode([for (final p in profiller) p.yaz()]));
+    _kayit?.setInt('sira', sira);
+    _kayit?.setString('pin', pin);
+    _kayit?.setInt('sinir', sinir);
     notifyListeners();
+  }
+
+  void profilEkle(String ad, int kademe) {
+    profiller.add(Profil(ad: ad, kademe: kademe));
+    sira = profiller.length - 1;
+    _girisSay();
+    _degisti();
+  }
+
+  void profilSec(int i) {
+    sira = i;
+    _girisSay();
+    _degisti();
+  }
+
+  void profilSil(int i) {
+    if (profiller.length < 2) return;
+    profiller.removeAt(i);
+    if (sira >= i && sira > 0) sira--;
+    _degisti();
+  }
+
+  void sureEkle(int saniye) {
+    final p = aktif;
+    if (p == null || sureDoldu) return;
+    if (p.sureGunu != gunNo()) {
+      p
+        ..sureGunu = gunNo()
+        ..saniye = 0
+        ..ekSaniye = 0;
+    }
+    p.saniye += saniye;
+    _degisti();
+  }
+
+  /// Ebeveyn onayıyla bugüne ek süre verir.
+  void ekSureVer(int dakika) {
+    final p = aktif!;
+    p.ekSaniye = p.saniye - sinir * 60 + dakika * 60;
+    _degisti();
+  }
+
+  void sinirSec(int dakika) {
+    sinir = dakika;
+    _degisti();
+  }
+
+  void pinSec(String yeni) {
+    pin = yeni;
+    _degisti();
   }
 
   void puanEkle(int p) {
-    puan += p;
-    _kayit?.setInt('puan', puan);
-    notifyListeners();
+    aktif?.puan += p;
+    _degisti();
   }
 
-  void kademeSec(int k) {
-    kademe = k;
-    _kayit?.setInt('kademe', k);
-    notifyListeners();
+  void kademeSec(int k, [Profil? p]) {
+    (p ?? aktif)?.kademe = k;
+    _degisti();
   }
 
   void favoriDegistir(String ad) {
-    if (!favoriler.remove(ad)) favoriler.add(ad);
-    _kayit?.setStringList('favoriler', favoriler.toList());
-    notifyListeners();
+    final f = aktif?.favoriler;
+    if (f == null) return;
+    if (!f.remove(ad)) f.add(ad);
+    _degisti();
   }
 }
 

@@ -9,7 +9,7 @@ class OyunEkrani extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Govde(cocuklar: [
-        const Baslik('Oyna ve puan topla'),
+        const Baslik('Oyunlar'),
         for (final (ad, alt, ikon, renk, Widget hedef) in const [
           ('Bilgi Yarışması', '10 soruluk tur', Icons.emoji_events, kBakir,
               YarismaOyunu()),

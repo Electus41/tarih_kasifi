@@ -2,14 +2,21 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tarih_kasifi/durum.dart';
 import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/muze_servisi.dart';
 import 'package:tarih_kasifi/veri.dart';
 import 'package:tarih_kasifi/wiki.dart';
 
-Future<void> ac(WidgetTester tester, [List<String> yol = const []]) async {
-  SharedPreferences.setMockInitialValues({});
+const hazirProfil = <String, Object>{
+  'profiller': '[{"ad":"Deneme","kademe":1}]'
+};
+
+Future<void> ac(WidgetTester tester,
+    [List<String> yol = const [],
+    Map<String, Object> kayit = hazirProfil]) async {
+  SharedPreferences.setMockInitialValues(kayit);
   vikiGetir =
       (ay, gun, tur) async => [(yil: 1915, metin: '${tur.ad} $gun.$ay')];
   onayliGetir = () async => {};
@@ -65,7 +72,7 @@ void main() {
   });
 
   testWidgets('yarışmada doğru cevap 10 puan verir', (tester) async {
-    await ac(tester, ['Oyna', 'Bilgi Yarışması']);
+    await ac(tester, ['Oyunlar', 'Bilgi Yarışması']);
     final soru = sorular.firstWhere((s) => find.text(s.soru).evaluate().isNotEmpty);
     await tester.tap(find.widgetWithText(OutlinedButton, soru.dogru));
     await tester.pumpAndSettle();
@@ -77,7 +84,7 @@ void main() {
   });
 
   testWidgets('eşleştirme oyunu tamamlanır', (tester) async {
-    await ac(tester, ['Oyna', 'Eşleştirme']);
+    await ac(tester, ['Oyunlar', 'Eşleştirme']);
     for (final e in eslesmeler.entries) {
       await tester.tap(find.text(e.key));
       await tester.pump();
@@ -99,7 +106,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
     for (final ad in ['Hangi Yıl?', 'Zaman Sıralama', 'Kelime Kur']) {
-      await ac(tester, ['Oyna', ad]);
+      await ac(tester, ['Oyunlar', ad]);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     }
@@ -166,6 +173,44 @@ void main() {
     expect(ayniMuze('Arkeoloji Müzesi', 'Adana Arkeoloji Müzesi', 'Adana'),
         isTrue);
     expect(ayniMuze('Atatürk Müzesi', 'Atatürk Evi Müzesi', 'Adana'), isFalse);
+  });
+
+  testWidgets('ilk açılışta profil oluşturulur', (tester) async {
+    await ac(tester, const [], {});
+    await tester.enterText(find.byKey(const Key('adKutusu')), 'Elif');
+    await tester.tap(find.text('İlkokul'));
+    await tester.pump();
+    await tester.tap(find.text('Başla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Elif'), findsOneWidget);
+  });
+
+  testWidgets('ebeveyn PIN belirler ve süre sınırı koyar', (tester) async {
+    await ac(tester, ['Profil', 'Ebeveyn bölümü']);
+    await tester.enterText(find.byKey(const Key('pinKutusu')), '1234');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('pinKutusu')), '1234');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('30 dk'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ebeveyn bölümünden'), findsOneWidget);
+  });
+
+  testWidgets('süre dolunca kilitlenir, PIN ile açılır', (tester) async {
+    await ac(tester, const [], {
+      'profiller':
+          '[{"ad":"Deneme","kademe":1,"sureGunu":${gunNo()},"saniye":900}]',
+      'pin': '1234',
+      'sinir': 15,
+    });
+    expect(find.text('Bugünlük bu kadar!'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('pinKutusu')), '1234');
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünlük bu kadar!'), findsNothing);
   });
 
   test('tarih yazımı çözülür', () {

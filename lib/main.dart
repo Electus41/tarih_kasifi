@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'ebeveyn.dart';
 import 'durum.dart';
 import 'ana.dart';
 import 'sayfalar.dart';
@@ -18,15 +20,22 @@ class TarihApp extends StatefulWidget {
 
 class _TarihAppState extends State<TarihApp> {
   final durum = Durum();
+  Timer? sayac;
 
   @override
   void initState() {
     super.initState();
     durum.yukle();
+    // Uygulama ekrandayken geçen süre sayılır.
+    sayac = Timer.periodic(const Duration(seconds: 15), (_) {
+      final hal = WidgetsBinding.instance.lifecycleState;
+      if (hal == null || hal == AppLifecycleState.resumed) durum.sureEkle(15);
+    });
   }
 
   @override
   void dispose() {
+    sayac?.cancel();
     durum.dispose();
     super.dispose();
   }
@@ -38,9 +47,31 @@ class _TarihAppState extends State<TarihApp> {
           title: 'Tarih Kâşifi',
           debugShowCheckedModeBanner: false,
           theme: tema(),
-          home: const Kabuk(),
+          home: const Giris(),
+          // Süre kilidi açık olan her sayfanın üstüne gelir.
+          builder: (context, child) => Stack(children: [
+            child!,
+            if (Kapsam.of(context).sureDoldu)
+              Positioned.fill(
+                child: Overlay(initialEntries: [
+                  OverlayEntry(builder: (_) => const SureKilidi()),
+                ]),
+              ),
+          ]),
         ),
       );
+}
+
+/// Profil yoksa karşılama, varsa uygulama.
+class Giris extends StatelessWidget {
+  const Giris({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Kapsam.of(context);
+    if (!d.hazir) return const Scaffold(body: Center(child: Logo(boyut: 96)));
+    return d.aktif == null ? const Karsilama() : const Kabuk();
+  }
 }
 
 class Kabuk extends StatefulWidget {
@@ -77,7 +108,7 @@ class _KabukState extends State<Kabuk> {
             NavigationDestination(
                 icon: Icon(Icons.extension_outlined),
                 selectedIcon: Icon(Icons.extension),
-                label: 'Oyna'),
+                label: 'Oyunlar'),
             NavigationDestination(
                 icon: Icon(Icons.account_balance_outlined),
                 selectedIcon: Icon(Icons.account_balance),
