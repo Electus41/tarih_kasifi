@@ -98,6 +98,13 @@ void main() {
     }
   });
 
+  test('süzgeç şiddet haberlerini ayıklar, tarihî olayları bırakır', () {
+    expect(uygunMu('Hava saldırısında 230 kişi öldü.'), isFalse);
+    expect(uygunMu('İNTİHAR eylemi düzenlendi.'), isFalse);
+    expect(uygunMu('Fatih Sultan Mehmet İstanbul’u fethetti.'), isTrue);
+    expect(uygunMu('Türkiye olimpiyatlara katıldı.'), isTrue);
+  });
+
   test('tarih yazımı çözülür', () {
     expect(tarihCoz('15.03'), (gun: 15, ay: 3, yil: null));
     expect(tarihCoz('29/5/1453'), (gun: 29, ay: 5, yil: 1453));

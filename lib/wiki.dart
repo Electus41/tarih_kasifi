@@ -59,3 +59,12 @@ Future<List<WikiOlay>> Function(int ay, int gun, Tur tur) vikiGetir =
   if (DateTime(2024, ay, gun).month != ay) return null;
   return (gun: gun, ay: ay, yil: m[3] == null ? null : int.parse(m[3]!));
 }
+
+// Öğrencilere uygun olmayan olay anlatımlarını ayıklayan sözcük kökleri.
+final _sakincali = RegExp(
+    'saldır|terör|bomba|patlama|katliam|soykırım|suikast|intihar|idam|infaz|'
+    'işkence|tecavüz|cinsel|porno|uyuşturucu|cinayet|katil|öldür|öldü|'
+    'yaşamını yitir|hayatını kaybet|yaralan|rehine|kaçırıl');
+
+/// Sözcük tabanlı basit süzgeç; her uygunsuz kaydı yakalayacağı garanti değildir.
+bool uygunMu(String metin) => !_sakincali.hasMatch(kucuk(metin));

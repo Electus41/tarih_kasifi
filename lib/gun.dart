@@ -58,7 +58,7 @@ class _GunSayfasiState extends State<GunSayfasi> {
                   child: const Text('Tekrar dene')),
             ]);
           }
-          final hepsi = s.data!;
+          final hepsi = s.data!.where((o) => uygunMu(o.metin)).toList();
           final ayni =
               hepsi.where((o) => yil != null && o.yil == yil).toList();
           final liste = ayni.isEmpty ? hepsi : ayni;
