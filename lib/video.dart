@@ -27,7 +27,10 @@ class _VideoSahneState extends State<VideoSahne> {
       await v.initialize();
       // Tarayıcılar yalnızca sessiz videonun kendiliğinden oynamasına izin verir.
       await v.setVolume(0);
-      if (!mounted) return v.dispose();
+      if (!mounted) {
+        await v.dispose();
+        return;
+      }
       setState(() => video = v);
       await v.play();
     } catch (_) {
