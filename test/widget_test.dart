@@ -387,7 +387,12 @@ void main() {
   });
 
   testWidgets('tanıtım bitince profil formu gelir', (tester) async {
-    await ac(tester, const ['İleri', 'İleri', 'Hadi başlayalım'], {});
+    await ac(tester, const [], {});
+    expect(find.text('MHK Yazılım'), findsOneWidget);
+    for (final dugme in ['İleri', 'İleri', 'Hadi başlayalım']) {
+      await tester.tap(find.text(dugme));
+      await tester.pumpAndSettle();
+    }
     expect(find.byKey(const Key('adKutusu')), findsOneWidget);
   });
 

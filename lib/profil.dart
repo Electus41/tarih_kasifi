@@ -99,6 +99,7 @@ class ProfilEkrani extends StatelessWidget {
           applicationName: 'Tarih Kâşifi',
           applicationVersion: '0.4',
           applicationIcon: const Logo(),
+          applicationLegalese: '© 2026 $kImza',
           children: const [
             Text('İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.'),
             SizedBox(height: 12),
@@ -106,6 +107,12 @@ class ProfilEkrani extends StatelessWidget {
             Text('Müze verileri: © OpenStreetMap katkıcıları (ODbL).'),
           ],
         ),
+      ),
+      const Padding(
+        padding: EdgeInsets.only(top: 20, bottom: 4),
+        child: Text(kImza,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kSoluk, fontSize: 12, letterSpacing: 1)),
       ),
     ]);
   }

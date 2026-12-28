@@ -80,6 +80,12 @@ class _TanitimState extends State<Tanitim> {
                   child: Text(
                       no < _sayfalar.length - 1 ? 'İleri' : 'Hadi başlayalım'),
                 ),
+                const SizedBox(height: 14),
+                const Text(kImza,
+                    style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: 12,
+                        letterSpacing: 1)),
               ]),
             ),
           ),

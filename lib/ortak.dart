@@ -1,6 +1,9 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+/// Yapımcı imzası.
+const kImza = 'MHK Yazılım';
+
 const kMurekkep = Color(0xFF14213D);
 const kKagit = Color(0xFFFBF6EC);
 const kBakir = Color(0xFFC8553D);
