@@ -328,7 +328,7 @@ void main() {
   test('hikâye kayıtları tutarlı', () {
     expect(hikayeler.map((h) => h.baslik).toSet().length, hikayeler.length);
     for (final h in hikayeler) {
-      expect(h.sahneler.length, greaterThanOrEqualTo(7), reason: h.baslik);
+      expect(h.sahneler.length, greaterThanOrEqualTo(6), reason: h.baslik);
       for (final s in h.sahneler) {
         expect(s.split('|').length, 4, reason: s);
       }
@@ -394,16 +394,19 @@ void main() {
   testWidgets('Fatih hikâyesinde sahne videosu gösterilir', (tester) async {
     videoKur = (yol, yedek) => Text(yol);
     await ac(tester, ['Keşfet', 'Canlı Hikâyeler', 'Fatih’in gemileri']);
-    expect(find.textContaining('assets/videolar'), findsNothing);
+    expect(find.text('assets/videolar/fatih-2.mp4'), findsOneWidget);
+    expect(find.byType(Sahne), findsNothing);
     await tester.tap(find.text('Sonraki sahne'));
     await tester.pumpAndSettle();
-    expect(find.text('assets/videolar/fatih-2.mp4'), findsOneWidget);
+    expect(find.text('assets/videolar/fatih-3.mp4'), findsOneWidget);
   });
 
   test('sahne videolarının dosyaları var', () {
     for (var i = 0; i < 7; i++) {
       final yol = videoYolu('Fatih’in gemileri', i);
-      if (yol != null) expect(File(yol).existsSync(), isTrue, reason: yol);
+      if (yol == null) continue;
+      expect(File(yol).existsSync(), isTrue, reason: yol);
+      expect(File(yol.replaceFirst('.mp4', '.jpg')).existsSync(), isTrue);
     }
   });
 

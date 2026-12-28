@@ -46,15 +46,23 @@ const _resimler = {
   'ay': Icons.nightlight_round,
 };
 
-/// Videosu olan sahneler: hikâye adı -> (dosya öneki, sahne numaraları).
+/// Filmi olan hikâyeler: ad -> sahne sırasıyla dosyalar. Bu hikâyelerde
+/// çizim animasyonu hiç kullanılmaz.
 const _videolar = {
-  'Fatih’in gemileri': ('assets/videolar/fatih-', [2, 3, 4, 5, 6, 7]),
+  'Fatih’in gemileri': [
+    'assets/videolar/fatih-2',
+    'assets/videolar/fatih-3',
+    'assets/videolar/fatih-4',
+    'assets/videolar/fatih-5',
+    'assets/videolar/fatih-6',
+    'assets/videolar/fatih-7',
+  ],
 };
 
 String? videoYolu(String baslik, int sahne) {
   final v = _videolar[baslik];
-  if (v == null || !v.$2.contains(sahne + 1)) return null;
-  return '${v.$1}${sahne + 1}.mp4';
+  if (v == null || sahne >= v.length) return null;
+  return '${v[sahne]}.mp4';
 }
 
 class HikayeSayfasi extends StatelessWidget {
@@ -138,8 +146,6 @@ class _HikayeOynatState extends State<HikayeOynat> {
   List<Widget> anlatim() {
     final p = h.sahneler[sahne].split('|');
     final son = sahne == h.sahneler.length - 1;
-    final cizim = Sahne(
-        key: ValueKey(sahne), mekan: p[0], ikon: _resimler[p[1]]!);
     final yol = videoYolu(h.baslik, sahne);
     return [
       LinearProgressIndicator(
@@ -147,7 +153,10 @@ class _HikayeOynatState extends State<HikayeOynat> {
       const SizedBox(height: 12),
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 500),
-        child: yol == null ? cizim : videoKur(yol, cizim),
+        child: yol == null
+            ? Sahne(
+                key: ValueKey(sahne), mekan: p[0], ikon: _resimler[p[1]]!)
+            : videoKur(yol, videoKaresi(yol)),
       ),
       const SizedBox(height: 14),
       Text('${sahne + 1}. sahne • ${p[2]}',

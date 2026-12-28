@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+/// Video yüklenirken (ya da açılamazsa) gösterilen ilk karesi.
+Widget videoKaresi(String yol) => ClipRRect(
+      key: ValueKey('kare $yol'),
+      borderRadius: BorderRadius.circular(28),
+      child: AspectRatio(
+        aspectRatio: 854 / 480,
+        child: Image.asset(yol.replaceFirst('.mp4', '.jpg'), fit: BoxFit.cover),
+      ),
+    );
+
 /// Sahne videosunu sessiz oynatır; hazır olana dek ya da açılamazsa
 /// [yedek] çizimi gösterir. Bittiğinde dokununca yeniden oynar.
 class VideoSahne extends StatefulWidget {

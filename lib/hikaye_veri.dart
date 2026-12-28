@@ -74,8 +74,7 @@ const hikayeler = [
     'Buluşlarını başkaları öğrensin diye ne yaptı?|Kitap yazdı|Sakladı|Sattı|Yaktı',
   ]),
   Hikaye('Fatih’in gemileri', 'Yeni Çağ', '1453’te karadan yürüyen donanma', [
-    'sehir|kale|Surların şehri|İstanbul, yani o zamanki adıyla Konstantinopolis, kalın surlarla çevriliydi. Yüzyıllar boyunca pek çok ordu bu surları aşamamıştı.',
-    'ic|kitap|Genç padişah|II. Mehmed 21 yaşındaydı. Haritaları inceliyor, mühendislerle konuşuyor, geceleri bile plan yapıyordu.',
+    'ic|kitap|Surlar ve genç padişah|İstanbul, yani o zamanki adıyla Konstantinopolis, kalın surlarla çevriliydi ve pek çok ordu bu surları aşamamıştı. 21 yaşındaki II. Mehmed ise haritaları inceliyor, geceleri bile plan yapıyordu.',
     'gunduz|cark|Büyük toplar|Edirne’de o güne kadar görülmemiş büyüklükte toplar döktürdü. Boğaz’ın kıyısına da Rumeli Hisarı’nı yaptırdı.',
     'deniz|zincir|Zincirli Haliç|Bizanslılar Haliç’in ağzını kalın bir zincirle kapatmıştı. Osmanlı gemileri içeri giremiyordu.',
     'gece|gemi|Karadan giden gemiler|Bir gece yağlanmış kızaklar hazırlandı. Onlarca gemi tepeler aşılarak Haliç’e indirildi. Sabah surdakiler gözlerine inanamadı.',
