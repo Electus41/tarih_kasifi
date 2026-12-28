@@ -1,5 +1,7 @@
 // İçerik yayından önce bir tarih öğretmenine kontrol ettirilmelidir.
+import 'olay_veri.dart';
 export 'kisiler_veri.dart';
+export 'olay_veri.dart';
 const kademeler = ['İlkokul', 'Ortaokul', 'Lise'];
 
 const aylar = [
@@ -35,105 +37,6 @@ class Olay {
               : 3;
 }
 
-// Eskiden yeniye sıralıdır.
-const olaylar = [
-  Olay(-3200, 'Yazının icadı', 'İnsanlar yazı yazmaya başladı.',
-      'Sümerlerin yaklaşık bu yıllarda geliştirdiği çivi yazısı tarihî çağları başlattı.'),
-  Olay(-1259, 'Kadeş Antlaşması', 'İki büyük devlet barış yaptı.',
-      'Hititlerle Mısır arasındaki antlaşma, bilinen en eski yazılı barış antlaşmalarındandır.'),
-  Olay(-776, 'İlk Olimpiyat Oyunları', 'İlk olimpiyatlar yapıldı.',
-      'Antik Yunan’da Olympia’da düzenlenen oyunlar geleneksel olarak bu yılla başlatılır.'),
-  Olay(-209, 'Mete Han tahta çıktı', 'Mete Han Hunların başına geçti.',
-      'Mete Han döneminde Asya Hun Devleti en güçlü çağlarından birini yaşadı.'),
-  Olay(375, 'Kavimler Göçü', 'Pek çok topluluk yer değiştirdi.',
-      'Hunların batıya ilerlemesiyle başlayan göçler Avrupa’nın yapısını değiştirdi.'),
-  Olay(476, 'Batı Roma yıkıldı', 'Büyük Roma’nın batısı sona erdi.',
-      'Batı Roma İmparatorluğu’nun sona ermesi İlk Çağ’ın sonu kabul edilir.',
-      4, 9),
-  Olay(552, 'Göktürk Devleti kuruldu', 'Göktürkler devlet kurdu.',
-      'Bumin Kağan’ın kurduğu devlet, Türk adını taşıyan ilk büyük devlettir.'),
-  Olay(622, 'Hicret', 'Hz. Muhammed Medine’ye göç etti.',
-      'Mekke’den Medine’ye hicret, Hicri takvimin başlangıcı kabul edildi.'),
-  Olay(751, 'Talas Savaşı', 'Talas yakınında büyük bir savaş oldu.',
-      'Abbasilerle Çin arasındaki savaş, kâğıt yapımının batıya yayılmasıyla anılır.'),
-  Olay(1040, 'Dandanakan Zaferi', 'Selçuklular büyük zafer kazandı.',
-      'Gaznelilere karşı kazanılan zafer Büyük Selçuklu Devleti’nin yolunu açtı.',
-      23, 5),
-  Olay(1071, 'Malazgirt Zaferi', 'Alp Arslan Malazgirt’te zafer kazandı.',
-      'Alp Arslan’ın zaferi Anadolu’nun kapılarını Türklere açtı.', 26, 8),
-  Olay(1176, 'Miryokefalon Zaferi', 'Anadolu Selçukluları savaşı kazandı.',
-      'II. Kılıç Arslan’ın zaferi Anadolu’daki Türk varlığını pekiştirdi.',
-      17, 9),
-  Olay(1299, 'Osmanlı’nın kuruluşu', 'Osman Gazi devletinin temelini attı.',
-      'Geleneksel olarak 1299, Osmanlı Beyliği’nin kuruluş yılı kabul edilir.'),
-  Olay(1402, 'Ankara Savaşı', 'Yıldırım Bayezid ile Timur savaştı.',
-      'Timur’a yenilgi, Osmanlı’da Fetret Devri’ni başlattı.', 28, 7),
-  Olay(1453, 'İstanbul’un Fethi', 'Fatih Sultan Mehmet İstanbul’u aldı.',
-      'Fetih Doğu Roma’nın sonunu getirdi; II. Mehmed, Fatih unvanıyla anıldı.',
-      29, 5),
-  Olay(1492, 'Kolomb Amerika’ya ulaştı', 'Kolomb yeni bir kıtaya vardı.',
-      'Bu yolculuk Avrupa ile Amerika arasında kalıcı bağlantıyı başlattı.',
-      12, 10),
-  Olay(1517, 'Ridaniye Zaferi', 'Yavuz Sultan Selim Mısır’da zafer kazandı.',
-      'Zafer sonrası Memlük Devleti yıkıldı, Mısır Osmanlı’ya katıldı.', 22, 1),
-  Olay(1526, 'Mohaç Zaferi', 'Kanuni kısa sürede savaşı kazandı.',
-      'Mohaç Meydan Muharebesi Macaristan’da Osmanlı üstünlüğünü sağladı.',
-      29, 8),
-  Olay(1699, 'Karlofça Antlaşması', 'Osmanlı bir barış antlaşması imzaladı.',
-      'Osmanlı’nın batıda ilk büyük toprak kayıplarını kabul ettiği antlaşmadır.',
-      26, 1),
-  Olay(1789, 'Fransız İhtilali', 'Fransa’da halk yönetime karşı çıktı.',
-      'Bastille baskını ile simgelenen ihtilal özgürlük ve eşitlik fikrini yaydı.',
-      14, 7),
-  Olay(1839, 'Tanzimat Fermanı', 'Osmanlı’da yenilik fermanı okundu.',
-      'Gülhane’de okunan ferman can, mal ve namus güvenliğini vurguladı.', 3, 11),
-  Olay(1876, 'Birinci Meşrutiyet', 'İlk anayasa ilan edildi.',
-      'Kanun-ı Esasi ilan edildi ve ardından ilk Osmanlı meclisi açıldı.',
-      23, 12),
-  Olay(1915, 'Çanakkale Deniz Zaferi', 'Askerlerimiz Çanakkale Boğazı’nı korudu.',
-      'İtilaf donanması Çanakkale Boğazı’nı geçemedi.', 18, 3),
-  Olay(1919, 'Atatürk Samsun’a çıktı', 'Atatürk Samsun’a geldi.',
-      'Mustafa Kemal’in Samsun’a çıkışıyla Millî Mücadele’de yeni dönem başladı.',
-      19, 5),
-  Olay(1919, 'Erzurum Kongresi', 'Erzurum’da önemli bir toplantı yapıldı.',
-      'Kongrede millî sınırlar içinde vatanın bölünmez bütün olduğu vurgulandı.',
-      23, 7),
-  Olay(1919, 'Sivas Kongresi', 'Sivas’ta yurdun temsilcileri toplandı.',
-      'Direniş cemiyetleri tek çatı altında birleştirildi.', 4, 9),
-  Olay(1919, 'Atatürk Ankara’ya geldi', 'Ankara halkı onu sevinçle karşıladı.',
-      'Mustafa Kemal ve Temsil Heyeti Ankara’da coşkuyla karşılandı.', 27, 12),
-  Olay(1920, 'TBMM açıldı', 'Meclisimiz Ankara’da açıldı.',
-      'Büyük Millet Meclisi Ankara’da ilk kez toplandı.', 23, 4),
-  Olay(1921, 'İstiklal Marşı kabul edildi', 'İstiklal Marşı millî marşımız oldu.',
-      'Mehmet Akif’in şiiri TBMM’de millî marş olarak kabul edildi.', 12, 3),
-  Olay(1921, 'Sakarya Zaferi', 'Ordumuz Sakarya’da zafer kazandı.',
-      'Sakarya Meydan Muharebesi sonrası Mustafa Kemal’e Gazi unvanı verildi.',
-      13, 9),
-  Olay(1922, 'Büyük Zafer', 'Ordumuz büyük bir zafer kazandı.',
-      'Başkomutanlık Meydan Muharebesi kazanıldı.', 30, 8),
-  Olay(1923, 'Lozan Antlaşması', 'Barış antlaşması imzalandı.',
-      'Lozan ile yeni Türk devletinin bağımsızlığı uluslararası alanda tanındı.',
-      24, 7),
-  Olay(1923, 'Cumhuriyet ilan edildi', 'Ülkemizde Cumhuriyet kuruldu.',
-      'Türkiye’nin yönetim biçimi cumhuriyet oldu.', 29, 10),
-  Olay(1925, 'Uluslararası takvim kabul edildi', 'Bugünkü takvime geçme kararı alındı.',
-      'TBMM, miladi takvim ve 24 saatlik saat düzenine geçişi kanunlaştırdı.',
-      26, 12),
-  Olay(1928, 'Harf İnkılabı', 'Yeni Türk harfleri kabul edildi.',
-      'TBMM, Latin esaslı Türk alfabesini kabul etti.', 1, 11),
-  Olay(1934, 'Kadınlara milletvekili seçilme hakkı', 'Kadınlar da seçilebilir oldu.',
-      'Kadınlar milletvekili seçme ve seçilme hakkı kazandı.', 5, 12),
-  Olay(1936, 'Mehmet Akif Ersoy vefat etti', 'İstiklal Marşımızın şairi hayatını kaybetti.',
-      'İstiklal Marşı’nın şairi Mehmet Akif İstanbul’da vefat etti.', 27, 12),
-  Olay(1938, 'Atatürk’ün vefatı', 'Atatürk’ü kaybettik.',
-      'Mustafa Kemal Atatürk İstanbul’da Dolmabahçe Sarayı’nda vefat etti.',
-      10, 11),
-  Olay(1969, 'İnsan Ay’a ayak bastı', 'Bir astronot ilk kez Ay’da yürüdü.',
-      'Apollo 11 görevinde Neil Armstrong Ay’a ayak bastı.', 20, 7),
-  Olay(1989, 'Berlin Duvarı yıkıldı', 'Bir şehri ikiye bölen duvar açıldı.',
-      'Duvarın açılması Soğuk Savaş’ın sona erişinin simgesi oldu.', 9, 11),
-];
-
 /// Verilen güne en yakın (bugün dâhil, ileriye doğru) olay.
 Olay yaklasanOlay(DateTime t) {
   int uzaklik(Olay o) {
@@ -147,32 +50,6 @@ Olay yaklasanOlay(DateTime t) {
       .where((o) => o.gun != null)
       .reduce((a, b) => uzaklik(a) <= uzaklik(b) ? a : b);
 }
-
-class Kissa {
-  const Kissa(this.baslik, this.tur, this.metin, this.ders);
-  final String baslik, tur, metin, ders;
-}
-
-const kissalar = [
-  Kissa('Akif ve ödül', 'Tarihî olay',
-      'İstiklal Marşı için para ödülü vardı. Mehmet Akif şiirini millete armağan etti ve ödülü bir hayır kurumuna bağışladı.',
-      'Bazı işlerin değeri parayla ölçülmez.'),
-  Kissa('Edebali’nin nasihati', 'Rivayet',
-      'Anlatıya göre Şeyh Edebali, Osman Gazi’ye yöneticinin sabırlı ve adil olmasını, insanı yaşatmasını öğütledi.',
-      'Güçlü olan önce adil olmalıdır.'),
-  Kissa('Karıncanın suyu', 'Rivayet',
-      'Bir karınca, Hz. İbrahim’in ateşine su taşır. “Bununla ateş söner mi?” diyene, safının belli olmasını istediğini söyler.',
-      'Küçük de olsa iyilikten yana ol.'),
-  Kissa('Seyit Onbaşı', 'Tarihî kişi, anlatı',
-      'Çanakkale’de Seyit Onbaşı’nın ağır bir top mermisini sırtlayıp topa yerleştirdiği anlatılır.',
-      'Zor anda azim büyük fark yaratır.'),
-  Kissa('Göle maya çalmak', 'Fıkra',
-      'Nasreddin Hoca göle yoğurt mayası çalar. Gülenlere “Ya tutarsa!” der.',
-      'Umudunu ve merakını kaybetme.'),
-  Kissa('Sabır taşı yontulurken', 'Rivayet',
-      'Üç taş ustasına ne yaptıkları sorulur. Biri “Taş kırıyorum”, biri “Para kazanıyorum”, üçüncüsü “Bir şehri güzelleştiriyorum” der.',
-      'Yaptığın işin anlamını gör.'),
-];
 
 const muzeler = <String, List<String>>{
   'Adana': ['Adana Müze Kompleksi'],

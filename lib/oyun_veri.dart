@@ -118,27 +118,3 @@ const dosyalar = [
   'olay|Yazının icadı|Mezopotamya’da başladım.|Kil tabletlerle yayıldım.|Tarih çağlarını açtım.|Sümerlerle anılırım.',
   'olay|Kavimler Göçü|Yüzyıllar süren sonuçlarım oldu.|4. yüzyılda başladım.|Hunlar batıya ilerledi.|Avrupa’da pek çok topluluk yer değiştirdi.',
 ];
-
-/// Kronoloji oyununa ek olaylar (yıl, ad).
-const ekOlaylar = [
-  (-2560, 'Keops Piramidi’nin yapımı'),
-  (-753, 'Roma’nın efsanevi kuruluşu'),
-  (-490, 'Maraton Savaşı'),
-  (-334, 'İskender’in Asya seferi'),
-  (330, 'İstanbul’un Roma başkenti olması'),
-  (537, 'Ayasofya’nın açılışı'),
-  (744, 'Uygur Devleti’nin kuruluşu'),
-  (1096, 'Birinci Haçlı Seferi'),
-  (1206, 'Cengiz Han’ın Moğolları birleştirmesi'),
-  (1326, 'Bursa’nın fethi'),
-  (1455, 'Gutenberg İncili’nin basımı'),
-  (1538, 'Preveze Deniz Zaferi'),
-  (1575, 'Selimiye Camii’nin tamamlanması'),
-  (1687, 'Newton’un Principia’sı'),
-  (1727, 'İlk Türk matbaası'),
-  (1856, 'Islahat Fermanı'),
-  (1879, 'Edison’un ampulü'),
-  (1903, 'İlk motorlu uçak uçuşu'),
-  (1945, 'Birleşmiş Milletler’in kuruluşu'),
-  (1961, 'İnsanın ilk uzay uçuşu'),
-];

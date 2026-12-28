@@ -184,7 +184,8 @@ class YilOyunu extends StatelessWidget {
         baslik: 'Hangi Yıl?',
         hazirla: () {
           final r = Random();
-          final havuz = olaylar.where((o) => o.yil > 1000).toList()..shuffle(r);
+          final havuz = olaylar.where((o) => o.yil > 1000 && o.yil < 1995).toList()
+            ..shuffle(r);
           return [
             for (final o in havuz.take(8))
               (

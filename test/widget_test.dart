@@ -7,6 +7,7 @@ import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
+import 'package:tarih_kasifi/kissa.dart';
 import 'package:tarih_kasifi/hikaye.dart';
 import 'package:tarih_kasifi/kisiler.dart';
 import 'package:tarih_kasifi/muze_servisi.dart';
@@ -328,6 +329,27 @@ void main() {
       for (final s in h.sorular) {
         expect(s.split('|').length, 5, reason: s);
       }
+    }
+  });
+
+  testWidgets('kıssa temaya göre seçilip okunur', (tester) async {
+    await ac(tester, ['Keşfet', 'Kıssalar']);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Dürüstlük'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Boş saksı'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sen ne düşünüyorsun?'), findsOneWidget);
+  });
+
+  test('olay ve kıssa kayıtları tutarlı', () {
+    expect(olaylar.length, greaterThanOrEqualTo(70));
+    expect(olaylar.map((o) => o.baslik).toSet().length, olaylar.length);
+    for (final o in olaylar) {
+      expect((o.gun == null) == (o.ay == null), isTrue, reason: o.baslik);
+    }
+    expect(kissalar.map((k) => k.baslik).toSet().length, kissalar.length);
+    for (var i = 0; i < temalar.length; i++) {
+      expect(kissalar.any((k) => k.tema == i), isTrue);
     }
   });
 

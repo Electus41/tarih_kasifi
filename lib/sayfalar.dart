@@ -5,6 +5,7 @@ import 'veri.dart';
 import 'gun.dart';
 import 'hikaye.dart';
 import 'kisiler.dart';
+import 'kissa.dart';
 
 class KesfetEkrani extends StatefulWidget {
   const KesfetEkrani({super.key});
@@ -60,12 +61,7 @@ class _KesfetEkraniState extends State<KesfetEkrani> {
       for (final k in kisiler.where((k) => uyar('${k.ad} ${k.hayat}')))
         KisiSatiri(kisi: k),
       for (final k in kissalar.where((k) => uyar('${k.baslik} ${k.metin}')))
-        Satir(
-            baslik: k.baslik,
-            alt: k.metin,
-            ikon: Icons.menu_book,
-            renk: kAltin,
-            onTap: () => git(context, const KissaSayfasi())),
+        KissaSatiri(kissa: k),
       for (final il in muzeler.entries)
         for (final m in il.value)
           if (uyar('${il.key} $m'))
@@ -128,6 +124,24 @@ class OlaySayfasi extends StatelessWidget {
               child: Text(olay.metin(Kapsam.of(context).kademe),
                   style: const TextStyle(fontSize: 17, height: 1.5))),
           Chip(label: Text(caglar[olay.cag])),
+          Row(children: [
+            for (final (yazi, komsu) in [
+              ('← Önceki olay', olaylar.indexOf(olay) - 1),
+              ('Sonraki olay →', olaylar.indexOf(olay) + 1),
+            ])
+              Expanded(
+                child: TextButton(
+                  onPressed: komsu < 0 || komsu >= olaylar.length
+                      ? null
+                      : () => Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) =>
+                                  OlaySayfasi(olay: olaylar[komsu]))),
+                  child: Text(yazi),
+                ),
+              ),
+          ]),
           if (olay.gun != null)
             TextButton(
               onPressed: () => git(context,
@@ -159,42 +173,12 @@ class _ZamanTuneliState extends State<ZamanTuneli> {
                   selected: cag == i,
                   onSelected: (_) => setState(() => cag = i)),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
+          Text('${olaylar.where((o) => o.cag == cag).length} olay',
+              style: const TextStyle(color: kSoluk)),
+          const SizedBox(height: 8),
           for (final o in olaylar.where((o) => o.cag == cag))
             OlayKarti(olay: o),
-        ]),
-      );
-}
-
-class KissaSayfasi extends StatelessWidget {
-  const KissaSayfasi({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Kıssalar')),
-        body: Govde(cocuklar: [
-          for (final k in kissalar)
-            Kart(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(k.tur.toUpperCase(),
-                        style: const TextStyle(
-                            color: kBakir,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text(k.baslik,
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    Text(k.metin, style: const TextStyle(height: 1.5)),
-                    const SizedBox(height: 10),
-                    Text('Ders: ${k.ders}',
-                        style: const TextStyle(
-                            color: kYesil, fontWeight: FontWeight.w700)),
-                  ]),
-            ),
         ]),
       );
 }

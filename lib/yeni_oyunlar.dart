@@ -274,7 +274,6 @@ typedef Kartim = ({int yil, String ad});
 
 List<Kartim> kronolojiDestesi([Random? r]) => [
       for (final o in olaylar) (yil: o.yil, ad: o.baslik),
-      for (final (yil, ad) in ekOlaylar) (yil: yil, ad: ad),
     ]..shuffle(r);
 
 /// [kart], sıralı [dizi]de [yer] konumuna konursa sıra bozulmaz mı?
