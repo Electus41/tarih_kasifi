@@ -10,6 +10,7 @@ import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/gorev.dart';
 import 'package:tarih_kasifi/koleksiyon.dart';
 import 'package:tarih_kasifi/ses.dart';
+import 'package:tarih_kasifi/video.dart';
 import 'package:tarih_kasifi/kissa.dart';
 import 'package:tarih_kasifi/hikaye.dart';
 import 'package:tarih_kasifi/kisiler.dart';
@@ -388,6 +389,22 @@ void main() {
   testWidgets('tanıtım bitince profil formu gelir', (tester) async {
     await ac(tester, const ['İleri', 'İleri', 'Hadi başlayalım'], {});
     expect(find.byKey(const Key('adKutusu')), findsOneWidget);
+  });
+
+  testWidgets('Fatih hikâyesinde sahne videosu gösterilir', (tester) async {
+    videoKur = (yol, yedek) => Text(yol);
+    await ac(tester, ['Keşfet', 'Canlı Hikâyeler', 'Fatih’in gemileri']);
+    expect(find.textContaining('assets/videolar'), findsNothing);
+    await tester.tap(find.text('Sonraki sahne'));
+    await tester.pumpAndSettle();
+    expect(find.text('assets/videolar/fatih-2.mp4'), findsOneWidget);
+  });
+
+  test('sahne videolarının dosyaları var', () {
+    for (var i = 0; i < 7; i++) {
+      final yol = videoYolu('Fatih’in gemileri', i);
+      if (yol != null) expect(File(yol).existsSync(), isTrue, reason: yol);
+    }
   });
 
   test('tarih yazımı çözülür', () {

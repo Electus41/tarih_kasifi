@@ -5,6 +5,7 @@ import 'durum.dart';
 import 'hikaye_veri.dart';
 import 'ortak.dart';
 import 'ses.dart';
+import 'video.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
 
 export 'hikaye_veri.dart';
@@ -44,6 +45,17 @@ const _resimler = {
   'roket': Icons.rocket_launch,
   'ay': Icons.nightlight_round,
 };
+
+/// Videosu olan sahneler: hikâye adı -> (dosya öneki, sahne numaraları).
+const _videolar = {
+  'Fatih’in gemileri': ('assets/videolar/fatih-', [2, 3, 4, 5, 6, 7]),
+};
+
+String? videoYolu(String baslik, int sahne) {
+  final v = _videolar[baslik];
+  if (v == null || !v.$2.contains(sahne + 1)) return null;
+  return '${v.$1}${sahne + 1}.mp4';
+}
 
 class HikayeSayfasi extends StatelessWidget {
   const HikayeSayfasi({super.key});
@@ -126,13 +138,16 @@ class _HikayeOynatState extends State<HikayeOynat> {
   List<Widget> anlatim() {
     final p = h.sahneler[sahne].split('|');
     final son = sahne == h.sahneler.length - 1;
+    final cizim = Sahne(
+        key: ValueKey(sahne), mekan: p[0], ikon: _resimler[p[1]]!);
+    final yol = videoYolu(h.baslik, sahne);
     return [
       LinearProgressIndicator(
           value: (sahne + 1) / h.sahneler.length, color: kBakir),
       const SizedBox(height: 12),
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 500),
-        child: Sahne(key: ValueKey(sahne), mekan: p[0], ikon: _resimler[p[1]]!),
+        child: yol == null ? cizim : videoKur(yol, cizim),
       ),
       const SizedBox(height: 14),
       Text('${sahne + 1}. sahne • ${p[2]}',
