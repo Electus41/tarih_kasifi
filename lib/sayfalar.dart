@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ortak.dart';
+import 'ses.dart';
 import 'veri.dart';
 import 'gun.dart';
 import 'hikaye.dart';
@@ -123,6 +124,9 @@ class OlaySayfasi extends StatelessWidget {
           Kart(
               child: Text(olay.metin(Kapsam.of(context).kademe),
                   style: const TextStyle(fontSize: 17, height: 1.5))),
+          SesDugmesi(
+              '${olay.baslik}. ${olay.metin(Kapsam.of(context).kademe)}',
+              key: ValueKey(olay.baslik)),
           Chip(label: Text(caglar[olay.cag])),
           Row(children: [
             for (final (yazi, komsu) in [

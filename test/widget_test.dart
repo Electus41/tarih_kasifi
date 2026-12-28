@@ -7,6 +7,9 @@ import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
+import 'package:tarih_kasifi/gorev.dart';
+import 'package:tarih_kasifi/koleksiyon.dart';
+import 'package:tarih_kasifi/ses.dart';
 import 'package:tarih_kasifi/kissa.dart';
 import 'package:tarih_kasifi/hikaye.dart';
 import 'package:tarih_kasifi/kisiler.dart';
@@ -182,6 +185,8 @@ void main() {
 
   testWidgets('ilk açılışta profil oluşturulur', (tester) async {
     await ac(tester, const [], {});
+    await tester.tap(find.text('Geç'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('adKutusu')), 'Elif');
     await tester.tap(find.text('İlkokul'));
     await tester.pump();
@@ -351,6 +356,38 @@ void main() {
     for (var i = 0; i < temalar.length; i++) {
       expect(kissalar.any((k) => k.tema == i), isTrue);
     }
+  });
+
+  testWidgets('günün sorusu cevaplanınca görev işaretlenir', (tester) async {
+    await ac(tester);
+    expect(find.text('Günün görevi: 0 / 3'), findsOneWidget);
+    await tester.tap(find.text('Günün sorusunu cevapla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(gununSorusu(gunNo()).split('|')[1]));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Günün görevi: 1 / 3'), findsOneWidget);
+  });
+
+  testWidgets('dinle düğmesi metni okutur', (tester) async {
+    final okunan = <String>[];
+    seslendir = (m) async => okunan.add(m);
+    await ac(tester, ['Keşfet', 'Kıssalar', 'Boş saksı', 'Dinle']);
+    expect(okunan.single, contains('tohum'));
+  });
+
+  testWidgets('koleksiyonda açık kart sayısı puanla artar', (tester) async {
+    await ac(tester, ['Profil', 'Kartlarım'], {
+      'profiller': '[{"ad":"Deneme","kademe":1,"puan":80}]'
+    });
+    expect(find.textContaining('5 / ${kisiler.length} kart'), findsOneWidget);
+    expect(find.text(kartSirasi.first.ad), findsOneWidget);
+  });
+
+  testWidgets('tanıtım bitince profil formu gelir', (tester) async {
+    await ac(tester, const ['İleri', 'İleri', 'Hadi başlayalım'], {});
+    expect(find.byKey(const Key('adKutusu')), findsOneWidget);
   });
 
   test('tarih yazımı çözülür', () {

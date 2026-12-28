@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'hikaye_veri.dart';
 import 'ortak.dart';
+import 'ses.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
 
 export 'hikaye_veri.dart';
@@ -139,6 +140,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
               color: kMurekkep, fontSize: 20, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       Text(p[3], style: const TextStyle(fontSize: 17, height: 1.55)),
+      SesDugmesi(p[3], key: ValueKey('ses$sahne')),
       const SizedBox(height: 16),
       Row(children: [
         IconButton.outlined(
@@ -230,6 +232,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
               secim = null;
             });
             if (soru == liste.length) {
+              durum.hikayeBitti();
               durum.yildizKaydet('h:${h.baslik}', 1);
             }
           },

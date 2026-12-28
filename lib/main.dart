@@ -7,6 +7,7 @@ import 'sayfalar.dart';
 import 'muzeler.dart';
 import 'oyunlar.dart';
 import 'profil.dart';
+import 'tanitim.dart';
 import 'ortak.dart';
 
 void main() => runApp(const TarihApp());
@@ -70,7 +71,8 @@ class Giris extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Kapsam.of(context);
     if (!d.hazir) return const Scaffold(body: Center(child: Logo(boyut: 96)));
-    return d.aktif == null ? const Karsilama() : const Kabuk();
+    if (d.aktif != null) return const Kabuk();
+    return d.tanitildi ? const Karsilama() : const Tanitim();
   }
 }
 

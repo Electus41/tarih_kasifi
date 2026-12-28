@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'durum.dart';
 import 'ortak.dart';
+import 'ses.dart';
 import 'sayfalar.dart';
 import 'veri.dart';
 import 'wiki.dart';
@@ -166,6 +167,7 @@ class _KisiSayfasiState extends State<KisiSayfasi> {
         Kart(
             child: Text(k.hayat,
                 style: const TextStyle(fontSize: 17, height: 1.5))),
+        SesDugmesi('${k.ad}. ${k.hayat}'),
         const Baslik('Biliyor muydun?'),
         Kart(
           renk: const Color(0xFFFFF1D6),

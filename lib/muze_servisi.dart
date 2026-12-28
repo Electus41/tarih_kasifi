@@ -48,7 +48,7 @@ Future<List<Muze>> _internettenGetir(String il) async {
       final y = await http.get(
         Uri.https(sunucu, '/api/interpreter', {'data': sorgu}),
         // Tarayıcı bu başlığı kendisi gönderir.
-        headers: kIsWeb ? null : {'User-Agent': 'TarihKasifi/0.3'},
+        headers: kIsWeb ? null : {'User-Agent': 'TarihKasifi/0.4'},
       ).timeout(const Duration(seconds: 30));
       if (y.statusCode != 200) {
         hata = 'Sunucu yanıtı: ${y.statusCode}';

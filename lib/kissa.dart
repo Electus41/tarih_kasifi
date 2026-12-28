@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ortak.dart';
+import 'ses.dart';
 import 'kissa_veri.dart';
 
 export 'kissa_veri.dart';
@@ -83,6 +84,7 @@ class KissaDetay extends StatelessWidget {
         Kart(
             child: Text(kissa.metin,
                 style: TextStyle(fontSize: buyuk ? 19 : 17, height: 1.6))),
+        SesDugmesi('${kissa.metin} ${kissa.ders}'),
         Kart(
           renk: const Color(0xFFFFF1D6),
           child: Text('Ders: ${kissa.ders}',

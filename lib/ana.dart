@@ -4,6 +4,7 @@ import 'ortak.dart';
 import 'veri.dart';
 import 'wiki.dart';
 import 'gun.dart';
+import 'gorev.dart';
 import 'hikaye.dart';
 import 'sayfalar.dart';
 import 'oyunlar.dart';
@@ -99,6 +100,7 @@ class _AnaEkranState extends State<AnaEkran> {
               style: const TextStyle(color: Colors.white, height: 1.4)),
         ]),
       ),
+      const GorevKarti(),
       const Baslik('Bir güne yolculuk'),
       TextField(
         key: const Key('tarihKutusu'),

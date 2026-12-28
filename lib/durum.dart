@@ -38,6 +38,12 @@ class Profil {
         saniye = m['saniye'] as int? ?? 0,
         ekSaniye = m['ekSaniye'] as int? ?? 0,
         rekor = m['rekor'] as int? ?? 0,
+        puanGunu = m['puanGunu'] as int? ?? 0,
+        gunPuani = m['gunPuani'] as int? ?? 0,
+        soruGunu = m['soruGunu'] as int? ?? 0,
+        hikayeGunu = m['hikayeGunu'] as int? ?? 0,
+        odulGunu = m['odulGunu'] as int? ?? 0,
+        gorevSayisi = m['gorevSayisi'] as int? ?? 0,
         yildizlar = Map<String, int>.from(m['yildizlar'] as Map? ?? {}),
         favoriler = {...(m['favoriler'] as List? ?? []).cast<String>()};
 
@@ -49,6 +55,10 @@ class Profil {
   /// Zaman Yolculuğu bölüm yıldızları ve Kronoloji seri rekoru.
   Map<String, int> yildizlar = {};
   int rekor = 0;
+
+  /// Günlük görev kayıtları (gün sıra numaraları).
+  int puanGunu = 0, gunPuani = 0, soruGunu = 0, hikayeGunu = 0;
+  int odulGunu = 0, gorevSayisi = 0;
 
   Map<String, dynamic> yaz() => {
         'ad': ad,
@@ -62,11 +72,17 @@ class Profil {
         'favoriler': favoriler.toList(),
         'yildizlar': yildizlar,
         'rekor': rekor,
+        'puanGunu': puanGunu,
+        'gunPuani': gunPuani,
+        'soruGunu': soruGunu,
+        'hikayeGunu': hikayeGunu,
+        'odulGunu': odulGunu,
+        'gorevSayisi': gorevSayisi,
       };
 }
 
 class Durum extends ChangeNotifier {
-  bool hazir = false;
+  bool hazir = false, tanitildi = false;
   final profiller = <Profil>[];
   int sira = 0;
 
@@ -105,6 +121,7 @@ class Durum extends ChangeNotifier {
     final k = await SharedPreferences.getInstance();
     _kayit = k;
     pin = k.getString('pin') ?? '';
+    tanitildi = k.getBool('tanitildi') ?? false;
     sinir = k.getInt('sinir') ?? 0;
     final metin = k.getString('profiller');
     if (metin != null) {
@@ -212,8 +229,67 @@ class Durum extends ChangeNotifier {
   }
 
   void puanEkle(int p) {
-    aktif?.puan += p;
+    _puanYaz(p);
+    _gorevDenetle();
     _degisti();
+  }
+
+  void _puanYaz(int n) {
+    final p = aktif;
+    if (p == null) return;
+    if (p.puanGunu != gunNo()) {
+      p
+        ..puanGunu = gunNo()
+        ..gunPuani = 0;
+    }
+    p.puan += n;
+    p.gunPuani += n;
+  }
+
+  int get bugunkuPuan =>
+      aktif?.puanGunu == gunNo() ? aktif!.gunPuani : 0;
+
+  /// Soru, hikâye ve puan görevlerinin bugünkü durumu.
+  List<bool> get gorevler => [
+        aktif?.soruGunu == gunNo(),
+        aktif?.hikayeGunu == gunNo(),
+        bugunkuPuan >= 30,
+      ];
+
+  /// Üç görev bitince günde bir kez ödül verilir.
+  void _gorevDenetle() {
+    final p = aktif;
+    if (p == null || p.odulGunu == gunNo() || gorevler.contains(false)) return;
+    p
+      ..odulGunu = gunNo()
+      ..gorevSayisi += 1;
+    _puanYaz(20);
+  }
+
+  void soruCevaplandi(bool dogru) {
+    final p = aktif;
+    if (p == null || p.soruGunu == gunNo()) return;
+    p.soruGunu = gunNo();
+    if (dogru) _puanYaz(10);
+    _gorevDenetle();
+    _degisti();
+  }
+
+  void hikayeBitti() {
+    aktif?.hikayeGunu = gunNo();
+    _gorevDenetle();
+    _degisti();
+  }
+
+  int kartSayisi(int toplam) {
+    final n = 3 + puan ~/ 40 + (aktif?.gorevSayisi ?? 0);
+    return n < toplam ? n : toplam;
+  }
+
+  void tanitimBitti() {
+    tanitildi = true;
+    _kayit?.setBool('tanitildi', true);
+    notifyListeners();
   }
 
   void kademeSec(int k, [Profil? p]) {

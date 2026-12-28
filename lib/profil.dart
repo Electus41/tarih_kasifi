@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ebeveyn.dart';
+import 'gizlilik.dart';
+import 'koleksiyon.dart';
 import 'kisiler.dart';
 import 'ortak.dart';
 import 'veri.dart';
@@ -45,6 +47,13 @@ class ProfilEkrani extends StatelessWidget {
           ],
         ]),
       ),
+      Satir(
+        baslik: 'Kartlarım',
+        alt: '${d.kartSayisi(kartSirasi.length)} / ${kartSirasi.length} tarih kartı',
+        ikon: Icons.style,
+        renk: kAltin,
+        onTap: () => git(context, const KoleksiyonSayfasi()),
+      ),
       const Baslik('Okul kademem'),
       if (d.kilitli)
         Text('${kademeler[d.kademe]} • ebeveyn bölümünden değiştirilir',
@@ -76,13 +85,19 @@ class ProfilEkrani extends StatelessWidget {
         KisiSatiri(kisi: k),
       const Baslik('Uygulama'),
       Satir(
+        baslik: 'Gizlilik',
+        alt: 'Hangi bilgiler nerede saklanır?',
+        ikon: Icons.lock_outline,
+        onTap: () => git(context, const GizlilikSayfasi()),
+      ),
+      Satir(
         baslik: 'Hakkında',
-        alt: 'Tarih Kâşifi 0.3',
+        alt: 'Tarih Kâşifi 0.4',
         ikon: Icons.info_outline,
         onTap: () => showAboutDialog(
           context: context,
           applicationName: 'Tarih Kâşifi',
-          applicationVersion: '0.3',
+          applicationVersion: '0.4',
           applicationIcon: const Logo(),
           children: const [
             Text('İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.'),
