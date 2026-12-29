@@ -16,6 +16,8 @@ import 'package:tarih_kasifi/harita.dart';
 import 'package:tarih_kasifi/karar.dart';
 import 'package:tarih_kasifi/pasaport.dart';
 import 'package:tarih_kasifi/serit.dart';
+import 'package:tarih_kasifi/hikaye_secim.dart';
+import 'package:tarih_kasifi/zaman_makinesi.dart';
 import 'package:tarih_kasifi/koleksiyon.dart';
 import 'package:tarih_kasifi/ses.dart';
 import 'package:tarih_kasifi/video.dart';
@@ -103,7 +105,11 @@ void main() {
 
   testWidgets('eşleştirme oyunu tamamlanır', (tester) async {
     await ac(tester, ['Oyunlar', 'Eşleştirme']);
-    for (final e in eslesmeler.entries) {
+    final gelen = eslesmeler.entries
+        .where((e) => find.text(e.key).evaluate().isNotEmpty)
+        .toList();
+    expect(gelen, hasLength(6));
+    for (final e in gelen) {
       await tester.tap(find.text(e.key));
       await tester.pump();
       await tester.tap(find.text(e.value));
@@ -316,6 +322,13 @@ void main() {
     await ac(tester, ['Keşfet', 'Canlı Hikâyeler', 'Yazının doğuşu']);
     final h = hikayeler.first;
     for (var i = 0; i < h.sahneler.length; i++) {
+      if (tahminSahneleri.contains(i)) {
+        final t = hikayeTahminleri[h.baslik]![tahminSahneleri.indexOf(i)];
+        final cevap = find.text(t.split('|')[1]);
+        await tester.ensureVisible(cevap);
+        await tester.tap(cevap);
+        await tester.pumpAndSettle();
+      }
       final dugme = find.text(
           i == h.sahneler.length - 1 ? 'Sorulara geç' : 'Sonraki sahne');
       await tester.ensureVisible(dugme);
@@ -492,10 +505,13 @@ void main() {
     expect(find.text('Malazgirt • 1071 Zaferi'), findsOneWidget);
     await tester.tap(find.text('Millî Mücadele yolu'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Samsun → Amasya'), findsOneWidget);
+    expect(find.textContaining('Durak 1 / 5'), findsOneWidget);
+    await tester.tap(find.byTooltip('Sonraki durak'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Amasya Genelgesi.'), findsOneWidget);
   });
 
-  testWidgets('kararlar tarihle aynıysa 30 puan verir', (tester) async {
+  testWidgets('kararlar tarihle aynıysa 80 puan verir', (tester) async {
     await ac(tester, ['Oyunlar', 'Kararı Sen Ver', 'İstanbul kuşatması']);
     final adimlar = senaryolar.first.adimlar;
     for (var i = 0; i < adimlar.length; i++) {
@@ -505,8 +521,8 @@ void main() {
           .tap(find.text(i == adimlar.length - 1 ? 'Sonucu gör' : 'Devam et'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('3 / 3 kararın tarihle aynı'), findsOneWidget);
-    expect(find.text('+30 puan'), findsOneWidget);
+    expect(find.text('8 / 8 kararın tarihle aynı'), findsOneWidget);
+    expect(find.text('+80 puan'), findsOneWidget);
   });
 
   testWidgets('pasaporta damga basılır', (tester) async {
@@ -516,17 +532,23 @@ void main() {
 
   testWidgets('zaman şeridi açılır', (tester) async {
     await ac(tester, ['Keşfet', 'Zaman Şeridi']);
+    await tester.tap(find.widgetWithText(ChoiceChip, caglar[2]));
+    await tester.pumpAndSettle();
     expect(find.text('İstanbul’un Fethi'), findsOneWidget);
   });
 
   test('harita, senaryo ve şerit kayıtları tutarlı', () {
     final adlar = yerler.map((y) => y.ad).toSet();
     expect(adlar.length, yerler.length);
-    for (final (_, duraklar) in yollar) {
-      expect(adlar.containsAll(duraklar), isTrue, reason: '$duraklar');
+    for (final y in yollar) {
+      expect(adlar.containsAll(y.duraklar.map((d) => d.$1)), isTrue,
+          reason: y.ad);
     }
     for (final s in senaryolar) {
-      expect(s.adimlar.length, 3);
+      expect(s.adimlar.length, 8);
+      for (final a in s.adimlar) {
+        expect(a.secenekler.toSet().length, 3);
+      }
     }
     for (var i = 1; i < serit.length; i++) {
       expect(serit[i].yil, greaterThan(serit[i - 1].yil));
@@ -574,5 +596,49 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+  });
+
+  testWidgets('danışman bir yanlış seçeneği eler', (tester) async {
+    await ac(tester, ['Oyunlar', 'Kararı Sen Ver', 'Toprak pazarlığı']);
+    final a = senaryolar[3].adimlar.first;
+    await tester.tap(find.text('Danışmana sor (3 hak)'));
+    await tester.pumpAndSettle();
+    expect(find.text(a.secenekler.first), findsOneWidget);
+    expect(
+        a.secenekler.skip(1).where((y) => find.text(y).evaluate().isNotEmpty),
+        hasLength(1));
+  });
+
+  testWidgets('Zaman Makinesi doğru çağda puan verir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Zaman Makinesi']);
+    var cag = 0;
+    for (var i = 0; i < zamanEsyalari.length; i++) {
+      if (zamanEsyalari[i].any((e) => find.text(e).evaluate().isNotEmpty)) {
+        cag = i;
+      }
+    }
+    await tester.tap(find.text(caglar[cag]));
+    await tester.pumpAndSettle();
+    expect(find.text('Doğru zamana gitti!'), findsOneWidget);
+  });
+
+  testWidgets('Haritada Bul oyunu cevabı açıklar', (tester) async {
+    await ac(tester, ['Keşfet', 'Tarih Haritası', 'Haritada Bul oyunu']);
+    await tester.tap(find.widgetWithText(ActionChip, 'A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Devam et'), findsOneWidget);
+  });
+
+  test('tahmin kayıtları ve eşya havuzu tutarlı', () {
+    for (final h in hikayeler) {
+      final t = hikayeTahminleri[h.baslik]!;
+      expect(t.length, tahminSahneleri.length, reason: h.baslik);
+      for (final s in t) {
+        expect(s.split('|').length, 4, reason: s);
+      }
+    }
+    final esyalar = zamanEsyalari.expand((e) => e).toList();
+    expect(esyalar.toSet().length, esyalar.length);
+    expect(zamanEsyalari.length, caglar.length);
   });
 }

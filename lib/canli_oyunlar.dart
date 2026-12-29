@@ -27,6 +27,18 @@ const hafizaCiftleri = [
   ('İbn Sina', 'Tıp Kanunu'),
   ('Harezmi', 'Cebir'),
   ('Bilge Kağan', 'Orhun Yazıtları'),
+  ('Kaşgarlı Mahmud', 'Türkçe Sözlük'),
+  ('Yusuf Has Hacib', 'Kutadgu Bilig'),
+  ('Mevlana', 'Mesnevi'),
+  ('Gutenberg', 'Matbaa'),
+  ('Mete Han', 'Onlu Ordu'),
+  ('Kanuni', 'Kanunname'),
+  ('Barbaros', 'Preveze Zaferi'),
+  ('Armstrong', 'Ay’a İlk Adım'),
+  ('Hititler', 'Hattuşa'),
+  ('Nene Hatun', 'Aziziye Tabyası'),
+  ('Frigler', 'Gordion'),
+  ('Urartular', 'Tuşpa'),
 ];
 
 typedef HafizaKarti = ({int cift, int taraf, String yazi});

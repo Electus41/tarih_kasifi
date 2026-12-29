@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'canli_oyunlar.dart';
 import 'karar.dart';
+import 'zaman_makinesi.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
@@ -19,6 +20,8 @@ class OyunEkrani extends StatelessWidget {
               Icons.rocket_launch, kMor, YolculukSayfasi()),
           ('Kararı Sen Ver', 'Tarihin yerine sen seç', Icons.alt_route,
               kYesil, KararSayfasi()),
+          ('Zaman Makinesi', 'Eşyayı çağına gönder', Icons.hourglass_top,
+              kMurekkep, ZamanMakinesi()),
           ('Yıldırım Turu', '60 saniyede kaç soru bilirsin?', Icons.bolt,
               kBakir, YildirimOyunu()),
           ('Hafıza Kartları', 'Kişiyi eseriyle eşleştir', Icons.psychology,
@@ -242,6 +245,7 @@ class _SiralamaOyunuState extends State<SiralamaOyunu> {
   }
 }
 
+/// Her turda havuzdan rastgele altı çift gelir.
 const eslesmeler = {
   'Fatih Sultan Mehmet': 'İstanbul’un Fethi',
   'Alp Arslan': 'Malazgirt',
@@ -249,6 +253,24 @@ const eslesmeler = {
   'Mehmet Akif': 'İstiklal Marşı',
   'Piri Reis': 'Dünya Haritası',
   'Evliya Çelebi': 'Seyahatname',
+  'Cezeri': 'Filli Saat',
+  'İbn Sina': 'Tıp Kanunu',
+  'Harezmi': 'Cebir',
+  'Bilge Kağan': 'Orhun Yazıtları',
+  'Kaşgarlı Mahmud': 'Divanü Lugati’t-Türk',
+  'Yusuf Has Hacib': 'Kutadgu Bilig',
+  'Mevlana': 'Mesnevi',
+  'Ali Kuşçu': 'Gök bilimi',
+  'Gutenberg': 'Matbaa',
+  'Kristof Kolomb': 'Amerika yolculuğu',
+  'Mete Han': 'Onlu ordu düzeni',
+  'Kanuni': 'Kanunnameler',
+  'Barbaros': 'Preveze Zaferi',
+  'Neil Armstrong': 'Ay’da ilk adım',
+  'Sümerler': 'Çivi yazısı',
+  'Lidyalılar': 'İlk para',
+  'Hititler': 'Hattuşa',
+  'Nene Hatun': 'Aziziye Tabyası',
 };
 
 class EslestirmeOyunu extends StatefulWidget {
@@ -259,7 +281,8 @@ class EslestirmeOyunu extends StatefulWidget {
 }
 
 class _EslestirmeOyunuState extends State<EslestirmeOyunu> {
-  final sagdakiler = eslesmeler.values.toList()..shuffle();
+  final kisiler = (eslesmeler.keys.toList()..shuffle()).take(6).toList();
+  late final sagdakiler = [for (final k in kisiler) eslesmeler[k]!]..shuffle();
   final bulunan = <String>{};
   String? kisi;
   String mesaj = 'Önce bir kişi, sonra eşini seç.';
@@ -269,7 +292,7 @@ class _EslestirmeOyunuState extends State<EslestirmeOyunu> {
     if (eslesmeler[kisi] == eser) {
       bulunan.add(kisi!);
       mesaj = 'Doğru!';
-      if (bulunan.length == eslesmeler.length) {
+      if (bulunan.length == kisiler.length) {
         Kapsam.of(context).puanEkle(20);
         mesaj = 'Hepsini buldun, +20 puan!';
       }
@@ -284,7 +307,7 @@ class _EslestirmeOyunuState extends State<EslestirmeOyunu> {
         Text(mesaj),
         const Baslik('Kişiler'),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final k in eslesmeler.keys)
+          for (final k in kisiler)
             ChoiceChip(
               label: Text(k),
               selected: kisi == k,
@@ -315,6 +338,28 @@ const kelimeler = [
   ('KERVAN', 'İpek Yolu’nda birlikte yol alan topluluk'),
   ('FERMAN', 'Padişahın yazılı buyruğu'),
   ('HARİTA', 'Piri Reis’in ünlü çalışması'),
+  ('KAĞAN', 'Eski Türklerde hükümdar unvanı'),
+  ('OTAĞ', 'Büyük çadır'),
+  ('KALE', 'Surlarla korunan yapı'),
+  ('KÖPRÜ', 'İki yakayı birleştirir'),
+  ('SİKKE', 'Eski madeni para'),
+  ('YAZIT', 'Taşa kazınmış yazı'),
+  ('HÖYÜK', 'Eski yerleşimlerin üst üste yığıldığı tepe'),
+  ('KAZI', 'Arkeologların toprak altında yaptığı çalışma'),
+  ('ARŞİV', 'Belgelerin saklandığı yer'),
+  ('PUSULA', 'Yön bulmaya yarar'),
+  ('MATBAA', 'Kitap basılan yer'),
+  ('SULTAN', 'Selçuklu ve Osmanlı hükümdarı'),
+  ('VEZİR', 'Hükümdarın en yakın yardımcılarından'),
+  ('ELÇİ', 'Devletini başka ülkede temsil eder'),
+  ('ZEYTİN', 'Barışın simgesi sayılan ağacın meyvesi'),
+  ('TAKVİM', 'Günleri ve yılları gösterir'),
+  ('DESTAN', 'Kahramanlıkları anlatan uzun anlatı'),
+  ('SEYYAH', 'Gezgin'),
+  ('KUBBE', 'Selimiye’nin en dikkat çekici bölümü'),
+  ('ÇARŞI', 'Dükkânların toplandığı yer'),
+  ('MOZAİK', 'Küçük renkli taşlardan yapılan resim'),
+  ('ANITKABİR', 'Atatürk’ün Ankara’daki anıt mezarı'),
 ];
 
 class KelimeOyunu extends StatefulWidget {

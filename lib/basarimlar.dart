@@ -3,6 +3,7 @@ import 'durum.dart';
 import 'koleksiyon.dart';
 import 'ortak.dart';
 import 'haftalik.dart';
+import 'karar.dart';
 import 'pasaport.dart';
 
 typedef Basarim = ({String ad, String nasil, IconData ikon, int simdi, int hedef});
@@ -44,10 +45,10 @@ List<Basarim> basarimlar(Durum d) {
         haftaSayisi(d), 4),
     b('Müze Gezgini', '5 ilde müze damgası bas', Icons.approval,
         damgaSayisi(d), 5),
-    b('Karar Ustası', 'Kararı Sen Ver’de 9 yıldız topla', Icons.alt_route,
-        [for (var i = 0; i < 3; i++) d.yildiz('karar-$i')]
+    b('Karar Ustası', 'Kararı Sen Ver’de 60 yıldız topla', Icons.alt_route,
+        [for (var i = 0; i < senaryolar.length; i++) d.yildiz('karar-$i')]
             .fold(0, (a, b) => a + b),
-        9),
+        60),
   ];
 }
 

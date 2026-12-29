@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'hikaye_veri.dart';
+import 'hikaye_secim.dart';
+import 'efekt.dart';
 import 'ortak.dart';
 import 'ses.dart';
 import 'video.dart';
@@ -107,7 +109,52 @@ class _HikayeOynatState extends State<HikayeOynat> {
   List<Sual>? sualler;
   Timer? oto;
 
+  /// Sahne numarasına göre verilen tahminler.
+  final tahminler = <int, String>{};
+  final _secenekler = <int, Sual>{};
+
   Hikaye get h => widget.hikaye;
+
+  Sual? tahmin(int n) {
+    final i = tahminSahneleri.indexOf(n);
+    final liste = hikayeTahminleri[h.baslik];
+    if (i < 0 || liste == null) return null;
+    return _secenekler[n] ??= sualCoz(liste[i], Kapsam.of(context).kademe);
+  }
+
+  bool get bekliyor => tahmin(sahne) != null && !tahminler.containsKey(sahne);
+
+  List<Widget> tahminKutusu() {
+    final t = tahmin(sahne);
+    if (t == null) return const [];
+    final verilen = tahminler[sahne];
+    return [
+      const SizedBox(height: 8),
+      Text('Sence? ${t.soru}',
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+      const SizedBox(height: 8),
+      for (final y in t.secenekler)
+        Kart(
+          renk: verilen == null
+              ? Colors.white
+              : y == t.dogru
+                  ? const Color(0xFFCDEBDD)
+                  : y == verilen
+                      ? const Color(0xFFF6D3CC)
+                      : Colors.white,
+          onTap: verilen != null
+              ? null
+              : () {
+                  cevapSesi(context, y == t.dogru);
+                  if (y == t.dogru && Kapsam.of(context).yildiz('h:${h.baslik}') == 0) {
+                    Kapsam.of(context).puanEkle(3);
+                  }
+                  setState(() => tahminler[sahne] = y);
+                },
+          child: Text(y, textAlign: TextAlign.center),
+        ),
+    ];
+  }
 
   void sahneyeGit(int n) => setState(() => sahne = n.clamp(0, h.sahneler.length));
 
@@ -119,7 +166,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
         return;
       }
       oto = Timer.periodic(const Duration(seconds: 10), (t) {
-        if (sahne >= h.sahneler.length - 1) {
+        if (sahne >= h.sahneler.length - 1 || bekliyor) {
           t.cancel();
           setState(() => oto = null);
         } else {
@@ -165,6 +212,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
       const SizedBox(height: 8),
       Text(p[3], style: const TextStyle(fontSize: 17, height: 1.55)),
       SesDugmesi(p[3], key: ValueKey('ses$sahne')),
+      ...tahminKutusu(),
       const SizedBox(height: 16),
       Row(children: [
         IconButton.outlined(
@@ -181,7 +229,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
         const SizedBox(width: 8),
         Expanded(
           child: FilledButton(
-            onPressed: () => sahneyeGit(sahne + 1),
+            onPressed: bekliyor ? null : () => sahneyeGit(sahne + 1),
             child: Text(son ? 'Sorulara geç' : 'Sonraki sahne'),
           ),
         ),
@@ -206,6 +254,8 @@ class _HikayeOynatState extends State<HikayeOynat> {
         FilledButton(
           onPressed: () => setState(() {
             sahne = soru = dogru = 0;
+            tahminler.clear();
+            _secenekler.clear();
             secim = null;
             sualler = null;
           }),

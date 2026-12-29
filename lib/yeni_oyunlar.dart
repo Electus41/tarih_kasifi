@@ -207,6 +207,11 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
   String? secim;
   late List<String> secenekler = sec();
 
+  /// Beş dosyalık soruşturmanın toplamı.
+  static const tur = 5;
+  int cozulen = 0, toplam = 0;
+  bool rapor = false;
+
   List<String> get dosya => sira[no % sira.length];
   int get deger => (5 - ipucu) * 10;
 
@@ -221,7 +226,37 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
   @override
   Widget build(BuildContext context) {
     final bildi = secim == dosya[1];
+    if (rapor) {
+      return _sayfa('Tarih Dedektifi', [
+        Kutlama(ikon: Icons.local_police, basari: cozulen >= 3),
+        Text('$cozulen / $tur dosya çözüldü\n+$toplam puan',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        Text(
+            cozulen == tur
+                ? 'Unvan: Başdedektif'
+                : cozulen >= 3
+                    ? 'Unvan: Usta iz sürücü'
+                    : 'Unvan: Stajyer dedektif',
+            textAlign: TextAlign.center),
+        const SizedBox(height: 16),
+        _dugme(
+            'Yeni soruşturma',
+            () => setState(() {
+                  rapor = false;
+                  cozulen = toplam = 0;
+                  no++;
+                  ipucu = 1;
+                  secim = null;
+                  secenekler = sec();
+                }),
+            kMurekkep),
+      ]);
+    }
     return _sayfa('Tarih Dedektifi', [
+      Text('Dosya ${no % tur + 1} / $tur',
+          style: const TextStyle(color: kSoluk)),
+      const SizedBox(height: 6),
       Row(children: [
         const Icon(Icons.search, color: kMor),
         const SizedBox(width: 8),
@@ -248,7 +283,12 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
             secim != null
                 ? null
                 : () {
-                    if (y == dosya[1]) Kapsam.of(context).puanEkle(deger);
+                    cevapSesi(context, y == dosya[1]);
+                    if (y == dosya[1]) {
+                      Kapsam.of(context).puanEkle(deger);
+                      cozulen++;
+                      toplam += deger;
+                    }
                     setState(() => secim = y);
                   },
             _renk(y, secim, dosya[1])),
@@ -258,8 +298,12 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
             style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         _dugme(
-            'Yeni dosya',
+            no % tur == tur - 1 ? 'Raporu gör' : 'Yeni dosya',
             () => setState(() {
+                  if (no % tur == tur - 1) {
+                    rapor = true;
+                    return;
+                  }
                   no++;
                   ipucu = 1;
                   secim = null;
