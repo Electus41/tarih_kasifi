@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'kasif_sekil.dart';
@@ -44,6 +46,35 @@ const kasifParcalari = <List<Parca>>[
 /// Testlerde sürekli hareketi durdurur.
 bool kasifHareketli = true;
 
+/// Kâşif'in hareketsiz görünüşü; bulunduğu alanı doldurur.
+class KasifKucuk extends StatelessWidget {
+  const KasifKucuk(this.secim,
+      {super.key,
+      this.kiz = false,
+      this.kes = KasifCizer.bas,
+      this.karakter = true});
+  final List<int> secim;
+  final bool kiz, karakter;
+  final Rect kes;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, k) {
+        final cizer = KasifCizer(List.of(secim),
+            kes: kes, kiz: kiz, karakter: karakter);
+        final oran =
+            min(MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0, 3.0);
+        final r = kasifKucugu(cizer, k.biggest, oran);
+        return r == null
+            ? CustomPaint(size: k.biggest, painter: cizer)
+            : RawImage(
+                image: r,
+                width: k.maxWidth,
+                height: k.maxHeight,
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.low);
+      });
+}
+
 /// Çocuğun giydirdiği karakterin küçük, hareketsiz resmi.
 class KasifResmi extends StatelessWidget {
   const KasifResmi(this.secim, {super.key, this.boyut = 44, this.kiz = false});
@@ -54,10 +85,8 @@ class KasifResmi extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(boyut / 4),
-        child: CustomPaint(
-            size: Size.square(boyut),
-            painter: 
-                KasifCizer(List.of(secim), kes: KasifCizer.bas, kiz: kiz)),
+        child: SizedBox.square(
+            dimension: boyut, child: KasifKucuk(secim, kiz: kiz)),
       );
 }
 
@@ -77,49 +106,53 @@ class KasifSahnesi extends StatefulWidget {
   State<KasifSahnesi> createState() => _KasifSahnesiState();
 }
 
-class _KasifSahnesiState extends State<KasifSahnesi>
-    with TickerProviderStateMixin {
-  late final _zaman =
-      AnimationController(vsync: this, duration: const Duration(seconds: 60));
-  late final _dokun = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1700));
+class _KasifSahnesiState extends State<KasifSahnesi> {
+  /// Saniyede 30 kare göze akıcı gelir ve telefonu yormaz.
+  static const _hiz = 30;
+  static const _dokunSuresi = 1.7 * _hiz;
+  final _kare = ValueNotifier(0);
+  Timer? _saat;
+  int? _dokunma; // Dokunulan kare.
+  bool _parilti = false;
   String get _hal => '${widget.kiz}${widget.secim.join(',')}';
   late var _son = _hal;
-  bool _parilti = false;
-
-  bool get _dur =>
-      !kasifHareketli || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_dur) {
-      _zaman.stop();
-    } else if (!_zaman.isAnimating) {
-      _zaman.repeat();
+    // Üstüne başka sayfa açılınca ya da hareket azaltılınca durur.
+    final oynasin = kasifHareketli &&
+        TickerMode.of(context) &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (!oynasin) {
+      _saat?.cancel();
+      _saat = null;
+    } else if (_saat == null) {
+      final ilk = _kare.value;
+      _saat = Timer.periodic(const Duration(microseconds: 1000000 ~/ _hiz),
+          (s) => _kare.value = ilk + s.tick);
     }
   }
 
   @override
   void didUpdateWidget(KasifSahnesi eski) {
     super.didUpdateWidget(eski);
-    final yeni = _hal;
-    if (yeni != _son) {
-      _son = yeni;
+    if (_hal != _son) {
+      _son = _hal;
       _oyna(true);
     }
   }
 
   void _oyna(bool parilti) {
-    if (_dur) return;
+    if (_saat == null) return;
     _parilti = parilti;
-    _dokun.forward(from: 0);
+    _dokunma = _kare.value;
   }
 
   @override
   void dispose() {
-    _zaman.dispose();
-    _dokun.dispose();
+    _saat?.cancel();
+    _kare.dispose();
     super.dispose();
   }
 
@@ -134,17 +167,31 @@ class _KasifSahnesiState extends State<KasifSahnesi>
             child: AspectRatio(
               aspectRatio: widget.kes.width / widget.kes.height,
               child: RepaintBoundary(
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_zaman, _dokun]),
-                  builder: (_, __) => CustomPaint(
-                    painter: KasifCizer(List.of(widget.secim),
-                        t: _zaman.value * 60,
-                        dokun: _dokun.isAnimating ? _dokun.value : 0,
-                        parilti: _parilti,
-                        kes: widget.kes,
-                        kiz: widget.kiz),
-                  ),
-                ),
+                child: LayoutBuilder(builder: (context, k) {
+                  final secim = List.of(widget.secim);
+                  final oran =
+                      MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+                  final atlas = KasifAtlas.al(secim, widget.kiz,
+                      min(k.maxWidth / widget.kes.width * oran, 2.5));
+                  return ValueListenableBuilder<int>(
+                    valueListenable: _kare,
+                    builder: (_, n, __) {
+                      final d = _dokunma == null
+                          ? 0.0
+                          : (n - _dokunma!) / _dokunSuresi;
+                      return CustomPaint(
+                        size: k.biggest,
+                        painter: KasifCizer(secim,
+                            t: n % (60 * _hiz) / _hiz,
+                            dokun: d < 1 ? d : 0,
+                            parilti: _parilti,
+                            kes: widget.kes,
+                            kiz: widget.kiz,
+                            atlas: atlas),
+                      );
+                    },
+                  );
+                }),
               ),
             ),
           ),
@@ -185,11 +232,9 @@ class KasifSecimi extends StatelessWidget {
                         borderRadius: BorderRadius.circular(15),
                         child: AspectRatio(
                           aspectRatio: 1.1,
-                          child: CustomPaint(
-                              painter: KasifCizer(
-                                  k ? const [0, 0, 0, 0] : const [1, 0, 0, 0],
-                                  kes: KasifCizer.bas,
-                                  kiz: k)),
+                          child: KasifKucuk(
+                              k ? const [0, 0, 0, 0] : const [1, 0, 0, 0],
+                              kiz: k),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -309,12 +354,10 @@ class _KasifSayfasiState extends State<KasifSayfasi> {
                     borderRadius: BorderRadius.circular(12),
                     child: AspectRatio(
                       aspectRatio: 1.12,
-                      child: CustomPaint(
-                          painter: KasifCizer(
-                              List.of(d.kasif)..[bolum] = i,
-                              kes: _kesit[bolum],
-                              karakter: bolum != 3,
-                              kiz: d.kiz)),
+                      child: KasifKucuk(List.of(d.kasif)..[bolum] = i,
+                          kes: _kesit[bolum],
+                          karakter: bolum != 3,
+                          kiz: d.kiz),
                     ),
                   ),
                 ),

@@ -1152,6 +1152,8 @@ void main() {
   testWidgets('soldaki menü bölümleri ve kısayolları açar', (tester) async {
     await ac(tester, ['Menü']);
     expect(find.byType(Drawer), findsOneWidget);
+    // Alttaki bölümler menüde yinelenmez.
+    expect(find.text('Keşfet'), findsOneWidget);
     await tester.tap(find.text('Kâşifim'));
     await tester.pumpAndSettle();
     expect(find.byType(KasifSayfasi), findsOneWidget);

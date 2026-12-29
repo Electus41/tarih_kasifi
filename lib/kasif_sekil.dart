@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'kasif_cizim.dart';
 
@@ -66,6 +67,127 @@ Path yolCoz(String yol) {
   return p;
 }
 
+/// Sahnenin bütün parçaları tek resimde hazır durur; her karede yollar yeniden
+/// çizilmez, yalnızca bu resimden kopyalanır.
+class KasifAtlas {
+  KasifAtlas._(this.resim, this.yerler);
+  final ui.Image resim;
+
+  /// Parça grubu → resimdeki yeri ve sahnedeki yeri.
+  final Map<List<Sekil>, (Rect, Rect)> yerler;
+
+  static final _hazir = <String, KasifAtlas>{};
+
+  static KasifAtlas? al(List<int> s, bool kiz, double olcek) {
+    final o = (olcek * 4).ceil() / 4;
+    final ad = '$s$kiz$o';
+    final eski = _hazir.remove(ad);
+    if (eski != null) return _hazir[ad] = eski;
+    try {
+      final yeni = _kur(s, kiz, o);
+      // Profil ve Kâşifim sayfası için ikisi yeter.
+      if (_hazir.length > 1) _hazir.remove(_hazir.keys.first);
+      return _hazir[ad] = yeni;
+    } catch (_) {
+      return null; // Resim kurulamazsa doğrudan çizilir.
+    }
+  }
+
+  static KasifAtlas _kur(List<int> s, bool kiz, double o) {
+    final cizer = KasifCizer(s, kiz: kiz);
+    final gruplar = <List<Sekil>>{
+      for (final k in arkaKatmanlari[s[3]]) k.sekiller,
+      for (final k in sapkaKatmanlari[s[0]]) k.sekiller,
+      for (final k in esyaKatmanlari[s[2]]) k.sekiller,
+      sirtSekilleri[s[1]],
+      govdeSekilleri[s[1]],
+      if (s[1] == 2) pelerinOnSekil,
+      bacakSekil,
+      boyunSekil,
+      basSekil,
+      agizSekil,
+      kapaliSekil,
+      gozSekil,
+      bebekSekil,
+      solKolSekil,
+      sagKolSekil,
+      if (kiz) ...[
+        kizSacArkaSekil,
+        kizKasSekil,
+        kizKirpikSekil,
+        kupeSekil,
+        kizSacSekil,
+        kurdeleSekil,
+      ] else ...[
+        sacArkaSekil,
+        kasSekil,
+        kirpikSekil,
+        sacSekil,
+      ],
+    }.where((g) => g.isNotEmpty).toList();
+    final kutular = {for (final g in gruplar) g: cizer._kutu(g)};
+    gruplar.sort((a, b) => kutular[b]!.height.compareTo(kutular[a]!.height));
+
+    // Yüksekten alçağa raflara dizilir; aralarında iki nokta boşluk kalır.
+    const en = 2048.0;
+    var x = 0.0, y = 0.0, raf = 0.0;
+    final yerler = <List<Sekil>, (Rect, Rect)>{};
+    for (final g in gruplar) {
+      final k = kutular[g]!;
+      final w = (k.width * o).ceilToDouble(), h = (k.height * o).ceilToDouble();
+      if (x + w > en) {
+        x = 0;
+        y += raf + 2;
+        raf = 0;
+      }
+      yerler[g] = (
+        Rect.fromLTWH(x, y, w, h),
+        Rect.fromLTWH(k.left, k.top, w / o, h / o)
+      );
+      x += w + 2;
+      raf = max(raf, h);
+    }
+    final kayit = ui.PictureRecorder();
+    cizer.c = Canvas(kayit);
+    for (final MapEntry(key: g, value: (kaynak, hedef)) in yerler.entries) {
+      cizer.c
+        ..save()
+        ..clipRect(kaynak)
+        ..translate(kaynak.left, kaynak.top)
+        ..scale(o)
+        ..translate(-hedef.left, -hedef.top);
+      cizer._ciz(g);
+      cizer.c.restore();
+    }
+    final p = kayit.endRecording();
+    final resim = p.toImageSync(en.toInt(), (y + raf).ceil());
+    p.dispose();
+    return KasifAtlas._(resim, yerler);
+  }
+}
+
+final _kucukler = <String, ui.Image>{};
+
+/// Hareketsiz küçük resimler de bir kez çizilip saklanır.
+ui.Image? kasifKucugu(KasifCizer cizer, Size boyut, double oran) {
+  final w = (boyut.width * oran).round(), h = (boyut.height * oran).round();
+  if (w < 1 || h < 1) return null;
+  final ad = '${cizer.s}${cizer.kiz}${cizer.karakter}${cizer.kes}$w.$h';
+  final eski = _kucukler.remove(ad);
+  if (eski != null) return _kucukler[ad] = eski;
+  try {
+    final kayit = ui.PictureRecorder();
+    cizer.paint(Canvas(kayit), Size(w.toDouble(), h.toDouble()));
+    final p = kayit.endRecording();
+    final r = p.toImageSync(w, h);
+    p.dispose();
+    if (_kucukler.length > 60) _kucukler.remove(_kucukler.keys.first);
+    return _kucukler[ad] = r;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Kâşif'in 320 x 280 birimlik sahnesi.
 class KasifCizer extends CustomPainter {
   KasifCizer(this.s,
@@ -74,7 +196,8 @@ class KasifCizer extends CustomPainter {
       this.parilti = false,
       this.kes = tamSahne,
       this.karakter = true,
-      this.kiz = false});
+      this.kiz = false,
+      this.atlas});
 
   static const tamSahne = Rect.fromLTWH(0, 0, 320, 280);
   static const bas = Rect.fromLTWH(90, 2, 140, 140);
@@ -85,6 +208,7 @@ class KasifCizer extends CustomPainter {
   /// Saniye (0-60) ve dokununca oynayan hareketin ilerlemesi (0-1).
   final double t, dokun;
   final bool parilti, karakter, kiz;
+  final KasifAtlas? atlas;
 
   /// Sahnenin gösterilen bölümü.
   final Rect kes;
@@ -118,7 +242,28 @@ class KasifCizer extends CustomPainter {
 
   Path _yol(Sekil k) => _yollar.putIfAbsent(k, () => yolCoz(k.yol));
 
-  void _ciz(List<Sekil> l) {
+  Rect _kutu(List<Sekil> l) => [
+        for (final k in l) _yol(k).getBounds().inflate(k.kalin / 2 + 1)
+      ].reduce((a, b) => a.expandToInclude(b));
+
+  void _ciz(List<Sekil> l, [double gorunur = 1]) {
+    final yer = atlas?.yerler[l];
+    if (yer != null) {
+      c.drawImageRect(
+          atlas!.resim,
+          yer.$1,
+          yer.$2,
+          Paint()
+            ..filterQuality = FilterQuality.low
+            ..color = Color.fromRGBO(0, 0, 0, gorunur));
+      return;
+    }
+    if (gorunur < 1) {
+      c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, gorunur));
+      _ciz(l);
+      c.restore();
+      return;
+    }
     for (final k in l) {
       c.drawPath(_yol(k), _boya(k));
     }
@@ -183,13 +328,7 @@ class KasifCizer extends CustomPainter {
       case Hareket.kayan:
         c.translate(60 - f % 1 * 700, f % 1 * 300 - 10);
     }
-    if (gorunur < 1) {
-      c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, gorunur));
-      _ciz(k.sekiller);
-      c.restore();
-    } else {
-      _ciz(k.sekiller);
-    }
+    _ciz(k.sekiller, gorunur);
     c.restore();
   }
 
@@ -303,6 +442,7 @@ class KasifCizer extends CustomPainter {
       o.kes != kes ||
       o.karakter != karakter ||
       o.kiz != kiz ||
+      o.atlas != atlas ||
       o.s.join(',') != s.join(',');
 }
 

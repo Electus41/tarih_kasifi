@@ -24,6 +24,7 @@ import 'package:tarih_kasifi/harita.dart';
 import 'package:tarih_kasifi/hikaye.dart';
 import 'package:tarih_kasifi/karar.dart';
 import 'package:tarih_kasifi/kasif.dart';
+import 'package:tarih_kasifi/kasif_sekil.dart';
 import 'package:tarih_kasifi/kelime.dart';
 import 'package:tarih_kasifi/kisiler.dart';
 import 'package:tarih_kasifi/kissa.dart';
@@ -287,6 +288,14 @@ void main() {
     await resim(tester, '63-kasif-zip');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kâşifin parçaları hazır resimden çizilir', (tester) async {
+    const s = [4, 5, 2, 2];
+    final atlas = KasifAtlas.al(s, true, 2.5);
+    expect(atlas, isNotNull);
+    expect(atlas!.resim.height, lessThan(2048));
+    expect(KasifAtlas.al(s, true, 2.5), same(atlas));
   });
 
   testWidgets('soldaki menünün resmi', (tester) async {

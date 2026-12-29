@@ -93,6 +93,9 @@ class Kabuk extends StatefulWidget {
   State<Kabuk> createState() => _KabukState();
 }
 
+/// Altta duran bölüm sayısı; bunlar menüde yinelenmez.
+const altSayisi = 4;
+
 typedef Sekme = (String, IconData, IconData, Widget);
 
 class _KabukState extends State<Kabuk> {
@@ -124,7 +127,7 @@ class _KabukState extends State<Kabuk> {
     final bulunan = sekmeler.indexWhere((s) => s.$1 == sekme);
     final no = bulunan < 0 ? 0 : bulunan;
     // Altta ilk dört bölüm durur; kalanlar soldan açılan menüdedir.
-    final alttakiler = sekmeler.take(4).toList();
+    final alttakiler = sekmeler.take(altSayisi).toList();
     return Scaffold(
       key: iskelet,
       drawer: _Menu(
@@ -148,7 +151,7 @@ class _KabukState extends State<Kabuk> {
   }
 }
 
-/// Soldan açılan menü: bütün bölümler ve kısayollar.
+/// Soldan açılan menü: altta olmayan bölümler ve kısayollar.
 class _Menu extends StatelessWidget {
   const _Menu(
       {required this.sekmeler, required this.secili, required this.sec});
@@ -203,7 +206,7 @@ class _Menu extends StatelessWidget {
               ),
             ]),
           ),
-          for (var i = 0; i < sekmeler.length; i++)
+          for (var i = altSayisi; i < sekmeler.length; i++)
             satir(i == secili ? sekmeler[i].$3 : sekmeler[i].$2,
                 sekmeler[i].$1, () => sec(sekmeler[i].$1),
                 acik: i == secili),
