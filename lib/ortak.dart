@@ -20,7 +20,8 @@ const kYanlisZemin = Color(0xFFF6D3CC);
 
 final _koseli =
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
-const _dugmeYazisi = TextStyle(fontSize: 15, fontWeight: FontWeight.w800);
+const _dugmeYazisi = TextStyle(
+    fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w800);
 
 ThemeData tema() => ThemeData(
       useMaterial3: true,
@@ -33,7 +34,7 @@ ThemeData tema() => ThemeData(
           elevation: 0,
           scrolledUnderElevation: 0,
           titleTextStyle: TextStyle(
-              color: kMurekkep, fontSize: 19, fontWeight: FontWeight.w800)),
+              fontFamily: 'Roboto', color: kMurekkep, fontSize: 19, fontWeight: FontWeight.w800)),
       navigationBarTheme: NavigationBarThemeData(
           backgroundColor: Colors.white,
           indicatorColor: kAltin.withValues(alpha: 0.3)),
@@ -53,6 +54,7 @@ ThemeData tema() => ThemeData(
           linearTrackColor: Color(0xFFEFE6D4),
           linearMinHeight: 8),
       chipTheme: ChipThemeData(
+          showCheckmark: false,
           backgroundColor: Colors.white,
           selectedColor: kAltin.withValues(alpha: 0.35),
           disabledColor: const Color(0xFFEFE6D4),

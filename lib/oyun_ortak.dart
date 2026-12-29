@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'tekrar.dart';
 
 /// Bütün oyunların ortak parçaları; görünüm yalnızca buradan değişir.
 Widget oyunSayfasi(String baslik, List<Widget> cocuklar) => Scaffold(
@@ -127,6 +129,14 @@ class Sonuc extends StatelessWidget {
               Kutlama(ikon: ikon, basari: basari),
               Ozet(baslik),
               if (alt != null) Text(alt!, textAlign: TextAlign.center),
+              // Oyunda bilinemeyen sorular Okul bölümünde çalışılır.
+              if (!Kapsam.of(context).okulGizli &&
+                  Kapsam.of(context).tekrarZamani.isNotEmpty)
+                TextButton.icon(
+                    onPressed: () => git(context, const TekrarSayfasi()),
+                    icon: const Icon(Icons.school),
+                    label: Text('Bilemediklerini Okul’da çalış '
+                        '(${Kapsam.of(context).tekrarZamani.length})')),
             ]),
       );
 }

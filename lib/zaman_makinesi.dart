@@ -4,6 +4,7 @@ import 'efekt.dart';
 import 'ortak.dart';
 import 'oyun_ortak.dart';
 import 'veri.dart';
+import 'kademe_veri.dart';
 
 /// Eşyalar, sıra numarası [caglar] ile aynı olan çağlara ayrılmıştır.
 const zamanEsyalari = [
@@ -69,7 +70,17 @@ const zamanEsyalari = [
   ],
 ];
 
-const _can = 3, _tur = 15;
+/// Kademeye göre eşyalar: ilkokulda tanınanlar, lisede zorlar da eklenir.
+List<List<String>> esyaHavuzu(int kademe) => [
+      for (var c = 0; c < zamanEsyalari.length; c++)
+        [
+          for (final e in zamanEsyalari[c])
+            if (kademe > 0 || kolayEsyalar[c].contains(e)) e,
+          if (kademe == 2) ...zorEsyalar[c],
+        ]
+    ];
+
+const _can = 3, _turlar = [10, 15, 20];
 
 class ZamanMakinesi extends StatefulWidget {
   const ZamanMakinesi({super.key});
@@ -83,12 +94,16 @@ class _ZamanMakinesiState extends State<ZamanMakinesi> {
   int no = 0, can = _can, dogru = 0, seri = 0, puan = 0;
   String mesaj = 'Eşyayı ait olduğu çağa gönder.';
 
-  List<(String, int)> karistir() => ([
-        for (var c = 0; c < zamanEsyalari.length; c++)
-          for (final e in zamanEsyalari[c]) (e, c)
-      ]..shuffle())
-          .take(_tur)
-          .toList();
+  List<(String, int)> karistir() {
+    final kademe = Kapsam.of(context).kademe;
+    final esyalar = esyaHavuzu(kademe);
+    return ([
+      for (var c = 0; c < esyalar.length; c++)
+        for (final e in esyalar[c]) (e, c)
+    ]..shuffle())
+        .take(_turlar[kademe])
+        .toList();
+  }
 
   bool get bitti => can == 0 || no >= deste.length;
 

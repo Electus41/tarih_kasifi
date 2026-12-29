@@ -7,6 +7,8 @@ import 'gizlilik.dart';
 import 'koleksiyon.dart';
 import 'kisiler.dart';
 import 'ortak.dart';
+import 'kasif.dart';
+import 'kasif_sekil.dart';
 import 'veri.dart';
 import 'sayfalar.dart';
 
@@ -34,7 +36,11 @@ class ProfilEkrani extends StatelessWidget {
         ),
       Kart(
         child: Column(children: [
-          Icon(d.rozet.ikon, size: 56, color: kAltin),
+          SizedBox(
+              width: 132,
+              child: KasifSahnesi(d.kasif,
+                  kes: KasifCizer.bas, kose: 32, kiz: d.kiz)),
+          const SizedBox(height: 8),
           Text(d.rozet.ad,
               style:
                   const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
@@ -48,6 +54,12 @@ class ProfilEkrani extends StatelessWidget {
                 style: const TextStyle(color: kSoluk, fontSize: 12)),
           ],
         ]),
+      ),
+      Satir(
+        baslik: 'Kâşifim',
+        alt: 'Puanınla şapka, kıyafet ve eşya aç',
+        ikon: Icons.face,
+        onTap: () => git(context, const KasifSayfasi()),
       ),
       Satir(
         baslik: 'Başarımlar',

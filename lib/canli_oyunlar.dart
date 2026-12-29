@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'tekrar.dart';
 import 'oyun_ortak.dart';
-import 'oyun_veri.dart';
+import 'kademe_veri.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
 
 // ---------------- Hafıza Kartları ----------------
@@ -182,7 +183,8 @@ class _HafizaOyunuState extends State<HafizaOyunu> {
 
 // ---------------- Yıldırım Turu ----------------
 
-const yildirimSuresi = 60;
+/// İlkokulda 90, diğer kademelerde 60 saniye.
+int yildirimSuresi(int kademe) => kademe == 0 ? 90 : 60;
 
 class YildirimOyunu extends StatefulWidget {
   const YildirimOyunu({super.key});
@@ -192,10 +194,13 @@ class YildirimOyunu extends StatefulWidget {
 }
 
 class _YildirimOyunuState extends State<YildirimOyunu> {
-  final sorular = [for (final c in cagSorulari) ...c]..shuffle();
+  late final sorular = [
+    for (final c in cagHavuzu(Kapsam.of(context).kademe)) ...c
+  ]..shuffle();
   Timer? sayac;
   Sual? sual;
-  int kalan = yildirimSuresi, no = 0, dogru = 0, seri = 0, puan = 0;
+  int get sure => yildirimSuresi(Kapsam.of(context).kademe);
+  int kalan = 60, no = 0, dogru = 0, seri = 0, puan = 0;
   String mesaj = 'Art arda doğrular daha çok puan getirir.';
   bool basladi = false, bitti = false;
 
@@ -209,7 +214,7 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
     sayac?.cancel();
     setState(() {
       sorular.shuffle();
-      kalan = yildirimSuresi;
+      kalan = sure;
       no = dogru = seri = puan = 0;
       sual = null;
       mesaj = 'Haydi!';
@@ -234,6 +239,7 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
     final s = sual!;
     final bildi = y == s.dogru;
     cevapSesi(context, bildi);
+    sualKaydet(context, s, bildi);
     setState(() {
       if (bildi) {
         dogru++;
@@ -261,7 +267,7 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
               alt: 'Rekorun: ${d.yildiz('yildirim')}', ikon: Icons.bolt)
         else ...[
           const Icon(Icons.bolt, size: 90, color: kAltin),
-          const Ozet('$yildirimSuresi saniyede kaç soru bilirsin?'),
+          Ozet('$sure saniyede kaç soru bilirsin?'),
           Text('Rekorun: ${d.yildiz('yildirim')}',
               textAlign: TextAlign.center),
           const SizedBox(height: 16),
@@ -275,7 +281,7 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
       OyunDurumu(
           sol: '$kalan sn',
           sag: '$puan puan',
-          oran: kalan / yildirimSuresi,
+          oran: kalan / sure,
           renk: kalan > 15 ? kYesil : kBakir),
       Text(mesaj,
           textAlign: TextAlign.center, style: const TextStyle(color: kSoluk)),

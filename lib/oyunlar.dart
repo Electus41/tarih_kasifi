@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'canli_oyunlar.dart';
+import 'kademe_veri.dart';
+import 'gorev_parcalari.dart';
 import 'karar.dart';
 import 'kelime.dart';
 import 'zaman_makinesi.dart';
@@ -9,6 +11,7 @@ import 'efekt.dart';
 import 'ortak.dart';
 import 'oyun_ortak.dart';
 import 'veri.dart';
+import 'yarisma.dart';
 import 'yeni_oyunlar.dart';
 
 class OyunEkrani extends StatelessWidget {
@@ -17,6 +20,8 @@ class OyunEkrani extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Govde(cocuklar: [
         const Baslik('Oyunlar'),
+        Aciklama('Sorular ve zorluk ${kademeler[Kapsam.of(context).kademe]} '
+            'düzeyine göre gelir.'),
         Izgara(const [
           ('Zaman Yolculuğu', '12 durak, yıldız topla, çağları aç',
               Icons.rocket_launch, kMor, YolculukSayfasi()),
@@ -37,7 +42,7 @@ class OyunEkrani extends StatelessWidget {
         ]),
         const Baslik('Hızlı oyunlar'),
         Izgara(const [
-          ('Bilgi Yarışması', '10 soruluk tur', Icons.emoji_events, kBakir,
+          ('Bilgi Yarışması', '12 soru, 3 can, jokerler', Icons.emoji_events, kBakir,
               YarismaOyunu()),
           ('Hangi Yıl?', 'Olayın yılını bul', Icons.event, kYesil, YilOyunu()),
           ('Zaman Sıralama', 'Eskiden yeniye diz', Icons.swap_vert, kMurekkep,
@@ -54,15 +59,15 @@ class OyunEkrani extends StatelessWidget {
 class _Tur extends StatefulWidget {
   const _Tur({required this.baslik, required this.hazirla});
   final String baslik;
-  final List<({String soru, String dogru, List<String> secenekler})> Function()
-      hazirla;
+  final List<({String soru, String dogru, List<String> secenekler})>
+      Function(int kademe) hazirla;
 
   @override
   State<_Tur> createState() => _TurState();
 }
 
 class _TurState extends State<_Tur> {
-  late var liste = widget.hazirla();
+  late var liste = widget.hazirla(Kapsam.of(context).kademe);
   int no = 0, dogruSayisi = 0;
   String? secim;
 
@@ -74,7 +79,7 @@ class _TurState extends State<_Tur> {
             basari: dogruSayisi * 2 >= liste.length),
         FilledButton(
           onPressed: () => setState(() {
-            liste = widget.hazirla();
+            liste = widget.hazirla(Kapsam.of(context).kademe);
             no = 0;
             dogruSayisi = 0;
             secim = null;
@@ -117,17 +122,50 @@ class _TurState extends State<_Tur> {
   }
 }
 
-class YarismaOyunu extends StatelessWidget {
-  const YarismaOyunu({super.key});
+/// İlkokul: aralarında en az yüz yıl olan iki olaydan hangisi önce?
+List<({String soru, String dogru, List<String> secenekler})> _oncekiOlay() {
+  final havuz = olaylar.where((o) => kolayOlaylar.contains(o.baslik)).toList();
+  return [
+    for (var i = 0; i < 8; i++)
+      () {
+        havuz.shuffle();
+        final a = havuz.first;
+        final b = havuz.firstWhere((o) => (o.yil - a.yil).abs() >= 100);
+        return (
+          soru: 'Hangisi daha önce oldu?',
+          dogru: a.yil < b.yil ? a.baslik : b.baslik,
+          secenekler: [a.baslik, b.baslik],
+        );
+      }(),
+  ];
+}
 
-  @override
-  Widget build(BuildContext context) => _Tur(
-        baslik: 'Bilgi Yarışması',
-        hazirla: () => [
-          for (final s in ([...sorular]..shuffle()).take(10))
-            (soru: s.soru, dogru: s.dogru, secenekler: s.secenekler..shuffle()),
-        ],
-      );
+/// Ortaokulda yıllar birbirinden uzak, lisede çok yakındır.
+List<({String soru, String dogru, List<String> secenekler})> _yilSorulari(
+    int kademe) {
+  final r = Random();
+  final havuz = olaylar.where((o) => o.yil > 1000 && o.yil < 1995).toList()
+    ..shuffle(r);
+  return [
+    for (final o in havuz.take(kademe == 2 ? 12 : 8))
+      (
+        soru: '${o.baslik}: hangi yıl?',
+        dogru: '${o.yil}',
+        secenekler: kademe == 2
+            ? ([
+                '${o.yil}',
+                '${o.yil - 1 - r.nextInt(3)}',
+                '${o.yil + 1 + r.nextInt(3)}',
+                '${o.yil + 5 + r.nextInt(5)}',
+              ]..sort())
+            : ([
+                '${o.yil}',
+                '${o.yil - 2 - r.nextInt(12)}',
+                '${o.yil + 2 + r.nextInt(12)}',
+                '${o.yil - 20 - r.nextInt(30)}',
+              ]..sort()),
+      ),
+  ];
 }
 
 class YilOyunu extends StatelessWidget {
@@ -136,33 +174,19 @@ class YilOyunu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Tur(
         baslik: 'Hangi Yıl?',
-        hazirla: () {
-          final r = Random();
-          final havuz = olaylar.where((o) => o.yil > 1000 && o.yil < 1995).toList()
-            ..shuffle(r);
-          return [
-            for (final o in havuz.take(8))
-              (
-                soru: '${o.baslik}: hangi yıl?',
-                dogru: '${o.yil}',
-                secenekler: [
-                  '${o.yil}',
-                  '${o.yil - 2 - r.nextInt(12)}',
-                  '${o.yil + 2 + r.nextInt(12)}',
-                  '${o.yil - 20 - r.nextInt(30)}',
-                ]..sort(),
-              ),
-          ];
-        },
+        hazirla: (kademe) => kademe == 0 ? _oncekiOlay() : _yilSorulari(kademe),
       );
 }
 
-/// Farklı yıllardan dört olay seçer.
-List<Olay> siralamaSec() {
+/// Yılları farklı olaylar: ilkokulda 3 tanıdık olay, ortaokulda 4 olay,
+/// lisede aynı çağdan 5 olay.
+List<Olay> siralamaSec([int kademe = 1]) {
+  if (kademe == 2) return cagOlaylari(Random().nextInt(caglar.length), 2);
   final sonuc = <Olay>[];
   for (final o in [...olaylar]..shuffle()) {
+    if (kademe == 0 && !kolayOlaylar.contains(o.baslik)) continue;
     if (sonuc.every((x) => x.yil != o.yil)) sonuc.add(o);
-    if (sonuc.length == 4) break;
+    if (sonuc.length == 3 + kademe) break;
   }
   return sonuc;
 }
@@ -175,7 +199,7 @@ class SiralamaOyunu extends StatefulWidget {
 }
 
 class _SiralamaOyunuState extends State<SiralamaOyunu> {
-  List<Olay> karisik = siralamaSec();
+  late List<Olay> karisik = siralamaSec(Kapsam.of(context).kademe);
   int sira = 0;
   String mesaj = 'En eski olaydan başlayarak dokun.';
 
@@ -197,16 +221,16 @@ class _SiralamaOyunuState extends State<SiralamaOyunu> {
                     return;
                   }
                   sira++;
-                  if (sira == 4) Kapsam.of(context).puanEkle(20);
-                  setState(() => mesaj = sira == 4
+                  if (sira == karisik.length) Kapsam.of(context).puanEkle(20);
+                  setState(() => mesaj = sira == karisik.length
                       ? 'Zaman çizgisi tamam, +20 puan!'
                       : 'Doğru, sıradaki?');
                 },
         ),
-      if (sira == 4)
+      if (sira == karisik.length)
         FilledButton(
           onPressed: () => setState(() {
-            karisik = siralamaSec();
+            karisik = siralamaSec(Kapsam.of(context).kademe);
             sira = 0;
             mesaj = 'En eski olaydan başlayarak dokun.';
           }),
@@ -216,7 +240,7 @@ class _SiralamaOyunuState extends State<SiralamaOyunu> {
   }
 }
 
-/// Her turda havuzdan rastgele altı çift gelir.
+/// Her turda havuzdan kademeye göre 4, 6 ya da 8 çift gelir.
 const eslesmeler = {
   'Fatih Sultan Mehmet': 'İstanbul’un Fethi',
   'Alp Arslan': 'Malazgirt',
@@ -257,14 +281,20 @@ class _EslestirmeOyunuState extends State<EslestirmeOyunu> {
   String? kisi;
   String mesaj = '';
 
+  bool _kuruldu = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_kuruldu) return;
+    _kuruldu = true;
     yeniTur();
   }
 
   void yeniTur() {
-    kisiler = (eslesmeler.keys.toList()..shuffle()).take(6).toList();
+    kisiler = (eslesmeler.keys.toList()..shuffle())
+        .take(4 + Kapsam.of(context).kademe * 2)
+        .toList();
     sagdakiler = [for (final k in kisiler) eslesmeler[k]!]..shuffle();
     bulunan.clear();
     kisi = null;

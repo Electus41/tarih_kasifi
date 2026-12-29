@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'hikaye.dart';
 import 'ortak.dart';
+import 'tekrar.dart';
 import 'efekt.dart';
 import 'oyun_ortak.dart';
-import 'oyun_veri.dart';
+import 'kademe_veri.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
 
 /// Gün sırasına göre seçilen soru; o gün boyunca aynı kalır.
-String gununSorusu(int gun) {
-  final hepsi = [for (final c in cagSorulari) ...c];
+String gununSorusu(int gun, [int kademe = 1]) {
+  final hepsi = [for (final c in cagHavuzu(kademe)) ...c];
   return hepsi[gun % hepsi.length];
 }
 
@@ -67,7 +68,7 @@ class _SoruSayfasiState extends State<SoruSayfasi> {
   @override
   Widget build(BuildContext context) {
     final d = Kapsam.of(context);
-    final s = sual ??= sualCoz(gununSorusu(gunNo()), d.kademe);
+    final s = sual ??= sualCoz(gununSorusu(gunNo(), d.kademe), d.kademe);
     final cevaplanmisti = d.gorevler[0] && secim == null;
     return Scaffold(
       appBar: AppBar(title: const Text('Günün Sorusu')),
@@ -85,6 +86,7 @@ class _SoruSayfasiState extends State<SoruSayfasi> {
                   ? null
                   : () {
                       cevapSesi(context, y == s.dogru);
+                      sualKaydet(context, s, y == s.dogru);
                       setState(() => secim = y);
                       d.soruCevaplandi(y == s.dogru);
                     },

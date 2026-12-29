@@ -54,6 +54,49 @@
       };
     })();
   </script>
+  <script>
+    // Yedek ve sertifika: telefonda paylaşım penceresi, bilgisayarda indirme.
+    window.tkIndir = function (ad, b64, tur) {
+      var ham = atob(b64), dizi = new Uint8Array(ham.length);
+      for (var i = 0; i < ham.length; i++) dizi[i] = ham.charCodeAt(i);
+      function kaydet() {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([dizi], { type: tur }));
+        a.download = ad;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+      }
+      try {
+        var dosya = new File([dizi], ad, { type: tur });
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare &&
+            navigator.canShare({ files: [dosya] })) {
+          navigator.share({ files: [dosya] }).catch(function (h) {
+            if (h.name !== 'AbortError') kaydet();
+          });
+          return;
+        }
+      } catch (e) {}
+      kaydet();
+    };
+    window.tkDosyaSec = function () {
+      return new Promise(function (tamam) {
+        var g = document.createElement('input');
+        g.type = 'file';
+        g.accept = '.txt,text/plain';
+        g.style.display = 'none';
+        g.onchange = function () {
+          var f = g.files[0];
+          g.remove();
+          if (!f || f.size > 5000000) { tamam(''); return; }
+          f.text().then(tamam, function () { tamam(''); });
+        };
+        document.body.appendChild(g);
+        g.click();
+      });
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

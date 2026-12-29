@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ortak.dart';
+import 'kasif.dart';
 
 /// Aynı cihazdaki profillerin puan sıralaması.
 class AileSayfasi extends StatelessWidget {
@@ -21,7 +22,9 @@ class AileSayfasi extends StatelessWidget {
                   backgroundColor: i == 0 ? kAltin : kSoluk,
                   foregroundColor: Colors.white,
                   child: Text('${i + 1}')),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
+              KasifResmi(sirali[i].kasif, kiz: sirali[i].kiz ?? false),
+              const SizedBox(width: 12),
               Expanded(
                   child: Text(sirali[i].ad,
                       style: const TextStyle(

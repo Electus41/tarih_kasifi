@@ -4,7 +4,7 @@ import 'ortak.dart';
 const _maddeler = [
   ('Hesap yok', 'Uygulama ad, soyad, e-posta, telefon ya da konum istemez.'),
   ('Bilgiler cihazında',
-      'Takma ad, kademe, puan, favoriler ve ebeveyn ayarları yalnızca bu cihazda saklanır. Uygulama verilerini silince hepsi silinir.'),
+      'Takma ad, kız ya da erkek seçimi, kademe, puan, favoriler, cevaplanan sorular, oyun süresi ve ebeveyn ayarları yalnızca bu cihazda saklanır. Uygulama verilerini silince hepsi silinir.'),
   ('İnternet bağlantıları',
       'Tarih kayıtları, ayrıntılı anlatımlar ve müze bilgileri için Vikipedi, OpenStreetMap ve GitHub sunucularına bağlanılır. Bu sunucular, her internet bağlantısında olduğu gibi IP adresini görebilir.'),
   ('Verileri silme',

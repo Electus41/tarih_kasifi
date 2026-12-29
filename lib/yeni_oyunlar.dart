@@ -6,6 +6,12 @@ import 'ortak.dart';
 import 'oyun_ortak.dart';
 import 'oyun_veri.dart';
 import 'veri.dart';
+import 'cag_finali.dart';
+import 'sahne_veri.dart';
+import 'tekrar.dart';
+import 'kademe_veri.dart';
+import 'gorev_parcalari.dart';
+import 'soru_veri.dart';
 
 typedef Sual = ({String soru, String dogru, List<String> secenekler});
 
@@ -41,9 +47,40 @@ class YolculukSayfasi extends StatelessWidget {
         .fold(0, (a, b) => a + b);
     return oyunSayfasi('Zaman Yolculuğu', [
       Ozet('$toplam / 36 yıldız topladın'),
+      Kart(
+        child: Column(children: [
+          const Text('Hatıra çantan',
+              style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < duraklar.length; i++)
+                  Tooltip(
+                    message: d.yildiz('$i') > 0
+                        ? duraklar[i].$4
+                        : 'Bölüm ${i + 1} hatırası',
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                          color: kAltin.withValues(
+                              alpha: d.yildiz('$i') > 0 ? 0.3 : 0.08),
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Text(d.yildiz('$i') > 0 ? duraklar[i].$3 : '?',
+                          style: const TextStyle(fontSize: 20)),
+                    ),
+                  ),
+              ]),
+        ]),
+      ),
       for (var c = 0; c < caglar.length; c++) ...[
         Baslik(caglar[c]),
         for (var b = 0; b < 3; b++) durak(context, d, c * 3 + b),
+        FinalKarti(cag: c),
       ],
     ]);
   }
@@ -68,7 +105,7 @@ class YolculukSayfasi extends StatelessWidget {
             icon: Icon(acik ? Icons.rocket_launch : Icons.lock,
                 color: Colors.white),
           ),
-          Text('Bölüm ${no + 1}',
+          Text(duraklar[no].$1,
               style: const TextStyle(fontWeight: FontWeight.w700)),
           _yildizlar(d.yildiz('$no'), 16),
         ]),
@@ -90,8 +127,11 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
   int no = 0, dogru = 0;
   String? secim;
 
+  /// Önce karşılama, sonra sorular, en sonda zaman kapısı.
+  bool basladi = false, kapi = false;
+
   List<Sual> hazirla() => [
-        for (final s in cagSorulari[widget.no ~/ 3]
+        for (final s in cagHavuzu(Kapsam.of(context).kademe)[widget.no ~/ 3]
             .skip(widget.no % 3 * 6)
             .take(6))
           sualCoz(s, Kapsam.of(context).kademe),
@@ -104,6 +144,7 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
       if (y == s.dogru) dogru++;
     });
     cevapSesi(context, y == s.dogru);
+    sualKaydet(context, s, y == s.dogru, cag: widget.no ~/ 3);
     if (y == s.dogru) d.puanEkle(5);
   }
 
@@ -114,6 +155,8 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
     });
     if (no == sualler!.length) {
       Kapsam.of(context).yildizKaydet('${widget.no}', max(0, dogru - 3));
+      // Kapı yalnızca bölümü geçenlere açılır.
+      kapi = dogru > 3;
     }
   }
 
@@ -121,6 +164,38 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
   Widget build(BuildContext context) {
     final liste = sualler ??= hazirla();
     final baslik = 'Bölüm ${widget.no + 1}';
+    final (ad, karsilama, simge, hatira) = duraklar[widget.no];
+    if (!basladi) {
+      return oyunSayfasi(baslik, [
+        DetayBasligi(
+            ikon: Icons.rocket_launch,
+            renk: _cagRenk[widget.no ~/ 3],
+            baslik: ad,
+            alt: caglar[widget.no ~/ 3]),
+        Kart(
+            child: Text(karsilama,
+                style: const TextStyle(fontSize: 17, height: 1.5))),
+        const Kart(
+            renk: kVurgu,
+            child: Text(
+                '6 soru seni bekliyor. En az 4 doğruyla zaman kapısı açılır, '
+                'kapıyı geçince +10 puan kazanırsın.')),
+        FilledButton(
+            onPressed: () => setState(() => basladi = true),
+            child: const Text('Keşfe başla')),
+      ]);
+    }
+    if (no >= liste.length && kapi) {
+      return oyunSayfasi(baslik, [
+        const OyunDurumu(sol: 'Zaman kapısı', sag: '+10 puan'),
+        SiralaGorevi(
+            cag: widget.no ~/ 3,
+            bitti: () {
+              Kapsam.of(context).puanEkle(10);
+              setState(() => kapi = false);
+            }),
+      ]);
+    }
     if (no >= liste.length) {
       final y = max(0, dogru - 3);
       return oyunSayfasi(baslik, [
@@ -132,6 +207,12 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
             basari: y > 0),
         Center(child: _yildizlar(y, 48)),
         const SizedBox(height: 18),
+        if (y > 0)
+          Kart(
+              renk: kVurgu,
+              child: Text('$simge  Hatıran: $hatira',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w800))),
         FilledButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Haritaya dön')),
@@ -173,9 +254,20 @@ class DedektifOyunu extends StatefulWidget {
 }
 
 class _DedektifOyunuState extends State<DedektifOyunu> {
-  late final sira = [for (final d in dosyalar) d.split('|')]..shuffle();
-  int no = 0, ipucu = 1;
+  late final sira = [
+    for (final d in _kademe == 0
+        ? kolayDosyalar
+        : [...dosyalar, if (_kademe == 2) ...zorDosyalar])
+      d.split('|')
+  ]..shuffle();
+  int no = 0;
   String? secim;
+
+  int get _kademe => Kapsam.of(context).kademe;
+
+  /// İlkokulda iki ipucu açık başlar.
+  int get ilkIpucu => _kademe == 0 ? 2 : 1;
+  late int ipucu = ilkIpucu;
   late List<String> secenekler = sec();
 
   /// Beş dosyalık soruşturmanın toplamı.
@@ -191,7 +283,7 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
       for (final d in sira)
         if (d[0] == dosya[0] && d[1] != dosya[1]) d[1]
     ]..shuffle();
-    return [dosya[1], ...ayni.take(3)]..shuffle();
+    return [dosya[1], ...ayni.take(_kademe == 0 ? 2 : 3)]..shuffle();
   }
 
   @override
@@ -212,7 +304,7 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
                   rapor = false;
                   cozulen = toplam = 0;
                   no++;
-                  ipucu = 1;
+                  ipucu = ilkIpucu;
                   secim = null;
                   secenekler = sec();
                 }),
@@ -259,7 +351,7 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
                     return;
                   }
                   no++;
-                  ipucu = 1;
+                  ipucu = ilkIpucu;
                   secim = null;
                   secenekler = sec();
                 }),
@@ -274,8 +366,10 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
 
 typedef Kartim = ({int yil, String ad});
 
-List<Kartim> kronolojiDestesi([Random? r]) => [
-      for (final o in olaylar) (yil: o.yil, ad: o.baslik),
+List<Kartim> kronolojiDestesi([Random? r, int kademe = 1]) => [
+      for (final o in olaylar)
+        if (kademe > 0 || kolayOlaylar.contains(o.baslik))
+          (yil: o.yil, ad: o.baslik),
     ]..shuffle(r);
 
 /// [kart], sıralı [dizi]de [yer] konumuna konursa sıra bozulmaz mı?
@@ -296,14 +390,18 @@ class _KronolojiOyunuState extends State<KronolojiOyunu> {
   int can = 3, seri = 0;
   String mesaj = 'Kartın zaman çizgisindeki yerine dokun.';
 
+  bool _kuruldu = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_kuruldu) return;
+    _kuruldu = true;
     basla();
   }
 
   void basla() {
-    deste = kronolojiDestesi();
+    deste = kronolojiDestesi(null, Kapsam.of(context).kademe);
     dizi = [deste.removeLast()];
     can = 3;
     seri = 0;
@@ -379,14 +477,17 @@ class DuelloOyunu extends StatefulWidget {
 
 class _DuelloOyunuState extends State<DuelloOyunu> {
   static const hedef = 5;
-  final havuz = [for (final c in cagSorulari) ...c]..shuffle();
+  late final havuz = [
+    for (final c in cagHavuzu(Kapsam.of(context).kademe)) ...c
+  ]..shuffle();
   final puan = [0, 0];
   int no = 0;
   Sual? sual;
   int? kazanan; // Bu soruyu bilen oyuncu.
   final yanlis = <int>{};
 
-  Sual hazirla() => sualCoz(havuz[no % havuz.length], 1);
+  Sual hazirla() => sualCoz(
+      havuz[no % havuz.length], Kapsam.of(context).kademe);
 
   bool get turBitti => kazanan != null || yanlis.length == 2;
   bool get oyunBitti => puan.any((p) => p >= hedef);

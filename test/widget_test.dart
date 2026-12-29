@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,15 @@ import 'package:tarih_kasifi/harita.dart';
 import 'package:tarih_kasifi/karar.dart';
 import 'package:tarih_kasifi/pasaport.dart';
 import 'package:tarih_kasifi/serit.dart';
+import 'package:tarih_kasifi/soru_veri.dart';
+import 'package:tarih_kasifi/ozel_gun.dart';
+import 'package:tarih_kasifi/ders_veri.dart';
+import 'package:tarih_kasifi/kasif.dart';
+import 'package:tarih_kasifi/okul.dart';
+import 'package:tarih_kasifi/sahne_veri.dart';
+import 'package:tarih_kasifi/yaris.dart';
+import 'package:tarih_kasifi/kademe_veri.dart';
+import 'package:tarih_kasifi/derin_veri.dart';
 import 'package:tarih_kasifi/sayac.dart';
 import 'package:tarih_kasifi/ana.dart';
 import 'package:tarih_kasifi/hikaye_secim.dart';
@@ -36,6 +46,13 @@ const hazirProfil = <String, Object>{
   'profiller': '[{"ad":"Deneme","kademe":1}]'
 };
 
+/// Müzeler ve Profil soldan açılan menüdedir.
+Future<void> menuGerekirse(WidgetTester tester, String ad) async {
+  if (!['Müzeler', 'Profil'].contains(ad)) return;
+  await tester.tap(find.text('Menü'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> ac(WidgetTester tester,
     [List<String> yol = const [],
     Map<String, Object> kayit = hazirProfil]) async {
@@ -50,12 +67,30 @@ Future<void> ac(WidgetTester tester,
   await tester.pumpWidget(const TarihApp());
   await tester.pumpAndSettle();
   for (final adim in yol) {
+    await menuGerekirse(tester, adim);
     await tester.tap(find.text(adim));
     await tester.pumpAndSettle();
   }
 }
 
+/// Ekrandaki zaman çizgisi görevini doğru sırayla çözer.
+Future<void> sirala(WidgetTester tester) async {
+  final gelen = olaylar
+      .where((o) => find.widgetWithText(Secenek, o.baslik).evaluate().isNotEmpty)
+      .toList()
+    ..sort((a, b) => a.yil.compareTo(b.yil));
+  expect(gelen.length, 4);
+  for (final o in gelen) {
+    await tester.tap(find.widgetWithText(Secenek, o.baslik));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.text('Devam et'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  setUp(() => kasifHareketli = false);
+
   testWidgets('ana sayfa sade: tek olay ve kaynak yazısı yok', (tester) async {
     await ac(tester);
     expect(find.text(yaklasanOlay(DateTime.now()).baslik), findsOneWidget);
@@ -97,11 +132,14 @@ void main() {
 
   testWidgets('yarışmada doğru cevap 10 puan verir', (tester) async {
     await ac(tester, ['Oyunlar', 'Bilgi Yarışması']);
-    final soru = sorular.firstWhere((s) => find.text(s.soru).evaluate().isNotEmpty);
-    await tester.tap(find.widgetWithText(Secenek, soru.dogru));
+    final soru = yarismaSorulari.first.map((s) => s.split('|')).firstWhere(
+        (s) => find.text(s[1]).evaluate().isNotEmpty);
+    await tester.tap(find.widgetWithText(Secenek, soru[2]));
     await tester.pumpAndSettle();
+    expect(find.text(soru[6]), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await menuGerekirse(tester, 'Profil');
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.textContaining('10 puan •'), findsOneWidget);
@@ -166,6 +204,7 @@ void main() {
     final veri = onayliCoz(File('assets/muzeler.json').readAsStringSync());
     await ac(tester);
     onayliGetir = () async => veri;
+    await menuGerekirse(tester, 'Müzeler');
     await tester.tap(find.text('Müzeler'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('ilKutusu')), 'kocaeli');
@@ -183,6 +222,7 @@ void main() {
     await ac(tester);
     onayliGetir = () async => veri;
     muzeGetir = (il) async => [(ad: 'Deneme Evi', konum: '3,4')];
+    await menuGerekirse(tester, 'Müzeler');
     await tester.tap(find.text('Müzeler'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('ilKutusu')), 'bartın');
@@ -208,13 +248,29 @@ void main() {
     await tester.tap(find.text('Geç'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('adKutusu')), 'Elif');
-    await tester.tap(find.text('İlkokul'));
-    await tester.pump();
-    await tester.tap(find.text('Başla'));
+    for (final x in ['Kız', 'İlkokul', 'Başla']) {
+      await tester.ensureVisible(find.text(x));
+      await tester.pump();
+      await tester.tap(find.text(x));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
+    await menuGerekirse(tester, 'Profil');
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Elif'), findsOneWidget);
+    await tester.tap(find.text('Kâşifim'));
+    await tester.pumpAndSettle();
+    final d = Kapsam.of(tester.element(find.byType(KasifSayfasi)));
+    expect(d.kiz, isTrue);
+    await tester.ensureVisible(find.text('Erkek'));
+    await tester.pump();
+    await tester.tap(find.text('Erkek'));
+    await tester.pumpAndSettle();
+    expect(d.kiz, isFalse);
+    final yedek = Durum();
+    expect(yedek.yedekYukle(d.yedekKodu()), isTrue);
+    expect(yedek.aktif!.kiz, isFalse);
   });
 
   testWidgets('ebeveyn PIN belirler ve süre sınırı koyar', (tester) async {
@@ -247,6 +303,9 @@ void main() {
     await ac(tester, ['Oyunlar', 'Zaman Yolculuğu']);
     await tester.tap(find.byTooltip('Bölüm 1'));
     await tester.pumpAndSettle();
+    expect(find.text(duraklar.first.$1), findsOneWidget);
+    await tester.tap(find.text('Keşfe başla'));
+    await tester.pumpAndSettle();
     final sualler = [
       for (final s in cagSorulari[0].take(6)) sualCoz(s, 1)
     ];
@@ -257,7 +316,9 @@ void main() {
       await tester.tap(find.text('Devam et'));
       await tester.pumpAndSettle();
     }
+    await sirala(tester);
     expect(find.text('6 / 6 doğru. Sıradaki durak açıldı!'), findsOneWidget);
+    expect(find.textContaining('Hatıran: Kil tablet'), findsOneWidget);
     await tester.tap(find.text('Haritaya dön'));
     await tester.pumpAndSettle();
     expect(find.text('3 / 36 yıldız topladın'), findsOneWidget);
@@ -371,6 +432,12 @@ void main() {
     await tester.tap(find.text('Boş saksı'));
     await tester.pumpAndSettle();
     expect(find.text('Sen ne düşünüyorsun?'), findsOneWidget);
+    final k = kissalar.firstWhere((k) => k.baslik == 'Boş saksı');
+    await tester.tap(find.widgetWithText(Secenek, k.ders));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 / ${kissalar.length} kıssa'), findsOneWidget);
   });
 
   test('olay ve kıssa kayıtları tutarlı', () {
@@ -474,7 +541,7 @@ void main() {
 
   testWidgets('yıldırım turu süre bitince sonucu gösterir', (tester) async {
     await ac(tester, ['Oyunlar', 'Yıldırım Turu', 'Başla']);
-    await tester.pump(const Duration(seconds: yildirimSuresi + 1));
+    await tester.pump(Duration(seconds: yildirimSuresi(1) + 1));
     await tester.pumpAndSettle();
     expect(find.text('0 doğru • +0 puan'), findsOneWidget);
   });
@@ -589,7 +656,19 @@ void main() {
       await tester.tap(find.text('Devam et'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('10 / 10 doğru. Haftayı tamamladın!'), findsOneWidget);
+    expect(find.text('10 / 10 doğru. İlk aşama tamam!'), findsOneWidget);
+    await tester.tap(find.text('İkinci aşamaya geç'));
+    await tester.pumpAndSettle();
+    await sirala(tester);
+    for (final e in zamanEsyalari[haftaKonusu(haftaNo())]) {
+      if (find.text(e).evaluate().isEmpty) continue;
+      await tester.tap(find.text(e));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+    expect(find.text('Haftayı tamamladın!'), findsOneWidget);
+    expect(find.text('Toplam 1 hafta rozetin var.'), findsOneWidget);
   });
 
   testWidgets('aile tablosu açılır ve ses kapatılır', (tester) async {
@@ -729,5 +808,393 @@ void main() {
   test('süre yazımı', () {
     expect(sureYaz(75), '01:15');
     expect(sureYaz(3900), '1:05:00');
+  });
+
+  testWidgets('yarışmada jokerler ve canlar çalışır', (tester) async {
+    await ac(tester, ['Oyunlar', 'Bilgi Yarışması']);
+    expect(find.byType(Secenek), findsNWidgets(4));
+    await tester.tap(find.text('Yarı yarıya (2)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Secenek), findsNWidgets(2));
+    await tester.tap(find.text('Soruyu değiştir (1)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Secenek), findsNWidgets(4));
+    for (var i = 0; i < 3; i++) {
+      final s = yarismaSorulari.first.map((s) => s.split('|')).firstWhere(
+          (s) => find.text(s[1]).evaluate().isNotEmpty);
+      await tester.tap(find.widgetWithText(Secenek, s[3]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(i == 2 ? 'Sonucu gör' : 'Devam et'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('0 / 12 doğru • 0 puan'), findsOneWidget);
+  });
+
+  test('yarışma soruları ve duraklar tutarlı', () {
+    expect(yarismaSorulari.length, yarismaSeviyeleri.length);
+    expect(duraklar.length, 12);
+    final gorulen = <String>{};
+    for (final l in yarismaSorulari) {
+      expect(l.length, greaterThanOrEqualTo(20));
+      for (final s in l) {
+        final p = s.split('|');
+        expect(p.length, 7, reason: s);
+        expect(int.parse(p[0]), inInclusiveRange(0, 3), reason: s);
+        expect(p.sublist(2, 6).toSet().length, 4, reason: s);
+        expect(gorulen.add(p[1]), isTrue, reason: s);
+      }
+    }
+  });
+
+  Map<String, Object> profil(int kademe) =>
+      {'profiller': '[{"ad":"Deneme","kademe":$kademe}]'};
+
+  test('her kademenin kendi soruları var', () {
+    final gorulen = <String>{};
+    for (var k = 0; k < kademeler.length; k++) {
+      final havuz = cagHavuzu(k);
+      expect(havuz.length, caglar.length);
+      for (final c in havuz) {
+        expect(c.length, 18);
+        for (final s in c) {
+          expect(s.split('|').toSet().length, 5, reason: s);
+          if (k != 1) expect(gorulen.add(s.split('|')[0]), isTrue, reason: s);
+        }
+      }
+      expect(siralamaSec(k).length, 3 + k);
+      for (final e in esyaHavuzu(k)) {
+        expect(e.toSet().length, e.length);
+        expect(e.length, greaterThanOrEqualTo(6));
+      }
+    }
+    final adlar = olaylar.map((o) => o.baslik).toSet();
+    expect(adlar.containsAll(kolayOlaylar), isTrue);
+    expect(olayDerin.keys.toSet(), adlar);
+    expect(hikayeDerin.keys.toSet(), hikayeler.map((h) => h.baslik).toSet());
+  });
+
+  for (var k = 0; k < 3; k += 2) {
+    testWidgets('oyunlar ${kademeler[k]} düzeyinde açılır', (tester) async {
+      await ac(tester, ['Oyunlar'], profil(k));
+      expect(find.textContaining('${kademeler[k]} düzeyine'), findsOneWidget);
+      for (final ad in [
+        'Zaman Makinesi',
+        'Tarih Dedektifi',
+        'Kronoloji Kartları',
+        'Düello',
+        'Bilgi Yarışması',
+        'Hangi Yıl?',
+        'Zaman Sıralama',
+        'Eşleştirme',
+        'Hafıza Kartları',
+      ]) {
+        await tester.tap(find.text(ad));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: ad);
+        if (ad == 'Düello') {
+          await tester.tap(find.byTooltip('Çık'));
+        } else {
+          await tester.pageBack();
+        }
+        await tester.pumpAndSettle();
+      }
+      for (final tema in kelimeTemalari.keys) {
+        await tester.tap(find.text('Kelime Kur'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(tema));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('1 / 9'), findsOneWidget, reason: tema);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
+  testWidgets('kararda ilkokula iki seçenek gelir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Kararı Sen Ver', 'Toprak pazarlığı'],
+        profil(0));
+    expect(find.byType(Secenek), findsNWidgets(2));
+    expect(find.textContaining('1 / 5'), findsOneWidget);
+  });
+
+  testWidgets('lisede olay derinlemesine anlatılır', (tester) async {
+    await ac(tester, [], profil(2));
+    final olay = yaklasanOlay(DateTime.now());
+    await tester.tap(find.text(olay.baslik));
+    await tester.pumpAndSettle();
+    expect(find.text(olayDerin[olay.baslik]!), findsOneWidget);
+  });
+
+  testWidgets('yanlış cevap deftere girer ve tekrar sorulur', (tester) async {
+    await ac(tester, ['Oyunlar', 'Bilgi Yarışması']);
+    final d = Kapsam.of(tester.element(find.byType(Secenek).first));
+    final s = yarismaSorulari.first.map((s) => s.split('|')).firstWhere(
+        (s) => find.text(s[1]).evaluate().isNotEmpty);
+    await tester.tap(find.widgetWithText(Secenek, s[3]));
+    await tester.pumpAndSettle();
+    expect(d.tekrarZamani.length, 1);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ana Sayfa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yanlışlarım'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tekrara başla (1 soru)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Secenek, s[2]));
+    await tester.pumpAndSettle();
+    expect(d.tekrarZamani, isEmpty);
+    expect(d.yanlisSayisi, 1);
+  });
+
+  test('tekrar üçüncü doğruda biter, kayıt geri okunur', () async {
+    SharedPreferences.setMockInitialValues(hazirProfil);
+    final d = Durum();
+    await d.yukle();
+    const satir = 'Soru?|a|b|c|d';
+    d.cevapKaydet(satir, false, cag: 2);
+    for (var i = 0; i < 3; i++) {
+      expect(d.yanlisSayisi, 1);
+      d.tekrarSonucu(satir, true);
+    }
+    expect(d.yanlisSayisi, 0);
+    d.cevapKaydet(satir, false, cag: 2);
+    d.kasifSec(0, 2);
+    final e = Durum();
+    await e.yukle();
+    expect(e.yanlisSayisi, 1);
+    expect(e.aktif!.cagToplam[2], 2);
+    expect(e.kasif[0], 2);
+  });
+
+  testWidgets('ebeveyn raporu ve okul düğmesi', (tester) async {
+    await ac(tester, ['Profil', 'Ebeveyn bölümü'], {
+      'profiller': '[{"ad":"Deneme","kademe":1,"cagDogru":[1,9,0,0],'
+          '"cagToplam":[10,10,0,0],"gunler":{"${gunNo()}":600}}]',
+      'pin': '1234',
+    });
+    await tester.enterText(find.byKey(const Key('pinKutusu')), '1234');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Raporu gör'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10 dakika'), findsOneWidget);
+    expect(find.textContaining('İlk Çağ. '), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Okul'), findsNothing);
+    expect(find.text('Ebeveyn bölümü'), findsOneWidget);
+  });
+
+  testWidgets('kâşif parçaları puanla açılır', (tester) async {
+    await ac(tester, ['Profil', 'Kâşifim'], {
+      'profiller': '[{"ad":"Deneme","kademe":1,"puan":60}]'
+    });
+    await tester.tap(find.text('Kâşif şapkası'));
+    await tester.pumpAndSettle();
+    final d = Kapsam.of(tester.element(find.byType(KasifSayfasi)));
+    expect(d.kasif[0], 2);
+    expect(find.text('Fes • 150'), findsOneWidget);
+  });
+
+  testWidgets('canlı kâşif oynar, dokununca zıplar', (tester) async {
+    kasifHareketli = true;
+    for (var i = 0; i < 6; i++) {
+      await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+            child: KasifSahnesi([
+          for (final b in kasifParcalari) i < b.length ? i : b.length - 1
+        ])),
+      ));
+      await tester.tap(find.byType(KasifSahnesi));
+      for (var j = 0; j < 8; j++) {
+        await tester.pump(const Duration(milliseconds: 730));
+      }
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kâşif resmi bütün parçalarla çizilir', (tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.pumpWidget(Center(
+          child: KasifResmi([
+        for (final b in kasifParcalari) i < b.length ? i : b.length - 1
+      ], kiz: i.isEven)));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('çağ finali taç kazandırır', (tester) async {
+    await ac(tester, ['Oyunlar', 'Zaman Yolculuğu'], {
+      'profiller':
+          '[{"ad":"Deneme","kademe":1,"yildizlar":{"0":3,"1":3,"2":3}}]'
+    });
+    await tester.tap(find.text('İlk Çağ Finali'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finale başla'));
+    await tester.pumpAndSettle();
+    await sirala(tester);
+    for (final e in zamanEsyalari[0]) {
+      if (find.text(e).evaluate().isEmpty) continue;
+      await tester.tap(find.text(e));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 8; i++) {
+      final s = cagSorulari[0].map((s) => s.split('|')).firstWhere(
+          (s) => find.text(s[0]).evaluate().isNotEmpty);
+      await tester.tap(find.widgetWithText(Secenek, s[1]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(i == 7 ? 'Sonucu gör' : 'Devam et'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('İlk Çağ tacını kazandın!'), findsOneWidget);
+  });
+
+  testWidgets('okul köşesinde ünite ve prova çözülür', (tester) async {
+    await ac(tester, ['Okul', '8. sınıf']);
+    expect(find.text('Bir Kahraman Doğuyor'), findsOneWidget);
+    await tester.tap(find.text('Bir Kahraman Doğuyor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Soruları çöz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Secenek).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Devam et'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('LGS provası'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.byType(Secenek).first);
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('/ 10 doğru'), findsOneWidget);
+  });
+
+  testWidgets('yarış kodu aynı soruları verir', (tester) async {
+    expect(yarisCoz('991234'), isNull);
+    expect(yarisCoz(yarisKodu(2, 1, 42)),
+        (kademe: 2, cag: 1, tohum: 320042));
+    final y = yarisCoz('201234')!;
+    expect(yarisSorulari(y), yarisSorulari(y));
+    expect(yarisSorulari(y).length, 10);
+    await ac(tester, ['Okul', 'Sınıf Yarışı']);
+    await tester.enterText(find.byKey(const Key('yarisKutusu')), '201234');
+    await tester.tap(find.text('Başla'));
+    await tester.pumpAndSettle();
+    expect(find.text(yarisSorulari(y).first.satir.split('|').first),
+        findsOneWidget);
+  });
+
+  test('yeni içerik kayıtları tutarlı', () {
+    for (final h in hikayeler) {
+      expect(kisaSahneler[h.baslik]!.length, h.sahneler.length,
+          reason: h.baslik);
+      expect(liseNotlari.containsKey(h.baslik), isTrue);
+    }
+    expect(kisiDerin.keys.toSet(), kisiler.map((k) => k.ad).toSet());
+    for (final d in [...kolayDosyalar, ...zorDosyalar]) {
+      expect(d.split('|').length, 6, reason: d);
+    }
+    for (final tur in ['kişi', 'eser', 'olay']) {
+      expect(kolayDosyalar.where((d) => d.startsWith(tur)).length,
+          greaterThanOrEqualTo(3));
+    }
+    for (final s in kademeSiniflari.expand((s) => s)) {
+      final u = uniteler.where((u) => u.sinif == s);
+      expect(u.expand((u) => u.sorular).length,
+          greaterThanOrEqualTo(provaBilgisi(s).$2));
+      for (final q in u.expand((u) => u.sorular)) {
+        expect(q.split('|').length, 6, reason: q);
+      }
+    }
+  });
+
+  testWidgets('oyunda bilinemeyen soru Okul’daki üniteye götürür',
+      (tester) async {
+    await ac(tester, ['Oyunlar', 'Zaman Yolculuğu']);
+    await tester.tap(find.byTooltip('Bölüm 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keşfe başla'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 6; i++) {
+      final s = cagSorulari[0].map((s) => s.split('|')).firstWhere(
+          (s) => find.text(s[0]).evaluate().isNotEmpty);
+      await tester.tap(find.widgetWithText(Secenek, s[2]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Devam et'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Bilemediklerini Okul’da çalış (6)'));
+    await tester.pumpAndSettle();
+    expect(find.text('5. sınıf • 6 yanlışın bu konudan'), findsOneWidget);
+    await tester.tap(find.text('Ortak Mirasımız'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kısa özet'), findsOneWidget);
+  });
+
+  test('her çağın ortaokul ve lisede ünitesi var', () {
+    for (var c = 0; c < caglar.length; c++) {
+      expect(cagUniteleri(c, 1), isNotEmpty);
+      expect(cagUniteleri(c, 2), isNotEmpty);
+    }
+  });
+
+  testWidgets('soldaki menü bölümleri ve kısayolları açar', (tester) async {
+    await ac(tester, ['Menü']);
+    expect(find.byType(Drawer), findsOneWidget);
+    await tester.tap(find.text('Kâşifim'));
+    await tester.pumpAndSettle();
+    expect(find.byType(KasifSayfasi), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsNothing);
+    await menuGerekirse(tester, 'Müzeler');
+    await tester.tap(find.text('Müzeler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Müze Pasaportu'), findsOneWidget);
+  });
+
+  test('yedek başka cihazda aynı kayıtları açar', () async {
+    SharedPreferences.setMockInitialValues({
+      'profiller': '[{"ad":"Çağrı","kademe":2,"puan":340}]',
+      'pin': '4321',
+    });
+    final a = Durum();
+    await a.yukle();
+    final kod = a.yedekKodu();
+    expect(yedekAdlari(kod), ['Çağrı']);
+    expect(utf8.decode(base64Decode(kod.substring(4))), isNot(contains('4321')));
+    SharedPreferences.setMockInitialValues(hazirProfil);
+    final b = Durum();
+    await b.yukle();
+    expect(b.yedekYukle('bozuk'), isFalse);
+    expect(b.yedekYukle('TK1:${base64Encode(utf8.encode('{}'))}'), isFalse);
+    expect(b.aktif!.ad, 'Deneme');
+    expect(b.yedekYukle('  $kod\n'), isTrue);
+    expect(b.puan, 340);
+    expect(b.kademe, 2);
+  });
+
+  test('özel günler takvime uyar', () {
+    expect(ozelGun(DateTime(2027, 4, 23))!.ad, contains('Çocuk'));
+    expect(ozelGun(DateTime(2027, 4, 24)), isNull);
+    expect(kalanGun(ozelGunler.first, DateTime(2027, 3, 11)), 1);
+    expect(kalanGun(ozelGunler.first, DateTime(2026, 12, 30)), 72);
+    for (final g in ozelGunler) {
+      expect(g.sorular.length, 3);
+      for (final s in g.sorular) {
+        expect(s.split('|').length, 6, reason: s);
+      }
+    }
   });
 }

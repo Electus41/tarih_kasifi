@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ortak.dart';
+import 'ozel_gun.dart';
+import 'kasif.dart';
+import 'tekrar.dart';
 import 'veri.dart';
 import 'wiki.dart';
 import 'gun.dart';
@@ -9,7 +12,7 @@ import 'haftalik.dart';
 import 'harita.dart';
 import 'hikaye.dart';
 import 'sayfalar.dart';
-import 'oyunlar.dart';
+import 'yarisma.dart';
 
 class AnaEkran extends StatefulWidget {
   const AnaEkran({super.key});
@@ -42,6 +45,7 @@ class _AnaEkranState extends State<AnaEkran> {
     final durum = Kapsam.of(context);
     final bugun = DateTime.now();
     final olay = yaklasanOlay(bugun);
+    final ozel = ozelGun(bugun);
     final bugunMu = olay.gun == bugun.day && olay.ay == bugun.month;
     return Govde(cocuklar: [
       Row(children: [
@@ -54,6 +58,14 @@ class _AnaEkranState extends State<AnaEkran> {
                   fontSize: 22,
                   fontWeight: FontWeight.w900)),
         ),
+        Tooltip(
+          message: 'Kâşifim',
+          child: InkWell(
+            onTap: () => git(context, const KasifSayfasi()),
+            child: KasifResmi(durum.kasif, boyut: 40, kiz: durum.kiz),
+          ),
+        ),
+        const SizedBox(width: 8),
         Chip(
           backgroundColor: Colors.white,
           avatar: const Icon(Icons.star, color: kAltin),
@@ -61,6 +73,7 @@ class _AnaEkranState extends State<AnaEkran> {
         ),
       ]),
       const SizedBox(height: 18),
+      if (ozel != null) OzelGunKarti(ozel),
       Kart(
         renk: kMurekkep,
         onTap: () => git(context, OlaySayfasi(olay: olay)),
@@ -86,6 +99,8 @@ class _AnaEkranState extends State<AnaEkran> {
       ),
       const GorevKarti(),
       const HaftalikKarti(),
+      if (!durum.okulGizli && durum.tekrarZamani.isNotEmpty)
+        const TekrarKarti(),
       const Baslik('Bir güne yolculuk'),
       TextField(
         key: const Key('tarihKutusu'),
@@ -115,7 +130,7 @@ class _AnaEkranState extends State<AnaEkran> {
             ZamanTuneli()),
         ('Hikâyeler', 'Canlandırmalar', Icons.movie_filter, kMor,
             HikayeSayfasi()),
-        ('Yarışma', '10 soruluk tur', Icons.emoji_events, kBakir,
+        ('Yarışma', 'Kolaydan zora 12 soru', Icons.emoji_events, kBakir,
             YarismaOyunu()),
         ('Harita', 'Yolları izle', Icons.map, kMurekkep, HaritaSayfasi()),
       ]),

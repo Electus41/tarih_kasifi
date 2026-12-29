@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'durum.dart';
+import 'kasif.dart';
 import 'ortak.dart';
+import 'rapor.dart';
+import 'yedek.dart';
 import 'veri.dart';
 
-/// Takma ad ve kademe soran form (ilk açılış ve yeni profil).
+/// Takma ad, kız/erkek ve kademe soran form (ilk açılış ve yeni profil).
 class ProfilFormu extends StatefulWidget {
   const ProfilFormu({super.key, required this.tamam, this.dugme = 'Başla'});
-  final void Function(String ad, int kademe) tamam;
+  final void Function(String ad, int kademe, bool kiz) tamam;
   final String dugme;
 
   @override
@@ -17,6 +20,7 @@ class ProfilFormu extends StatefulWidget {
 class _ProfilFormuState extends State<ProfilFormu> {
   final ad = TextEditingController();
   int? kademe;
+  bool? kiz;
 
   @override
   void dispose() {
@@ -35,6 +39,8 @@ class _ProfilFormuState extends State<ProfilFormu> {
               hintText: 'Takma adın', counterText: ''),
           onChanged: (_) => setState(() {}),
         ),
+        const Baslik('Kâşifin kim olsun?'),
+        KasifSecimi(kiz: kiz, secildi: (k) => setState(() => kiz = k)),
         const Baslik('Kaçıncı kademedesin?'),
         SegmentedButton<int>(
           emptySelectionAllowed: true,
@@ -47,9 +53,9 @@ class _ProfilFormuState extends State<ProfilFormu> {
         ),
         const SizedBox(height: 18),
         FilledButton(
-          onPressed: ad.text.trim().isEmpty || kademe == null
+          onPressed: ad.text.trim().isEmpty || kademe == null || kiz == null
               ? null
-              : () => widget.tamam(ad.text.trim(), kademe!),
+              : () => widget.tamam(ad.text.trim(), kademe!, kiz!),
           child: Text(widget.dugme),
         ),
       ]);
@@ -62,8 +68,8 @@ class Karsilama extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Govde(cocuklar: [
-          const SizedBox(height: 40),
-          const Center(child: Logo(boyut: 96)),
+          const SizedBox(height: 16),
+          const Center(child: Logo(boyut: 72)),
           const SizedBox(height: 14),
           const Text('Tarih Kâşifi’ne hoş geldin!',
               textAlign: TextAlign.center,
@@ -173,14 +179,29 @@ class _EbeveynSayfasiState extends State<EbeveynSayfasi> {
               onSelected: (_) => d.sinirSec(dk),
             ),
         ]),
+        const Baslik('Yedekleme'),
+        Satir(
+          baslik: 'Yedek al ya da geri yükle',
+          alt: 'Puanlar kaybolmasın',
+          ikon: Icons.cloud_download_outlined,
+          onTap: () => git(context, const YedekSayfasi()),
+        ),
+        const Baslik('Okul Köşesi'),
+        Kart(
+          child: Row(children: [
+            const Expanded(
+                child: Text('Menüde Okul bölümü görünsün')),
+            Switch(value: !d.okulGizli, onChanged: d.okulSec),
+          ]),
+        ),
         const Baslik('Çocuk profilleri'),
         for (var i = 0; i < d.profiller.length; i++) profilKarti(d, i),
         if (ekleniyor)
           Kart(
             child: ProfilFormu(
               dugme: 'Profili ekle',
-              tamam: (ad, kademe) {
-                d.profilEkle(ad, kademe);
+              tamam: (ad, kademe, kiz) {
+                d.profilEkle(ad, kademe, kiz);
                 setState(() => ekleniyor = false);
               },
             ),
@@ -238,6 +259,12 @@ class _EbeveynSayfasiState extends State<EbeveynSayfasi> {
           ],
           selected: {p.kademe},
           onSelectionChanged: (s) => d.kademeSec(s.first, p),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => git(context, RaporSayfasi(profil: p)),
+          icon: const Icon(Icons.insights),
+          label: const Text('Raporu gör'),
         ),
       ]),
     );

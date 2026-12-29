@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'ortak.dart';
+import 'ozel_gun.dart';
 import 'ses.dart';
 import 'veri.dart';
+import 'derin_veri.dart';
 import 'gun.dart';
 import 'hikaye.dart';
 import 'kisiler.dart';
@@ -71,6 +73,8 @@ class _KesfetEkraniState extends State<KesfetEkrani> {
               kBakir, KissaSayfasi()),
           ('Canlı Hikâyeler', 'Sahne sahne canlandırmalar',
               Icons.movie_filter, kMor, HikayeSayfasi()),
+          ('Özel Günler', 'Bayramlar ve anma günleri', Icons.celebration,
+              kYesil, OzelGunlerSayfasi()),
         ]),
       ];
 
@@ -178,6 +182,13 @@ class OlaySayfasi extends StatelessWidget {
           SesDugmesi(
               '${olay.baslik}. ${olay.metin(Kapsam.of(context).kademe)}',
               key: ValueKey(olay.baslik)),
+          if (Kapsam.of(context).kademe == 2) ...[
+            const Baslik('Derinlemesine'),
+            Kart(
+                renk: kVurgu,
+                child: Text(olayDerin[olay.baslik]!,
+                    style: const TextStyle(fontSize: 16, height: 1.5))),
+          ],
           Chip(label: Text(caglar[olay.cag])),
           Row(children: [
             for (final (yazi, komsu) in [
@@ -208,14 +219,15 @@ class OlaySayfasi extends StatelessWidget {
 }
 
 class ZamanTuneli extends StatefulWidget {
-  const ZamanTuneli({super.key});
+  const ZamanTuneli({super.key, this.ilkCag = 3});
+  final int ilkCag;
 
   @override
   State<ZamanTuneli> createState() => _ZamanTuneliState();
 }
 
 class _ZamanTuneliState extends State<ZamanTuneli> {
-  int cag = 3;
+  late int cag = widget.ilkCag;
 
   @override
   Widget build(BuildContext context) => Scaffold(

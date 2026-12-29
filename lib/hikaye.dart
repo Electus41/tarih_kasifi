@@ -7,6 +7,10 @@ import 'hikaye_secim.dart';
 import 'efekt.dart';
 import 'ortak.dart';
 import 'oyun_ortak.dart';
+import 'derin_veri.dart';
+import 'veri.dart';
+import 'sahne_veri.dart';
+import 'tekrar.dart';
 import 'ses.dart';
 import 'video.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
@@ -190,6 +194,8 @@ class _HikayeOynatState extends State<HikayeOynat> {
     final p = h.sahneler[sahne].split('|');
     final son = sahne == h.sahneler.length - 1;
     final yol = videoYolu(h.baslik, sahne);
+    final kademe = Kapsam.of(context).kademe;
+    final metin = kademe == 0 ? kisaSahneler[h.baslik]![sahne] : p[3];
     return [
       LinearProgressIndicator(value: (sahne + 1) / h.sahneler.length),
       const SizedBox(height: 12),
@@ -205,8 +211,26 @@ class _HikayeOynatState extends State<HikayeOynat> {
           style: const TextStyle(
               color: kMurekkep, fontSize: 20, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
-      Text(p[3], style: const TextStyle(fontSize: 17, height: 1.55)),
-      SesDugmesi(p[3], key: ValueKey('ses$sahne')),
+      Text(metin,
+          style: TextStyle(fontSize: kademe == 0 ? 20 : 17, height: 1.55)),
+      SesDugmesi(metin, key: ValueKey('ses$sahne')),
+      if (kademe == 2 && sahne == 2)
+        Kart(
+            renk: kVurgu,
+            child: Text(liseNotlari[h.baslik]!,
+                style: const TextStyle(height: 1.5))),
+      if (son && Kapsam.of(context).kademe > 0) ...[
+        Baslik(Kapsam.of(context).kademe == 2
+            ? 'Tarihçi gözüyle'
+            : 'Neden ve sonuç'),
+        Kart(
+            renk: kVurgu,
+            child: Text(
+                Kapsam.of(context).kademe == 2
+                    ? hikayeDerin[h.baslik]!.$2
+                    : hikayeDerin[h.baslik]!.$1,
+                style: const TextStyle(fontSize: 16, height: 1.5))),
+      ],
       ...tahminKutusu(),
       const SizedBox(height: 16),
       Row(children: [
@@ -235,7 +259,8 @@ class _HikayeOynatState extends State<HikayeOynat> {
   List<Widget> sorular(BuildContext context) {
     final durum = Kapsam.of(context);
     final liste = sualler ??= [
-      for (final s in h.sorular) sualCoz(s, durum.kademe)
+      for (final s in durum.kademe == 2 ? hikayeDerin[h.baslik]!.$3 : h.sorular)
+        sualCoz(s, durum.kademe)
     ];
     if (soru >= liste.length) {
       return [
@@ -272,6 +297,8 @@ class _HikayeOynatState extends State<HikayeOynat> {
               ? null
               : () {
                   cevapSesi(context, y == s.dogru);
+                  sualKaydet(context, s, y == s.dogru,
+                      cag: caglar.indexOf(h.donem));
                   setState(() {
                     secim = y;
                     if (y == s.dogru) dogru++;

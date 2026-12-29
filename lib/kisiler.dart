@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'durum.dart';
 import 'ortak.dart';
+import 'sahne_veri.dart';
 import 'ses.dart';
 import 'sayfalar.dart';
 import 'veri.dart';
@@ -162,6 +163,12 @@ class _KisiSayfasiState extends State<KisiSayfasi> {
           child: Text(k.bilgi,
               style: const TextStyle(fontSize: 16, height: 1.5)),
         ),
+        if (kademe == 2) ...[
+          const Baslik('Tarihteki yeri'),
+          Kart(
+              child: Text(kisiDerin[k.ad]!,
+                  style: const TextStyle(fontSize: 16, height: 1.5))),
+        ],
         // İnternetten gelen uzun metin ilkokul profiline gösterilmez.
         if (kademe > 0) ...[
           const Baslik('Ayrıntılı anlatım'),

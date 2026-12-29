@@ -1,0 +1,95 @@
+// Bilgi Yarışması soruları. Yayından önce bir tarih öğretmenine
+// kontrol ettirilmelidir.
+// Biçim: çağ|soru|doğru|yanlış|yanlış|yanlış|açıklama
+
+const yarismaSeviyeleri = ['1. etap', '2. etap', 'Final'];
+
+const yarismaSorulari = [
+  // Kolay
+  [
+    '3|Cumhuriyet hangi yıl ilan edildi?|1923|1920|1919|1938|29 Ekim 1923’te ilan edildi. Her yıl bu gün bayram olarak kutlanır.',
+    '3|Türkiye Büyük Millet Meclisi hangi şehirde açıldı?|Ankara|İstanbul|Sivas|Erzurum|Meclis 23 Nisan 1920’de açıldı. Bu gün Ulusal Egemenlik ve Çocuk Bayramı’dır.',
+    '3|İstiklal Marşı’nın şairi kimdir?|Mehmet Akif Ersoy|Namık Kemal|Yahya Kemal|Ziya Gökalp|Şiir 12 Mart 1921’de Meclis’te millî marş olarak kabul edildi.',
+    '3|Atatürk 19 Mayıs 1919’da hangi şehre çıktı?|Samsun|Trabzon|İzmir|Sinop|Yolculuk Bandırma Vapuru ile yapıldı.',
+    '3|Çanakkale Deniz Zaferi hangi gün anılır?|18 Mart|23 Nisan|30 Ağustos|29 Ekim|18 Mart 1915’te boğazı geçmek isteyen donanma durduruldu.',
+    '3|30 Ağustos hangi bayramdır?|Zafer Bayramı|Cumhuriyet Bayramı|Çocuk Bayramı|Gençlik Bayramı|1922’deki Başkomutanlık Meydan Muharebesi’nin zaferi kutlanır.',
+    '3|Ay’a ilk ayak basan insan kimdir?|Neil Armstrong|Yuri Gagarin|Buzz Aldrin|John Glenn|Armstrong 1969’da Apollo 11 göreviyle Ay’a indi.',
+    '3|Telefonun mucidi olarak anılan kişi kimdir?|Graham Bell|Thomas Edison|James Watt|Isaac Newton|Bell 1876’da telefonun patentini aldı.',
+    '2|İstanbul’u fetheden padişah kimdir?|II. Mehmed|I. Selim|Orhan Gazi|I. Süleyman|II. Mehmed fetihten sonra Fatih diye anıldı. O sırada 21 yaşındaydı.',
+    '2|Selimiye Camii’nin mimarı kimdir?|Mimar Sinan|Davud Ağa|Sedefkâr Mehmed Ağa|Mimar Kemaleddin|Sinan bu camiyi ustalık eseri saydı.',
+    '2|Topkapı Sarayı hangi şehirdedir?|İstanbul|Edirne|Bursa|Ankara|Saray yaklaşık dört yüz yıl Osmanlı yönetiminin merkeziydi. Bugün müzedir.',
+    '1|Malazgirt Zaferi hangi yıl kazanıldı?|1071|1299|1176|1453|Sultan Alp Arslan, Bizans ordusunu Muş’un Malazgirt ilçesi yakınında yendi.',
+    '1|Mevlana’nın türbesi hangi şehirdedir?|Konya|Bursa|Kayseri|Sivas|Türbe bugün Mevlana Müzesi’nin içindedir.',
+    '1|Nasreddin Hoca’nın türbesi nerede ziyaret edilir?|Akşehir|Edirne|Trabzon|Bodrum|Konya’nın Akşehir ilçesinde her yıl Hoca için şenlik yapılır.',
+    '1|Orhun Yazıtları hangi devletten kalmıştır?|Göktürkler|Selçuklular|Karahanlılar|Osmanlılar|Yazıtlar Türkçenin bilinen en eski uzun metinlerindendir.',
+    '0|Büyük piramitler hangi ülkededir?|Mısır|Yunanistan|Çin|İran|Giza’daki Keops Piramidi yaklaşık 4500 yıl önce yapıldı.',
+    '0|Troya antik kenti hangi ilimizdedir?|Çanakkale|İzmir|Balıkesir|Muğla|Kentte üst üste kurulmuş birçok yerleşim katı bulunur.',
+    '0|Göbeklitepe hangi ilimizdedir?|Şanlıurfa|Mardin|Van|Hatay|Yaklaşık 11.500 yıllık taş sütunlarıyla tanınır.',
+    '0|Efes antik kenti hangi ilimizdedir?|İzmir|Antalya|Aydın|Denizli|Efes’te Celsus Kütüphanesi’nin ön cephesi hâlâ ayaktadır.',
+    '0|Nemrut Dağı’ndaki dev heykeller hangi ilimizdedir?|Adıyaman|Malatya|Van|Ağrı|Heykelleri Kommagene Kralı I. Antiochos yaptırdı.',
+  ],
+  // Orta
+  [
+    '3|Lozan Barış Antlaşması hangi yıl imzalandı?|1923|1920|1918|1926|24 Temmuz 1923’te İsviçre’nin Lozan kentinde imzalandı.',
+    '3|Erzurum Kongresi’nden sonra hangi kongre toplandı?|Sivas Kongresi|İzmir İktisat Kongresi|Balıkesir Kongresi|Berlin Kongresi|Sivas Kongresi 4 Eylül 1919’da başladı.',
+    '3|Türkiye’de kadınlar milletvekili seçilme hakkını hangi yıl kazandı?|1934|1923|1946|1950|1935 seçimlerinde Meclis’e ilk kadın milletvekilleri girdi.',
+    '3|Türkiye’nin ilk kadın savaş pilotu kimdir?|Sabiha Gökçen|Afife Jale|Halide Edip|Safiye Ali|İstanbul’daki bir havalimanı onun adını taşır.',
+    '3|Penisilini kim keşfetti?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch|Fleming 1928’de bir küfün bakterileri durdurduğunu fark etti.',
+    '3|Telgraf haberleşmesinde nokta ve çizgilerden oluşan alfabenin adı nedir?|Mors|Braille|Kiril|Latin|Adını Samuel Morse’tan alır.',
+    '2|Preveze’de Osmanlı donanmasını kim yönetti?|Barbaros Hayreddin|Piri Reis|Seydi Ali Reis|Turgut Reis|1538’deki zaferin yıl dönümü Deniz Kuvvetleri Günü olarak kutlanır.',
+    '2|1514’te Osmanlı ile Safevi orduları nerede karşılaştı?|Çaldıran|Mohaç|Ridaniye|Kosova|Osmanlı ordusunun başında Yavuz Sultan Selim vardı.',
+    '2|Takiyüddin 16. yüzyılda İstanbul’da ne kurdu?|Rasathane|Matbaa|Tersane|Darphane|Rasathanede gökyüzü gözlemleri yapıldı; 1580’de yıkıldı.',
+    '2|Amerika adını hangi gezginden alır?|Amerigo Vespucci|Kristof Kolomb|Macellan|Marco Polo|Vespucci buranın ayrı bir kıta olduğunu anlatanlardandı.',
+    '1|Miryokefalon Zaferi’ni hangi sultan kazandı?|II. Kılıç Arslan|Alaeddin Keykubad|Alp Arslan|Melikşah|1176’daki zafer Anadolu’da Selçuklu varlığını güçlendirdi.',
+    '1|Orhan Gazi 1326’da hangi şehri aldı?|Bursa|Edirne|İstanbul|Selanik|Bursa, Osmanlı Beyliği’nin merkezi oldu.',
+    '1|Selçuklular 1243’te Moğollara nerede yenildi?|Kösedağ|Pasinler|Malazgirt|Dandanakan|Yenilgiden sonra Anadolu’da Moğol baskısı arttı.',
+    '1|Anadolu’da ahilik denince akla gelen isim kimdir?|Ahi Evran|Yunus Emre|Battal Gazi|Evliya Çelebi|Türbesi Kırşehir’dedir. Ahiler esnafa meslek ve ahlak eğitimi verirdi.',
+    '1|Büyük Selçukluların 1040’ta Gaznelileri yendiği savaş hangisidir?|Dandanakan|Talas|Malazgirt|Katvan|Bu zafer Büyük Selçuklu Devleti’ni güçlü biçimde ortaya çıkardı.',
+    '0|Kral Midas hangi uygarlığın hükümdarıydı?|Frigler|Hititler|Urartular|Sümerler|Friglerin başkenti Gordion, Ankara’nın Polatlı ilçesi yakınındadır.',
+    '0|Halikarnas Mozolesi bugünkü hangi ilçemizdeydi?|Bodrum|Alanya|Selçuk|Foça|Kral Mausolos’un anıt mezarıydı. “Mozole” sözcüğü onun adından gelir.',
+    '0|“Tarihin babası” diye anılan yazar kimdir?|Herodot|Homeros|Platon|Aristo|Herodot, bugünkü Bodrum olan Halikarnas’ta doğdu.',
+    '0|Hammurabi hangi devletin kralıydı?|Babil|Mısır|Lidya|Roma|Yasaları taş bir dikili taşa kazıtılmıştı.',
+    '0|Çatalhöyük hangi ilimizdedir?|Konya|Kayseri|Şanlıurfa|Çorum|Evler bitişikti; insanlar evlerine damdan girerdi.',
+    '0|Efsaneye göre Roma’yı kuran kardeşler kimlerdir?|Romulus ve Remus|Kastor ve Polluks|Hektor ve Paris|Sezar ve Brutus|Efsanede bebekleri bir dişi kurt besler.',
+  ],
+  // Zor
+  [
+    '3|Tekâlif-i Milliye Emirleri hangi savaştan önce çıkarıldı?|Sakarya|Birinci İnönü|Çanakkale|Sarıkamış|Ağustos 1921’deki emirlerle halktan ordu için giyecek, yiyecek ve araç istendi.',
+    '3|Kurtuluş Savaşı’nın çarpışmalarını bitiren ateşkes hangisidir?|Mudanya|Mondros|Erzincan|Edirne|Ateşkes 11 Ekim 1922’de imzalandı.',
+    '3|II. Meşrutiyet hangi yıl ilan edildi?|1908|1876|1839|1914|Kanun-ı Esasi yeniden yürürlüğe girdi ve meclis yeniden açıldı.',
+    '3|Türk kıyılarında deniz taşımacılığı hakkını Türk gemilerine veren kanun hangisidir?|Kabotaj Kanunu|Soyadı Kanunu|Medeni Kanun|Ölçüler Kanunu|1 Temmuz 1926’da yürürlüğe girdi. Bu gün Denizcilik ve Kabotaj Bayramı’dır.',
+    '3|Nizam-ı Cedid adıyla yenilik yapan padişah kimdir?|III. Selim|II. Mahmud|Abdülmecid|III. Ahmed|Avrupa düzeninde eğitim gören yeni bir ordu da kurdu.',
+    '3|Süveyş Kanalı hangi iki denizi bağlar?|Akdeniz ve Kızıldeniz|Karadeniz ve Ege|Hazar ve Karadeniz|Akdeniz ve Adriyatik|Kanal 1869’da açıldı ve Avrupa ile Asya arasındaki deniz yolunu kısalttı.',
+    '2|İnebahtı yenilgisinden sonra donanmayı yeniden kurduran sadrazam kimdir?|Sokullu Mehmed Paşa|Çandarlı Halil Paşa|Köprülü Mehmed Paşa|İbrahim Paşa|Donanma 1571’deki yenilginin ardından kısa sürede yeniden hazırlandı.',
+    '2|1699’da imzalanan ve Osmanlı’nın büyük toprak kaybettiği antlaşma hangisidir?|Karlofça|Pasarofça|Kasr-ı Şirin|Zitvatorok|II. Viyana Kuşatması’ndan sonra süren uzun savaşları bitirdi.',
+    '2|Fatih’in hocası olarak tanınan bilgin kimdir?|Akşemseddin|Ebussuud Efendi|Takiyüddin|Kâtip Çelebi|Hekimlikle de uğraşan Akşemseddin’in türbesi Bolu’nun Göynük ilçesindedir.',
+    '2|1639 Kasr-ı Şirin Antlaşması kiminle yapıldı?|Safeviler|Venedik|Avusturya|Memlükler|Bugünkü Türkiye–İran sınırı büyük ölçüde bu antlaşmaya dayandırılır.',
+    '2|Keşfü’z-Zünun adlı büyük kitap listesini kim hazırladı?|Kâtip Çelebi|Evliya Çelebi|Naima|Piri Reis|Eserde binlerce kitap ve yazar tanıtılır.',
+    '1|1048 Pasinler Savaşı’nda Selçukluların karşısında kim vardı?|Bizans|Gazneliler|Moğollar|Haçlılar|Bu zafer Selçukluların Anadolu’ya ilerleyişinin ilk büyük adımlarındandır.',
+    '1|Türkiye Selçuklularının ilk başkenti neresidir?|İznik|Konya|Sivas|Kayseri|Birinci Haçlı Seferi’nden sonra merkez Konya’ya taşındı.',
+    '1|Bağdat’taki Nizamiye Medresesi adını kimden alır?|Nizamülmülk|Melikşah|Gazali|Tuğrul Bey|Selçuklu veziri Nizamülmülk birçok şehirde medrese açtırdı.',
+    '1|1230’da Yassıçemen’de Selçuklular kimi yendi?|Harzemşahları|Moğolları|Bizans’ı|Memlükleri|Selçuklu ordusunun başında Alaeddin Keykubad vardı.',
+    '1|Mukaddime adlı eserin yazarı kimdir?|İbn Haldun|İbn Battuta|Farabi|Biruni|Eserde toplumların nasıl geliştiği ve değiştiği anlatılır.',
+    '1|Magna Carta hangi ülkede imzalandı?|İngiltere|Fransa|İtalya|İspanya|1215’teki belge, kralın da kurallara uyması gerektiği düşüncesini güçlendirdi.',
+    '0|Hititçenin çözülmesiyle anılan bilim insanı kimdir?|Hrozný|Champollion|Schliemann|Thomsen|Bedřich Hrozný 1915’te Hititçenin dil ailesini gösterdi.',
+    '0|Kadeş Savaşı’nda Hititlerin kralı kimdi?|II. Muvatalli|III. Hattuşili|I. Şuppiluliuma|II. Ramses|Mısır ordusunun başında II. Ramses vardı.',
+    '0|Zenginliğiyle dillere destan olan son Lidya kralı kimdir?|Krezüs|Midas|Gyges|Mausolos|“Karun kadar zengin” sözüyle birlikte sık sık anılır.',
+    '0|Dünyanın yedi harikasından kaçı bugünkü Türkiye topraklarındaydı?|2|1|3|4|Efes’teki Artemis Tapınağı ve Bodrum’daki Halikarnas Mozolesi.',
+  ],
+];
+
+/// Zaman Yolculuğu durakları: ad, karşılama, hatıra.
+const duraklar = [
+  ('Nehirler ülkesi', 'Zaman geminiz Dicle, Fırat ve Nil kıyılarına indi. Kil kokusu ve taş ustalarının sesi geliyor. Buradaki insanlar dünyayı değiştirecek buluşlar yapıyor.', '🧱', 'Kil tablet'),
+  ('Denizciler kıyısı', 'Limanda yelkenler açılıyor, uzakta bir kale görünüyor. Tüccarlar mallarıyla birlikte harfleri ve hikâyeleri de taşıyor.', '⛵', 'Fenike yelkeni'),
+  ('Uzun yollar', 'Önünde doğudan batıya uzanan yollar var. Bozkır atlıları, filozoflar ve büyük ordular aynı yollardan geçiyor.', '🏹', 'Bozkır yayı'),
+  ('Taşa yazılanlar', 'Bir imparatorluk yıkıldı, bozkırda yeni devletler kuruluyor. Bir usta taşa gelecek kuşaklar için söz kazıyor.', '🪨', 'Yazıt parçası'),
+  ('Sultanların yolu', 'Kervansaray kapısındasın. İçeride bilginler kitaplarını okuyor, dışarıda bir ordu Anadolu’ya hazırlanıyor.', '📜', 'El yazması'),
+  ('Bir beylik doğuyor', 'Söğüt yakınlarında çadırlar kuruluyor. Aynı çağda gezginler, hekimler ve komutanlar tarihe adını yazıyor.', '⚔️', 'Alp kılıcı'),
+  ('Surların önünde', 'Toplar gürlüyor, denizciler bilinmeyen sulara açılıyor. Dünya haritası yeniden çiziliyor.', '🗺️', 'Deniz haritası'),
+  ('Kubbeler çağı', 'Şehirlerde büyük kubbeler yükseliyor, Akdeniz’de donanmalar dolaşıyor. Sanatçılar en ünlü eserlerini yapıyor.', '🕌', 'Usta pergeli'),
+  ('Gökyüzü ve lale', 'Bilginler gökyüzünü ölçüyor, bir gezgin defterini dolduruyor, İstanbul bahçelerinde laleler açıyor.', '🌷', 'Lale soğanı'),
+  ('Değişen dünya', 'Meydanlarda yeni fikirler konuşuluyor, atölyelerde ilk lambalar yanıyor. Ufukta zor yıllar var.', '💡', 'İlk ampul'),
+  ('Kurtuluş yolu', 'Kağnılar cepheye ilerliyor, kongre salonlarında kararlar alınıyor. Bir millet ayağa kalkıyor.', '🎖️', 'Zafer madalyası'),
+  ('Yeni bir başlangıç', 'Okullarda yeni harfler öğreniliyor. Yıllar hızla geçiyor ve insan uzaya bakıyor.', '🚀', 'Roket maketi'),
+];

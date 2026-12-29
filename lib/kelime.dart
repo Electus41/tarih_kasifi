@@ -9,8 +9,17 @@ typedef Sozcuk = (String, String, String);
 
 const seviyeler = ['Kolay', 'Orta', 'Zor'];
 
-/// Seviyeye göre fazladan konan şaşırtmaca harf sayısı.
-const sasirtmaca = [0, 2, 4];
+/// Kademeye göre üç etabın kelime zorluğu ve fazladan harf sayısı.
+const kelimeEtaplari = [
+  [0, 0, 1],
+  [0, 1, 2],
+  [1, 2, 2],
+];
+const sasirtmaca = [
+  [0, 0, 0],
+  [0, 2, 4],
+  [2, 4, 6],
+];
 
 /// (kelime, ipucu, bilgi) listeleri: kolay, orta, zor.
 const sozcukler = <List<Sozcuk>>[
@@ -101,6 +110,7 @@ class _KelimeOyunuState extends State<KelimeOyunu> {
   static const _alfabe = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
   final rastgele = Random();
   String? tema;
+  int kademe = 1;
   late List<Sozcuk> tur;
   late List<String> harfler;
   late (String, String) sifre;
@@ -116,12 +126,18 @@ class _KelimeOyunuState extends State<KelimeOyunu> {
   void yeniTur(String ad) {
     tema = ad;
     final secim = kelimeTemalari[ad]!;
-    tur = [
-      for (final l in sozcukler)
-        ...(l.where((s) => secim.isEmpty || secim.contains(s.$1)).toList()
-              ..shuffle())
-            .take(_adet)
-    ];
+    kademe = Kapsam.of(context).kademe;
+    tur = [];
+    for (final i in kelimeEtaplari[kademe]) {
+      final havuz = sozcukler[i].where((s) => !tur.contains(s)).toList()
+        ..shuffle();
+      bool uygun(Sozcuk s) => secim.isEmpty || secim.contains(s.$1);
+      // Temada yeterli kelime kalmazsa genel havuzdan tamamlanır.
+      tur.addAll([
+        ...havuz.where(uygun),
+        ...havuz.where((s) => !uygun(s)),
+      ].take(_adet));
+    }
     sifre = sifreler[rastgele.nextInt(sifreler.length)];
     acilis = List.generate(sifre.$1.length, (i) => i)..shuffle();
     tahmin = null;
@@ -136,7 +152,7 @@ class _KelimeOyunuState extends State<KelimeOyunu> {
   }
 
   String get kelime => tur[no].$1;
-  int get seviye => no ~/ _adet;
+  int get seviye => kelimeEtaplari[kademe][no ~/ _adet];
   String get yazilan => secilen.map((i) => harfler[i]).join();
 
   void hazirla() {
@@ -149,7 +165,7 @@ class _KelimeOyunuState extends State<KelimeOyunu> {
       ..start();
     harfler = [
       ...kelime.split(''),
-      for (var i = 0; i < sasirtmaca[seviye]; i++)
+      for (var i = 0; i < sasirtmaca[kademe][no ~/ _adet]; i++)
         _alfabe[rastgele.nextInt(_alfabe.length)],
     ]..shuffle();
   }

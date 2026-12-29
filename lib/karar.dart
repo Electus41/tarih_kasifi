@@ -14,6 +14,9 @@ Adim _a(String durum, List<String> secenekler, String gercek) =>
 /// Bir bölümde kullanılabilecek joker sayısı.
 const jokerHakki = 3;
 
+/// İlkokulda 5 karar ve iki seçenek; diğer kademelerde bütün kararlar.
+int kararSayisi(Senaryo s, int kademe) => kademe == 0 ? 5 : s.adimlar.length;
+
 /// İçerik yayından önce bir tarih öğretmenine kontrol ettirilmelidir.
 final senaryolar = <Senaryo>[
   (ad: 'İstanbul kuşatması', kim: 'Sen Fatih’sin, yıl 1453', ikon: Icons.castle, adimlar: [
@@ -344,7 +347,7 @@ class KararSayfasi extends StatelessWidget {
           Satir(
             baslik: senaryolar[i].ad,
             alt:
-                '${senaryolar[i].kim} • ${d.yildiz('karar-$i')} / ${senaryolar[i].adimlar.length}',
+                '${senaryolar[i].kim} • ${d.yildiz('karar-$i')} / ${kararSayisi(senaryolar[i], d.kademe)}',
             ikon: senaryolar[i].ikon,
             renk: kBakir,
             onTap: () => git(context, SenaryoSayfasi(no: i)),
@@ -364,17 +367,24 @@ class SenaryoSayfasi extends StatefulWidget {
 
 class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
   late final Senaryo s = senaryolar[widget.no];
+  late final kademe = Kapsam.of(context).kademe;
+  late final adimlar = s.adimlar.take(kararSayisi(s, kademe)).toList();
   late final karisik = [
-    for (final a in s.adimlar) [...a.secenekler]..shuffle()
+    for (final a in adimlar)
+      [
+        a.secenekler.first,
+        ...([...a.secenekler.skip(1)]..shuffle()).take(kademe == 0 ? 1 : 2),
+      ]..shuffle()
   ];
   int adim = 0, ayni = 0;
   String? secim;
-  int joker = jokerHakki;
+  // İki seçenek varken joker yok, lisede tek hak var.
+  late int joker = [0, jokerHakki, 1][kademe];
   final elenen = <String>{};
 
   /// Danışman yanlış seçeneklerden birini eler.
   void danis() {
-    final dogru = s.adimlar[adim].secenekler.first;
+    final dogru = adimlar[adim].secenekler.first;
     setState(() {
       elenen.add(karisik[adim].firstWhere((y) => y != dogru));
       joker--;
@@ -382,14 +392,14 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
   }
 
   String unvan() {
-    if (ayni == s.adimlar.length) return 'Tarihle bire bir!';
-    if (ayni >= 6) return 'Usta yönetici';
-    if (ayni >= 3) return 'Yolun başında bir lider';
+    if (ayni == adimlar.length) return 'Tarihle bire bir!';
+    if (ayni * 4 >= adimlar.length * 3) return 'Usta yönetici';
+    if (ayni * 8 >= adimlar.length * 3) return 'Yolun başında bir lider';
     return 'Kendi yolunu çizen biri';
   }
 
   void sec(String y) {
-    final bildi = y == s.adimlar[adim].secenekler.first;
+    final bildi = y == adimlar[adim].secenekler.first;
     cevapSesi(context, bildi);
     setState(() {
       secim = y;
@@ -403,7 +413,7 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
       secim = null;
       elenen.clear();
     });
-    if (adim == s.adimlar.length) {
+    if (adim == adimlar.length) {
       Kapsam.of(context)
         ..yildizKaydet('karar-${widget.no}', ayni)
         ..puanEkle(ayni * 10);
@@ -412,12 +422,12 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
 
   @override
   Widget build(BuildContext context) {
-    final bitti = adim == s.adimlar.length;
+    final bitti = adim == adimlar.length;
     return Scaffold(
       appBar: AppBar(title: Text(s.ad)),
       body: Govde(cocuklar: [
         if (bitti) ...[
-          Sonuc('$ayni / ${s.adimlar.length} kararın tarihle aynı',
+          Sonuc('$ayni / ${adimlar.length} kararın tarihle aynı',
               alt: unvan(), ikon: s.ikon, basari: ayni > 1),
           Text('+${ayni * 10} puan', textAlign: TextAlign.center),
           const SizedBox(height: 16),
@@ -426,12 +436,12 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
               child: const Text('Başka bir karar')),
         ] else ...[
           OyunDurumu(
-              sol: '${s.kim} • ${adim + 1} / ${s.adimlar.length}',
-              oran: adim / s.adimlar.length),
-          SoruKarti(s.adimlar[adim].durum),
+              sol: '${s.kim} • ${adim + 1} / ${adimlar.length}',
+              oran: adim / adimlar.length),
+          SoruKarti(adimlar[adim].durum),
           for (final y in karisik[adim].where((y) => !elenen.contains(y)))
             Secenek(y,
-                sonuc: isaret(y, secim, s.adimlar[adim].secenekler.first),
+                sonuc: isaret(y, secim, adimlar[adim].secenekler.first),
                 onTap: secim == null ? () => sec(y) : null),
           if (secim == null && joker > 0 && elenen.isEmpty)
             TextButton.icon(
@@ -444,17 +454,17 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
               renk: kVurgu,
               child: Column(children: [
                 Text(
-                    secim == s.adimlar[adim].secenekler.first
+                    secim == adimlar[adim].secenekler.first
                         ? 'Tarihteki kararla aynı!'
                         : 'Tarihte farklı bir yol seçildi.',
                     style: const TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
-                Text(s.adimlar[adim].gercek, textAlign: TextAlign.center),
+                Text(adimlar[adim].gercek, textAlign: TextAlign.center),
               ]),
             ),
             FilledButton(
                 onPressed: ilerle,
-                child: Text(adim == s.adimlar.length - 1 ? 'Sonucu gör' : 'Devam et')),
+                child: Text(adim == adimlar.length - 1 ? 'Sonucu gör' : 'Devam et')),
           ],
         ],
       ]),

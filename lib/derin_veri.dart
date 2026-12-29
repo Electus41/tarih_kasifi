@@ -1,0 +1,171 @@
+// Lise ve ortaokul için derinleştirici metinler. Yayından önce bir tarih
+// öğretmenine kontrol ettirilmelidir.
+
+/// Olay başlığı → lisede gösterilen neden, sonuç ya da yorum.
+const olayDerin = <String, String>{
+  'İlk tarım ve köyler': 'Üretime geçiş nüfusu artırdı, iş bölümünü ve mülkiyet düşüncesini doğurdu. Bu süreç tek bir anda değil, farklı bölgelerde binlerce yıl içinde yaşandı.',
+  'Göbeklitepe’nin yapımı': 'Anıtsal yapıların yerleşik tarımdan önce kurulmuş olması, “önce tarım, sonra tapınak” görüşünün yeniden tartışılmasına yol açtı.',
+  'Yazının icadı': 'Yazı, ekonomik kayıt ihtiyacından doğdu; sonra hukuk, din ve edebiyatın aracı oldu. Tarih öncesi ile tarihî çağlar ayrımı da yazıya dayanır.',
+  'Keops Piramidi’nin yapımı': 'Böyle bir yapı merkezî otorite, vergi ve büyük iş gücü örgütlenmesi gerektirir. Bulgular, çalışanların önemli bölümünün ücretli ya da görevli işçiler olduğunu düşündürür.',
+  'Hammurabi Kanunları': 'Cezaların kişinin toplumsal konumuna göre değişmesi, dönemin eşitlik anlayışının bugünkünden farklı olduğunu gösterir.',
+  'Kadeş Antlaşması': 'İki tarafı da barışa iten etkenler arasında yükselen Asur tehlikesi vardı. Karşılıklı yardım ve kaçakların iadesi maddeleri diplomasi tarihi için önemlidir.',
+  'İlk Olimpiyat Oyunları': 'Oyunlar sırasında ilan edilen kutsal barış, birbirine rakip şehir devletlerini ortak bir kimlikte buluşturuyordu.',
+  'Roma’nın efsanevi kuruluşu': '753 tarihi geleneksel bir kabuldür. Arkeoloji, tepelerdeki küçük köylerin zamanla birleştiğini gösterir.',
+  'Lidyalılar parayı kullandı': 'Ağırlığı ve değeri devletçe güvenceye alınan para, takasın zorluklarını azalttı ve ticareti hızlandırdı.',
+  'Maraton Savaşı': 'Savaşın bilgisi büyük ölçüde Herodot’a dayanır. Zafer, Atina’nın özgüvenini ve siyasi ağırlığını artırdı.',
+  'İskender’in Asya seferi': 'Seferlerin kalıcı sonucu, Yunan ve doğu kültürlerinin kaynaştığı Helenistik Dönem oldu.',
+  'Çin’in birleşmesi': 'Yazı, ölçü ve para birliği merkezî yönetimi güçlendirdi; aynı dönemde sert uygulamalar da eleştirildi.',
+  'Mete Han tahta çıktı': 'Bilgilerimizin çoğu Çin kaynaklarından gelir. Rakip bir devletin yazdıklarını okurken bakış açısını hesaba katmak gerekir.',
+  'İstanbul’un Roma başkenti olması': 'Ticaret yollarının ve doğu sınırlarının önem kazanması, imparatorluğun ağırlık merkezini doğuya kaydırdı.',
+  'Kavimler Göçü': 'Göç, Batı Roma’nın çöküşünü hızlandırdı; Avrupa’nın etnik yapısını değiştirdi ve feodal düzene giden yolu açtı.',
+  'Batı Roma yıkıldı': 'Çöküş tek nedene bağlanmaz: ekonomik sorunlar, ordudaki değişim, iç karışıklıklar ve göçler birlikte etkili oldu.',
+  'Ayasofya’nın açılışı': 'Yapı, Nika Ayaklanması’ndan sonra imparatorluk gücünün simgesi olarak yükseldi. Kubbe çözümü sonraki mimarları etkiledi.',
+  'Göktürk Devleti kuruldu': 'Devlet, İpek Yolu ticareti üzerinde söz sahibi olmak için Sasani ve Bizans ile diplomatik ilişkiler kurdu.',
+  'Hicret': 'Medine’de farklı toplulukların birlikte yaşama kurallarını düzenleyen bir sözleşme yapıldı. Hicret, takvim başlangıcı kabul edildi.',
+  'Uygur Devleti’nin kuruluşu': 'Yerleşik yaşama geçiş; şehircilik, tarım ve yazılı kültürün gelişmesiyle birlikte ilerledi.',
+  'Talas Savaşı': 'Savaşın hemen ardından toplu bir din değişimi yaşanmadı. İslamiyet’in Türkler arasında yayılması ticaret ve temasla uzun bir süreçte oldu.',
+  'Dandanakan Zaferi': 'Savaş, Gaznelilerin Horasan’daki üstünlüğünü bitirdi ve Büyük Selçuklu’yu bölgesel güç hâline getirdi.',
+  'Malazgirt Zaferi': 'Anadolu’nun Türkleşmesi tek bir savaşla değil, öncesindeki akınlar ve sonrasındaki göçlerle oldu. Zafer bu sürecin dönüm noktasıdır.',
+  'Birinci Haçlı Seferi': 'Dinî söylemin yanında toprak, ticaret ve siyasi güç isteği de etkiliydi. Bizans’ın yardım çağrısı seferi hızlandırdı.',
+  'Miryokefalon Zaferi': 'Bizans’ın Anadolu’yu geri alma umudu büyük ölçüde sona erdi; Selçuklular savunmadan üstünlüğe geçti.',
+  'Cengiz Han’ın Moğolları birleştirmesi': 'Sonraki istilalar büyük yıkım getirdi; öte yandan geniş bir alanda yol güvenliği sağlandığında uzak bölgeler arası temas arttı.',
+  'Magna Carta': 'Metin ilk anda soyluların haklarını koruyordu. Kralın kurallarla sınırlanabileceği düşüncesi zamanla daha geniş anlam kazandı.',
+  'Osmanlı’nın kuruluşu': 'Kuruluş tarihi için farklı görüşler vardır. Uç bölgesindeki konum, zayıflayan Bizans ve gaza–göç hareketliliği büyümeyi kolaylaştırdı.',
+  'Bursa’nın fethi': 'Beylik önemli bir ticaret kentine kavuştu. Orhan Gazi döneminde para basılması ve kurumların oluşması devletleşmeyi gösterir.',
+  'Ankara Savaşı': 'Yenilgi, Anadolu birliğini bozdu ve Fetret Devri’ni başlattı. Osmanlı’nın Balkanlardaki varlığı ise yeniden toparlanmasını kolaylaştırdı.',
+  'İstanbul’un Fethi': 'Osmanlı, topraklarını birleştirip ticaret yollarında söz sahibi oldu. Topun surlara karşı etkisi Avrupa’da savunma anlayışını da değiştirdi.',
+  'Gutenberg İncili’nin basımı': 'Kitabın ucuzlaması okuryazarlığı, bilimsel tartışmayı ve Reform düşüncelerinin yayılmasını hızlandırdı.',
+  'Kolomb Amerika’ya ulaştı': '“Keşif” sözcüğü Avrupa’nın bakışını yansıtır; kıtada zaten gelişmiş toplumlar yaşıyordu. Hastalık ve sömürü yerli nüfusu ağır biçimde azalttı.',
+  'Ridaniye Zaferi': 'Memlük topraklarının katılmasıyla Osmanlı’nın gelirleri, nüfusu ve İslam dünyasındaki konumu değişti.',
+  'Dünya çevresinde ilk tur': 'Macellan yolda öldü; seferi Elcano tamamladı. Yolculuk Dünya’nın büyüklüğü ve okyanusların bağlantısı hakkında somut bilgi verdi.',
+  'Mohaç Zaferi': 'Macar tahtı üzerindeki mücadele, Osmanlı ile Habsburglar arasında uzun sürecek rekabeti başlattı.',
+  'Preveze Deniz Zaferi': 'Rüzgârı ve manevrayı iyi kullanmak, sayıca kalabalık müttefik donanmaya karşı üstünlük sağladı.',
+  'Selimiye Camii’nin tamamlanması': 'Sekiz dayanağa oturan kubbe, iç mekânı kesintisiz bir bütün hâline getirir. Yapı, bir mimari arayışın sonucudur.',
+  'Newton’un Principia’sı': 'Gökyüzü ile yeryüzündeki hareketler aynı yasalarla açıklandı. Doğayı matematikle anlatma anlayışı Aydınlanma’yı etkiledi.',
+  'Karlofça Antlaşması': 'Osmanlı’nın batıda büyük ölçüde toprak kaybettiği ilk antlaşmadır. Sonraki dönemin temel amacı kayıpları geri almak oldu.',
+  'İlk Türk matbaası': 'Gecikmenin nedenleri tartışılır: hattatların geçimi, talebin azlığı ve ekonomik etkenler birlikte değerlendirilir.',
+  'Amerikan Bağımsızlık Bildirisi': 'Doğal haklar düşüncesi siyasi metne dönüştü. Köleliğin sürmesi ise bildirinin ilkeleriyle açık bir çelişkiydi.',
+  'Fransız İhtilali': 'Milliyetçilik ve eşitlik düşünceleri yayıldı; çok uluslu imparatorluklar bundan derinden etkilendi.',
+  'Yeniçeri Ocağı kaldırıldı': 'Olay, askerî yenileşmenin önünü açtı ve merkezî otoriteyi güçlendirdi; ancak kısa vadede ordu zayıf kaldı.',
+  'Tanzimat Fermanı': 'Padişah kendi gücünün üstünde kanun gücünü kabul etmiş oldu. Fermanda iç ihtiyaçlar kadar dış destek arayışı da etkiliydi.',
+  'Islahat Fermanı': 'Gayrimüslimlere tanınan hakları genişletti. Paris Konferansı öncesinde ilan edilmesi, dış baskının etkisini düşündürür.',
+  'Birinci Meşrutiyet': 'Osmanlı ilk kez anayasa ve meclisle tanıştı. Padişahın geniş yetkileri, meclisin kısa sürede kapatılabilmesine yol açtı.',
+  'Edison’un ampulü': 'Ampul tek kişinin ürünü değildir; önceki denemeler geliştirildi. Asıl dönüşüm elektriğin şehirlere dağıtılmasıyla geldi.',
+  'İlk motorlu uçak uçuşu': 'Birkaç saniyelik uçuştan yalnızca on yıl kadar sonra uçaklar savaşta kullanıldı. Teknoloji toplumsal sonuçlarıyla birlikte düşünülmelidir.',
+  'Çanakkale Deniz Zaferi': 'Boğazların geçilememesi Rusya’ya yardım ulaştırılmasını engelledi ve savaşın uzamasında etkili oldu.',
+  'Atatürk Samsun’a çıktı': 'Resmî görevi bölgede asayişi sağlamaktı. Bu yetki, sivil ve askerî yetkililerle bağlantı kurmasını kolaylaştırdı.',
+  'Erzurum Kongresi': 'Bölgesel toplandı ama millî kararlar aldı: vatanın bölünmezliği ile manda ve himayenin reddi gibi.',
+  'Sivas Kongresi': 'Millî cemiyetler tek çatı altında birleşti. Temsil Heyeti bütün yurdu temsil eder duruma geldi.',
+  'Atatürk Ankara’ya geldi': 'Ankara; demir yolu bağlantısı, cephelere uzaklığı ve güvenli konumu nedeniyle uygun bir merkezdi.',
+  'TBMM açıldı': 'İlk Meclis güçler birliği ilkesini benimsedi; savaş koşullarında hızlı karar almak amaçlandı.',
+  'İstiklal Marşı kabul edildi': 'Marş henüz savaş sürerken kabul edildi. Metindeki umut ve bağımsızlık vurgusunu bu koşullarla okumak gerekir.',
+  'Sakarya Zaferi': 'Türk ordusu savunmadan saldırıya geçme gücü kazandı. Ardından Kars ve Ankara antlaşmaları imzalandı.',
+  'Büyük Zafer': 'Bir yıla yakın gizli hazırlığın ve yığınak yapmanın sonucudur. Zafer, Mudanya Ateşkesi’nin yolunu açtı.',
+  'Lozan Antlaşması': 'Kapitülasyonlar kaldırıldı ve yeni devletin bağımsızlığı tanındı. Musul gibi bazı konular sonraya bırakıldı.',
+  'Cumhuriyet ilan edildi': 'Hükümet bunalımı, rejimin adının konmasını hızlandırdı. Devlet başkanlığı ve hükümet sistemi açıklığa kavuştu.',
+  'Uluslararası takvim kabul edildi': 'Saat, takvim ve ölçülerdeki değişiklikler, ticaret ve haberleşmede dünyayla uyumu kolaylaştırdı.',
+  'Harf İnkılabı': 'Millet Mektepleri ile yetişkinlere de okuma yazma öğretildi. Eski metinlere ulaşmak için ise ayrıca uzmanlık gerekli oldu.',
+  'Kadınlara milletvekili seçilme hakkı': 'Hak aşamalı olarak genişledi: önce belediye, sonra muhtarlık, ardından milletvekili seçimleri.',
+  'Mehmet Akif Ersoy vefat etti': 'Safahat, dönemin toplumsal sorunlarını günlük konuşma diline yakın bir şiirle anlatan önemli bir tanıktır.',
+  'Atatürk’ün vefatı': 'Ardından İsmet İnönü cumhurbaşkanı seçildi. Geçişin anayasal yolla olması kurumların işlediğini gösterdi.',
+  'Birleşmiş Milletler’in kuruluşu': 'Milletler Cemiyeti’nin savaşı önleyememesinden ders çıkarıldı. Beş ülkenin veto hakkı ise bugün de tartışılır.',
+  'İnsanın ilk uzay uçuşu': 'Uzay yarışı, Soğuk Savaş rekabetinin bir parçasıydı; bilimsel yatırımları da büyük ölçüde artırdı.',
+  'İnsan Ay’a ayak bastı': 'Görev hem bilimsel hem siyasi bir gösteriydi. Yüz binlerce kişinin emeği ve büyük bir bütçe gerektirdi.',
+  'Berlin Duvarı yıkıldı': 'Doğu Avrupa’daki değişim hızlandı, ertesi yıl Almanya birleşti ve Soğuk Savaş sona yaklaştı.',
+  'Dünya Çapında Ağ yayıldı': 'Bilgiye ulaşmak kolaylaştı; doğruluğu denetlemek ise her kullanıcının sorumluluğu hâline geldi.',
+  'Aziz Sancar Nobel aldı': 'Ödül, DNA onarımının işleyişini aydınlatan çalışmalara verildi. Bu bilgi kanser araştırmaları için önemlidir.',
+};
+
+/// Hikâye → (ortaokul: neden ve sonuç, lise: tarihçi gözüyle, lise soruları).
+const hikayeDerin = <String, (String, String, List<String>)>{
+  'Yazının doğuşu': (
+    'Neden: Şehirler büyüyünce ürünleri akılda tutmak zorlaştı. Sonuç: Yazı önce hesap, sonra kanun ve edebiyat için kullanıldı.',
+    'Yazının Mısır’da da yakın dönemde ortaya çıktığı bilinir; tek bir “mucit” yoktur. İlk tabletlerin çoğunun muhasebe kaydı olması, buluşların günlük ihtiyaçtan doğabildiğini gösterir.',
+    ['İlk tabletlerin çoğu hangi türdedir?|Ekonomik kayıt|Roman|Gezi yazısı|Mektup', 'Yazının bulunuşu hangi ayrımın ölçütü sayılır?|Tarih öncesi ve tarihî çağlar|Orta ve Yeni Çağ|Tunç ve Demir Çağı|Yeni ve Yakın Çağ', 'Gılgamış Destanı hangi kültüre aittir?|Mezopotamya|Roma|Çin|Yunan'],
+  ),
+  'Kadeş’ten barışa': (
+    'Neden: İki devlet de Suriye’yi ve ticaret yollarını istiyordu. Sonuç: Savaş kesin çözüm getirmeyince barış yapıldı.',
+    'Savaşı iki taraf farklı anlatır. Mısır tapınaklarındaki metinler zaferden söz ederken Hitit belgeleri bölgenin Hititlerde kaldığını gösterir. Aynı olayın iki kaynağını karşılaştırmak tarihçinin temel işidir.',
+    ['Ramses’in zafer anlatısı neden dikkatle okunmalıdır?|Taraflı bir kaynaktır|Kayıptır|Hititçedir|Çok yenidir', 'Barışı hızlandıran etkenlerden biri hangisidir?|Asur tehlikesi|Roma’nın kuruluşu|Matbaa|Haçlı Seferleri', 'Antlaşmayı yapan Hitit kralı kimdir?|III. Hattuşili|II. Muvatalli|Krezüs|Midas'],
+  ),
+  'Orhun’daki taşlar': (
+    'Neden: Bilge Kağan yaşananların unutulmasını istemedi. Sonuç: Türk tarihini Türklerin ağzından anlatan çok eski bir kaynak kaldı.',
+    'Yazıtlar hem anma metni hem siyasi mesajdır. Kağan, millete olduğu kadar beylere de seslenir. “Türk milleti” sözünün siyasi kullanımı ve hesap veren hükümdar anlayışı dikkat çeker.',
+    ['Yazıtlar tarihçi için hangi tür kaynaktır?|Birinci elden|İkinci elden|Sözlü|Kurgu', 'Tonyukuk’un devletteki görevi neydi?|Vezirlik|Elçilik|Mimarlık|Hekimlik', 'İkinci Göktürk Devleti’ni kim kurdu?|İlteriş Kutluk Kağan|Bumin Kağan|Kül Tigin|İstemi Yabgu'],
+  ),
+  'Malazgirt sabahı': (
+    'Neden: Selçuklular yeni yurt ve güvenli sınır arıyordu, Bizans akınları durdurmak istiyordu. Sonuç: Anadolu’da yeni beylikler kuruldu.',
+    'Ordu sayıları kaynaklarda çok farklı verilir ve abartılı olabilir. Bizans’taki taht çekişmesi, savaş alanındaki dağılmayı açıklamada en az taktik kadar önemlidir.',
+    ['Kaynaklardaki asker sayılarına nasıl yaklaşılmalıdır?|Karşılaştırarak ve sorgulayarak|Aynen kabul ederek|Yok sayarak|En büyüğünü seçerek', 'Bizans’ı zayıflatan iç etken hangisidir?|Taht mücadelesi|Matbaa|Reform|Coğrafi Keşifler', 'Zaferden sonra Anadolu’da ne kuruldu?|İlk Türk beylikleri|Göktürk Devleti|Roma Cumhuriyeti|Memlük Devleti'],
+  ),
+  'Cezeri’nin makineleri': (
+    'Neden: Sarayda işleri kolaylaştıracak ve zamanı gösterecek araçlar isteniyordu. Sonuç: Çizimli kitabı sayesinde buluşlar unutulmadı.',
+    'Cezeri önceki ustalardan yararlandığını da yazar; bilgi birikerek ilerler. “Robotların babası” nitelemesi bugünün bakışıdır, onu kendi çağının mühendisliği içinde değerlendirmek gerekir.',
+    ['Cezeri hangi beyliğin sarayında çalıştı?|Artuklu|Saltuklu|Karesi|Danişmentli', 'Kitabını önemli kılan özellik hangisidir?|Yapım bilgisini çizimle vermesi|Şiirle yazılması|Gizli tutulması|Harita içermesi', 'Bugünün kavramlarıyla geçmişi yargılamaya ne denir?|Anakronizm|Kronoloji|Arkeoloji|Epigrafi'],
+  ),
+  'Fatih’in gemileri': (
+    'Neden: Haliç’in zinciri donanmayı durduruyordu. Sonuç: Haliç tarafındaki surlar da baskı altına alındı ve savunma bölündü.',
+    'Gemilerin geçtiği güzergâh, kaç gemi olduğu ve işin ne kadar sürdüğü kaynaklarda değişir. Bizanslı, Venedikli ve Osmanlı anlatıları birlikte okunduğunda daha sağlam bir tablo çıkar.',
+    ['Gemilerin Haliç’e inmesinin askerî etkisi neydi?|Savunmayı bölmesi|Savaşı bitirmesi|Surları yıkması|Orduyu dağıtması', 'Rumeli Hisarı’nın temel amacı neydi?|Boğaz geçişini denetlemek|Saray olmak|Tahıl saklamak|Rasathane kurmak', 'Fethin farklı tanıklarını birlikte okumanın yararı nedir?|Bakış açılarını karşılaştırmak|Metni kısaltmak|Tarihi değiştirmek|Tek görüş üretmek'],
+  ),
+  'Piri Reis’in haritası': (
+    'Neden: Denizciler güvenli yol için doğru bilgiye ihtiyaç duyuyordu. Sonuç: Eski ve yeni kaynaklar tek haritada birleşti.',
+    'Harita hakkında “çok gizemli bilgiler içerdiği” yönünde iddialar dolaşır. Oysa Piri Reis yararlandığı kaynakları kendisi sıralar. Sıra dışı iddialar güçlü kanıt ister.',
+    ['Piri Reis haritasının kenar notları neyi açıklar?|Kullandığı kaynakları|Vergileri|Yemekleri|Rüyaları', 'Haritayı kime sundu?|Yavuz Sultan Selim|Fatih|II. Bayezid|III. Murad', 'Sıra dışı bir tarih iddiasında ilk ne aranmalıdır?|Kanıt|Beğeni sayısı|Uzunluk|Eğlence'],
+  ),
+  'Sinan’ın ustalığı': (
+    'Neden: Seferlerde köprü ve yol yapmak ona mühendislik deneyimi kazandırdı. Sonuç: Şehirlerin su, yol ve ibadet ihtiyacını birlikte çözdü.',
+    'Sinan bir kişi olduğu kadar bir örgütün de başıydı: Hassa Mimarlar Ocağı’nda planlar, malzeme ve yüzlerce işçi yönetilirdi. Büyük eserler ortak emeğin ürünüdür.',
+    ['Sinan’ın yönettiği kurum hangisidir?|Hassa Mimarlar Ocağı|Enderun|Divan|Tersane', 'Külliye ne demektir?|Cami çevresinde yapılar topluluğu|Tek kubbe|Sur kapısı|Köprü ayağı', 'Sinan hangi padişahların döneminde çalıştı?|Kanuni, II. Selim, III. Murad|Fatih, II. Bayezid|Osman, Orhan|III. Ahmed, I. Mahmud'],
+  ),
+  'Evliya’nın rüyası': (
+    'Neden: Merakı ve görevleri onu yollara çıkardı. Sonuç: 17. yüzyılın günlük yaşamını anlatan eşsiz bir kaynak oluştu.',
+    'Seyahatname’de gözlem, duyum ve abartı iç içedir. Tarihçi onu tek başına kanıt saymaz; başka belgelerle karşılaştırır. Yine de dil ve gündelik hayat için çok değerlidir.',
+    ['Seyahatname hangi konuda özellikle değerlidir?|Gündelik hayat ve dil|Uzay bilimi|Elektrik|Antik Mısır', 'Seyahatname’yi kullanırken ne yapılmalıdır?|Başka kaynaklarla karşılaştırmak|Aynen inanmak|Hiç okumamak|Yalnız resimlere bakmak', 'Evliya Çelebi hangi yüzyılda yaşadı?|17. yüzyıl|14. yüzyıl|19. yüzyıl|12. yüzyıl'],
+  ),
+  'Hezarfen’in kanatları': (
+    'Neden: İnsanlar hep kuşlar gibi uçmayı hayal etti. Sonuç: Anlatı kesin olmasa da havacılık merakının simgesi oldu.',
+    'Uçuşu anlatan tek kaynağın bulunması ve dönemin başka belgelerinde geçmemesi kuşku doğurur. Tarihte “kanıtlanamadı” demek, “kesin olmadı” demek değildir; bilginin sınırını dürüstçe belirtmektir.',
+    ['Bu anlatıya kuşkuyla bakılmasının ana nedeni nedir?|Tek kaynağa dayanması|Çok eski olması|Yabancı dilde olması|Kısa olması', 'Anlatıya göre dönemin padişahı kimdir?|IV. Murad|Kanuni|Fatih|II. Mahmud', '“Kanıtlanamadı” ifadesi ne anlama gelir?|Eldeki kanıt yetersizdir|Kesin yalandır|Kesin doğrudur|Yasaktır'],
+  ),
+  'Çanakkale geçilmez': (
+    'Neden: İtilaf Devletleri İstanbul’a ulaşıp Rusya’ya yardım yolunu açmak istiyordu. Sonuç: Boğaz geçilemedi ve savaş uzadı.',
+    'Cephede Osmanlı ordusunun yanında, karşı tarafta Anzak askerleri gibi çok uzaktan gelenler vardı. Savaş hem Türkiye’de hem Avustralya ve Yeni Zelanda’da ortak hafızanın parçası oldu.',
+    ['Anzak askerleri hangi ülkelerden geldi?|Avustralya ve Yeni Zelanda|Kanada ve Meksika|Hindistan ve Çin|İspanya ve Portekiz', 'Cephenin açılma amaçlarından biri hangisidir?|Rusya’ya yardım ulaştırmak|Mısır’ı boşaltmak|Almanya’yla barışmak|Süveyş’i kapatmak', 'Çanakkale Cephesi hangi savaşın parçasıdır?|Birinci Dünya Savaşı|Kurtuluş Savaşı|Balkan Savaşları|Trablusgarp Savaşı'],
+  ),
+  'Samsun’a doğru': (
+    'Neden: Mondros’tan sonra yurt işgal ediliyordu. Sonuç: Yerel direnişler tek bir hedefte birleşmeye başladı.',
+    'Amasya Genelgesi’nde amaç, gerekçe ve yöntem ilk kez birlikte ortaya kondu. Kongreler, kararların dayanağını halkın temsilcilerinde arayan bir meşruiyet anlayışını gösterir.',
+    ['Amasya Genelgesi’nin önemi nedir?|Amaç, gerekçe ve yöntemi belirtmesi|Cumhuriyet’i ilan etmesi|Savaşı bitirmesi|Vergi koyması', 'İşgallere dayanak yapılan ateşkes hangisidir?|Mondros|Mudanya|Edirne|Erzincan', 'Kongrelerin meşruiyet dayanağı neydi?|Milletin iradesi|Padişah buyruğu|İtilaf Devletleri|Milletler Cemiyeti'],
+  ),
+  'Meclis açılıyor': (
+    'Neden: İstanbul’daki meclis işgal altında çalışamaz hâle geldi. Sonuç: Kurtuluş Savaşı’nı milletin temsilcileri yönetti.',
+    'İlk Meclis’te farklı düşünen gruplar vardı ve savaş sürerken bile sert tartışmalar yapılıyordu. Yasama ve yürütmenin aynı elde toplanmasına güçler birliği denir.',
+    ['İlk Meclis hangi ilkeyi benimsedi?|Güçler birliği|Güçler ayrılığı|Mutlak monarşi|Federasyon', 'İstanbul’un resmen işgali hangi ay ve yıldadır?|Mart 1920|Mayıs 1919|Ekim 1918|Ağustos 1922', 'Egemenliğin millete ait olmasına ne denir?|Millî egemenlik|Oligarşi|Teokrasi|Sömürgecilik'],
+  ),
+  'Aya ilk adım': (
+    'Neden: İki büyük ülke teknolojide yarışıyordu. Sonuç: Bilgisayar, haberleşme ve malzeme bilimi hızla gelişti.',
+    'Apollo programı Soğuk Savaş’ın ürünüdür. Hesaplamalarda Katherine Johnson gibi uzun süre adı duyulmayan matematikçilerin payı büyüktür. Başarı öykülerinde kimin görünmediğini sormak önemlidir.',
+    ['Uzay yarışı hangi dönemin rekabetidir?|Soğuk Savaş|Birinci Dünya Savaşı|Sanayi Devrimi|Rönesans', 'İlk yapay uydunun adı nedir?|Sputnik 1|Apollo 11|Vostok 1|Voyager', 'Katherine Johnson’ın alanı neydi?|Matematik|Ressamlık|Hukuk|Tarih'],
+  ),
+  'İbn Sina’nın merakı': (
+    'Neden: Dağınık tıp bilgisini düzenlemek istedi. Sonuç: Eseri doğuda ve batıda ders kitabı oldu.',
+    'İbn Sina, Galenos ve Aristoteles gibi önceki bilginlerden yararlandı, kendi gözlemlerini ekledi. Bilim tarihi tek bir uygarlığın değil, çeviriler yoluyla süren ortak bir birikimin öyküsüdür.',
+    ['Eserinin Avrupa’ya ulaşmasını ne sağladı?|Latinceye çevrilmesi|Matbaayla Arapça basılması|Radyo|Haçlı antlaşması', 'İbn Sina batıda hangi adla tanınır?|Avicenna|Averroes|Alhazen|Algoritmi', 'Bilgi aktarımında önemli rol oynayan etkinlik hangisidir?|Çeviri|Savaş|Vergi|Göçebelik'],
+  ),
+  'İpek Yolu’nda bir kervan': (
+    'Neden: Uzak ülkelerin ürünlerine istek vardı. Sonuç: Mallarla birlikte inanç, teknik ve hastalıklar da yayıldı.',
+    '“İpek Yolu” adını 19. yüzyılda Alman coğrafyacı Richthofen yaygınlaştırdı. Tek bir yol değil, değişen bir yollar ağıydı; tüccarların çoğu baştan sona gitmez, malları el değiştirirdi.',
+    ['“İpek Yolu” adını yaygınlaştıran kimdir?|Richthofen|Marco Polo|Herodot|İbn Battuta', 'İpek Yolu’nu en doğru anlatan ifade hangisidir?|Yollar ağı|Tek bir asfalt yol|Deniz kanalı|Demir yolu', 'Ticareti zamanla denizlere kaydıran gelişme hangisidir?|Coğrafi Keşifler|Fransız İhtilali|Sanayi Devrimi|Kavimler Göçü'],
+  ),
+};
+
+/// Kıssa türüne göre lisede sorulan kaynak sorusu.
+String kaynakSorusu(String tur) => switch (tur) {
+      'Fıkra' || 'Fabl' =>
+        'Bu metin gerçek bir olayı değil, bir düşünceyi anlatır. Hangi toplumsal davranışı eleştiriyor?',
+      'Tarihî olay' || 'Tarihî eser' || 'Tarihî gelenek' || 'Tarihî kişi' =>
+        'Bu bilgiyi hangi belge, nesne ya da tanıklıkla doğrulayabilirdin?',
+      _ =>
+        'Bu bir anlatıdır; ayrıntıları kesin olmayabilir. Neden kuşaktan kuşağa aktarılmış olabilir?',
+    };

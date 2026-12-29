@@ -3,6 +3,9 @@ import 'durum.dart';
 import 'ortak.dart';
 import 'ses.dart';
 import 'kissa_veri.dart';
+import 'derin_veri.dart';
+import 'efekt.dart';
+import 'oyun_ortak.dart';
 
 export 'kissa_veri.dart';
 
@@ -26,9 +29,16 @@ class KissaSatiri extends StatelessWidget {
         alt: '${temalar[kissa.tema]} • ${kissa.tur}',
         ikon: _ikonlar[kissa.tema],
         renk: _renkler[kissa.tema],
+        son: Kapsam.of(context).yildiz('k:${kissa.baslik}') > 0
+            ? const Icon(Icons.check_circle, color: kYesil)
+            : null,
         onTap: () => git(context, KissaDetay(kissa: kissa)),
       );
 }
+
+/// Dersi doğru bulunan kıssa sayısı.
+int kissaSayisi(Durum d) =>
+    kissalar.where((k) => d.yildiz('k:${k.baslik}') > 0).length;
 
 class KissaSayfasi extends StatefulWidget {
   const KissaSayfasi({super.key});
@@ -44,6 +54,8 @@ class _KissaSayfasiState extends State<KissaSayfasi> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Kıssalar')),
         body: Govde(cocuklar: [
+          Aciklama('Oku, dersini bul, +5 puan kazan. '
+              '${kissaSayisi(Kapsam.of(context))} / ${kissalar.length} kıssa tamam.'),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (var i = 0; i < temalar.length; i++)
               ChoiceChip(
@@ -59,9 +71,40 @@ class _KissaSayfasiState extends State<KissaSayfasi> {
       );
 }
 
-class KissaDetay extends StatelessWidget {
+class KissaDetay extends StatefulWidget {
   const KissaDetay({super.key, required this.kissa});
   final Kissa kissa;
+
+  @override
+  State<KissaDetay> createState() => _KissaDetayState();
+}
+
+class _KissaDetayState extends State<KissaDetay> {
+  Kissa get kissa => widget.kissa;
+  String? secim;
+
+  /// Kıssanın dersi ve başka temalardan iki ders.
+  late final secenekler = [
+    kissa.ders,
+    ...([
+      for (final k in kissalar)
+        if (k.tema != kissa.tema) k.ders
+    ]..shuffle())
+        .take(2),
+  ]..shuffle();
+
+  void cevapla(String y) {
+    final d = Kapsam.of(context);
+    final bildi = y == kissa.ders;
+    cevapSesi(context, bildi);
+    // Puan her kıssadan bir kez kazanılır.
+    if (bildi && d.yildiz('k:${kissa.baslik}') == 0) {
+      d
+        ..yildizKaydet('k:${kissa.baslik}', 1)
+        ..puanEkle(5);
+    }
+    setState(() => secim = y);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,15 +121,19 @@ class KissaDetay extends StatelessWidget {
         Kart(
             child: Text(kissa.metin,
                 style: TextStyle(fontSize: buyuk ? 19 : 17, height: 1.6))),
-        SesDugmesi('${kissa.metin} ${kissa.ders}'),
-        Kart(
-          renk: kVurgu,
-          child: Text('Ders: ${kissa.ders}',
-              style: const TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.w700, color: kYesil)),
-        ),
+        SesDugmesi(kissa.metin),
+        const Baslik('Bu kıssanın dersi hangisi?'),
+        for (final y in secenekler)
+          Secenek(y,
+              sonuc: isaret(y, secim, kissa.ders),
+              onTap: secim == null ? () => cevapla(y) : null),
         const Baslik('Sen ne düşünüyorsun?'),
         Text(kissa.soru, style: const TextStyle(fontSize: 17, height: 1.5)),
+        if (Kapsam.of(context).kademe == 2) ...[
+          const Baslik('Kaynağı sorgula'),
+          Text(kaynakSorusu(kissa.tur),
+              style: const TextStyle(fontSize: 17, height: 1.5)),
+        ],
         const SizedBox(height: 18),
         FilledButton(
           onPressed: () => Navigator.pushReplacement(context,

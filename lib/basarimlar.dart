@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'koleksiyon.dart';
 import 'ortak.dart';
+import 'ozel_gun.dart';
 import 'haftalik.dart';
 import 'karar.dart';
+import 'cag_finali.dart';
+import 'kissa.dart';
 import 'pasaport.dart';
 
 typedef Basarim = ({String ad, String nasil, IconData ikon, int simdi, int hedef});
@@ -45,6 +48,14 @@ List<Basarim> basarimlar(Durum d) {
         haftaSayisi(d), 4),
     b('Müze Gezgini', '5 ilde müze damgası bas', Icons.approval,
         damgaSayisi(d), 5),
+    b('Çağların Efendisi', 'Dört çağ finalini de kazan', Icons.castle,
+        finalSayisi(d), 4),
+    b('Bayram Kâşifi', '3 özel günün rozetini kazan', Icons.celebration,
+        ozelGunler.where((g) => d.yildiz(ozelAnahtar(g)) > 0).length, 3),
+    b('Kıssa Dostu', '15 kıssanın dersini bul', Icons.menu_book,
+        kissaSayisi(d), 15),
+    b('Bilge Yarışmacı', 'Bilgi Yarışmasında 10 doğru yap', Icons.school,
+        d.yildiz('yarisma'), 10),
     b('Karar Ustası', 'Kararı Sen Ver’de 60 yıldız topla', Icons.alt_route,
         [for (var i = 0; i < senaryolar.length; i++) d.yildiz('karar-$i')]
             .fold(0, (a, b) => a + b),

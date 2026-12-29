@@ -26,11 +26,12 @@ int gunNo([DateTime? t]) {
 
 /// Cihazda tutulan çocuk profili. Ad yerine takma ad yeterlidir.
 class Profil {
-  Profil({required this.ad, required this.kademe});
+  Profil({required this.ad, required this.kademe, this.kiz});
 
   Profil.coz(Map<String, dynamic> m)
       : ad = m['ad'] as String,
         kademe = m['kademe'] as int? ?? 1,
+        kiz = m['kiz'] as bool?,
         puan = m['puan'] as int? ?? 0,
         seri = m['seri'] as int? ?? 1,
         sonGun = m['sonGun'] as int? ?? 0,
@@ -45,9 +46,21 @@ class Profil {
         odulGunu = m['odulGunu'] as int? ?? 0,
         gorevSayisi = m['gorevSayisi'] as int? ?? 0,
         yildizlar = Map<String, int>.from(m['yildizlar'] as Map? ?? {}),
+        yanlislar = {
+          for (final e in (m['yanlislar'] as Map? ?? {}).entries)
+            e.key as String: List<int>.from(e.value as List)
+        },
+        cagDogru = List<int>.from(m['cagDogru'] as List? ?? [0, 0, 0, 0]),
+        cagToplam = List<int>.from(m['cagToplam'] as List? ?? [0, 0, 0, 0]),
+        gunler = Map<String, int>.from(m['gunler'] as Map? ?? {}),
+        soruGunleri = Map<String, int>.from(m['soruGunleri'] as Map? ?? {}),
+        kasif = List<int>.from(m['kasif'] as List? ?? [1, 0, 0, 0]),
         favoriler = {...(m['favoriler'] as List? ?? []).cast<String>()};
 
   String ad;
+
+  /// Kâşif'in görünüşü; eski profillerde seçilmemiş (null) olabilir.
+  bool? kiz;
   int kademe, puan = 0, seri = 1, sonGun = 0;
   int sureGunu = 0, saniye = 0, ekSaniye = 0;
   Set<String> favoriler = {};
@@ -56,6 +69,17 @@ class Profil {
   Map<String, int> yildizlar = {};
   int rekor = 0;
 
+  /// Yanlışlarım defteri: soru satırı → [doğru sayısı,
+  /// sorulacağı gün, çağ (-1 bilinmiyor)].
+  Map<String, List<int>> yanlislar = {};
+
+  /// Ebeveyn raporu: çağlara göre cevaplar, günlere göre süre ve soru.
+  List<int> cagDogru = [0, 0, 0, 0], cagToplam = [0, 0, 0, 0];
+  Map<String, int> gunler = {}, soruGunleri = {};
+
+  /// Karakterin şapka, kıyafet, eşya ve arka plan seçimleri.
+  List<int> kasif = [1, 0, 0, 0];
+
   /// Günlük görev kayıtları (gün sıra numaraları).
   int puanGunu = 0, gunPuani = 0, soruGunu = 0, hikayeGunu = 0;
   int odulGunu = 0, gorevSayisi = 0;
@@ -63,6 +87,7 @@ class Profil {
   Map<String, dynamic> yaz() => {
         'ad': ad,
         'kademe': kademe,
+        'kiz': kiz,
         'puan': puan,
         'seri': seri,
         'sonGun': sonGun,
@@ -72,6 +97,12 @@ class Profil {
         'favoriler': favoriler.toList(),
         'yildizlar': yildizlar,
         'rekor': rekor,
+        'yanlislar': yanlislar,
+        'cagDogru': cagDogru,
+        'cagToplam': cagToplam,
+        'gunler': gunler,
+        'soruGunleri': soruGunleri,
+        'kasif': kasif,
         'puanGunu': puanGunu,
         'gunPuani': gunPuani,
         'soruGunu': soruGunu,
@@ -80,6 +111,41 @@ class Profil {
         'gorevSayisi': gorevSayisi,
       };
 }
+
+/// Güne ekler ve yalnızca son iki haftayı tutar.
+void _guneEkle(Map<String, int> m, int n) {
+  m.update('${gunNo()}', (v) => v + n, ifAbsent: () => n);
+  m.removeWhere((g, _) => int.parse(g) < gunNo() - 13);
+}
+
+const _yedekBasi = 'TK1:';
+
+List<Profil>? _yedekCoz(String kod) {
+  try {
+    final k = kod.replaceAll(RegExp(r'\s'), '');
+    if (!k.startsWith(_yedekBasi)) return null;
+    final m = jsonDecode(
+        utf8.decode(base64Decode(k.substring(_yedekBasi.length)))) as Map;
+    final liste = [
+      for (final p in m['profiller'] as List)
+        Profil.coz(p as Map<String, dynamic>)
+    ];
+    final gecerli = liste.isNotEmpty &&
+        liste.every((p) =>
+            p.kademe >= 0 &&
+            p.kademe <= 2 &&
+            p.cagDogru.length == 4 &&
+            p.cagToplam.length == 4 &&
+            p.kasif.length == 4);
+    return gecerli ? liste : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Yedekteki takma adlar; yedek geçersizse null.
+List<String>? yedekAdlari(String kod) =>
+    _yedekCoz(kod)?.map((p) => p.ad).toList();
 
 class Durum extends ChangeNotifier {
   bool hazir = false, tanitildi = false, sesli = true;
@@ -115,6 +181,88 @@ class Durum extends ChangeNotifier {
     final p = aktif;
     if (p == null || sinir == 0 || p.sureGunu != gunNo()) return false;
     return p.saniye >= sinir * 60 + p.ekSaniye;
+  }
+
+  /// Ebeveyn, Okul bölümünü alt menüden kaldırabilir.
+  bool okulGizli = false;
+
+  void okulSec(bool goster) {
+    okulGizli = !goster;
+    _kayit?.setBool('okulGizli', okulGizli);
+    notifyListeners();
+  }
+
+  List<int> get kasif => aktif?.kasif ?? const [1, 0, 0, 0];
+
+  bool get kiz => aktif?.kiz ?? false;
+
+  void kizSec(bool v) {
+    aktif?.kiz = v;
+    _degisti();
+  }
+
+  void kasifSec(int bolum, int parca) {
+    aktif?.kasif[bolum] = parca;
+    _degisti();
+  }
+
+  int get yanlisSayisi => aktif?.yanlislar.length ?? 0;
+
+  /// Defterdeki yanlışların çağlara göre sayısı.
+  Map<int, int> get yanlisCaglari {
+    final m = <int, int>{};
+    for (final v in (aktif?.yanlislar ?? const <String, List<int>>{}).values) {
+      if (v.length > 2 && v[2] >= 0) m[v[2]] = (m[v[2]] ?? 0) + 1;
+    }
+    return m;
+  }
+
+  /// Bugün tekrar edilecek sorular.
+  List<String> get tekrarZamani => [
+        for (final e in (aktif?.yanlislar ?? const <String, List<int>>{}).entries)
+          if (e.value[1] <= gunNo()) e.key
+      ];
+
+  void cevapKaydet(String satir, bool bildi, {int? cag}) {
+    final p = aktif;
+    if (p == null) return;
+    _guneEkle(p.soruGunleri, 1);
+    if (cag != null) {
+      p.cagToplam[cag]++;
+      if (bildi) p.cagDogru[cag]++;
+    }
+    if (!bildi) {
+      // Aynı soru şıkları farklı sırayla gelse de bir kez yazılır.
+      final soru = '${satir.split('|').first}|';
+      p.yanlislar
+        ..removeWhere((s, _) => s.startsWith(soru))
+        ..[satir] = [0, gunNo(), cag ?? -1];
+      if (p.yanlislar.length > 60) {
+        p.yanlislar.remove(p.yanlislar.keys.first);
+      }
+    }
+    _degisti();
+  }
+
+  /// Doğru bildikçe soru 3 ve 7 gün sonraya kalır, üçüncüde silinir.
+  void tekrarSonucu(String satir, bool bildi) {
+    final p = aktif;
+    if (p == null || !p.yanlislar.containsKey(satir)) return;
+    _guneEkle(p.soruGunleri, 1);
+    final n = bildi ? p.yanlislar[satir]![0] + 1 : 0;
+    if (n >= 3) {
+      p.yanlislar.remove(satir);
+      _puanYaz(5);
+      _gorevDenetle();
+    } else {
+      final eski = p.yanlislar[satir]!;
+      p.yanlislar[satir] = [
+        n,
+        gunNo() + (bildi ? const [0, 3, 7][n] : 1),
+        ...eski.skip(2),
+      ];
+    }
+    _degisti();
   }
 
   /// Bugün kalan süre (saniye); sınır yoksa null. Saniyede bir değişir.
@@ -163,6 +311,7 @@ class Durum extends ChangeNotifier {
     tanitildi = k.getBool('tanitildi') ?? false;
     sinir = k.getInt('sinir') ?? 0;
     sesli = k.getBool('ses') ?? true;
+    okulGizli = k.getBool('okulGizli') ?? false;
     final metin = k.getString('profiller');
     if (metin != null) {
       profiller.addAll([
@@ -203,9 +352,11 @@ class Durum extends ChangeNotifier {
     notifyListeners();
   }
 
-  void profilEkle(String ad, int kademe) {
+  void profilEkle(String ad, int kademe, [bool? kiz]) {
     _sureyiAktar();
-    profiller.add(Profil(ad: ad, kademe: kademe));
+    final p = Profil(ad: ad, kademe: kademe, kiz: kiz);
+    if (kiz ?? false) p.kasif = [0, 0, 0, 0];
+    profiller.add(p);
     sira = profiller.length - 1;
     _girisSay();
     _degisti();
@@ -218,6 +369,28 @@ class Durum extends ChangeNotifier {
     _degisti();
   }
 
+  /// Profilleri taşıyan metin; PIN ve ayarlar içinde yoktur.
+  String yedekKodu() {
+    _sureyiAktar();
+    return _yedekBasi +
+        base64Encode(utf8.encode(jsonEncode({
+          'profiller': [for (final p in profiller) p.yaz()]
+        })));
+  }
+
+  bool yedekYukle(String kod) {
+    final gelen = _yedekCoz(kod);
+    if (gelen == null) return false;
+    _bekleyen = 0;
+    profiller
+      ..clear()
+      ..addAll(gelen);
+    sira = 0;
+    _girisSay();
+    _degisti();
+    return true;
+  }
+
   /// Cihazdaki bütün kayıtları siler; uygulama ilk açılıştaki haline döner.
   Future<void> herSeyiSil() async {
     await _kayit?.clear();
@@ -227,6 +400,7 @@ class Durum extends ChangeNotifier {
     sinir = 0;
     tanitildi = false;
     sesli = true;
+    okulGizli = false;
     _bekleyen = 0;
     _kalanYaz();
     notifyListeners();
@@ -250,6 +424,7 @@ class Durum extends ChangeNotifier {
         ..ekSaniye = 0;
     }
     p.saniye += saniye;
+    _guneEkle(p.gunler, saniye);
     _degisti();
   }
 

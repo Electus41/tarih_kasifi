@@ -472,6 +472,9 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
   static const tur = 10;
   late List<Yer> sorular = karistir();
   List<Yer> secenekler = const [];
+
+  /// İlkokulda 3, ortaokulda 4, lisede 5 nokta.
+  int get kademe => Kapsam.of(context).kademe;
   int no = 0, dogru = 0;
   Yer? secim;
 
@@ -482,7 +485,7 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
     final uzak = [...yerler]..shuffle();
     final sonuc = [hedef];
     for (final y in uzak) {
-      if (sonuc.length == 4) break;
+      if (sonuc.length == 3 + kademe) break;
       if (sonuc.every((s) =>
           (s.boylam - y.boylam).abs() + (s.enlem - y.enlem).abs() > 2.5)) {
         sonuc.add(y);
@@ -526,7 +529,9 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
               sol: 'Soru ${no + 1} / $tur',
               sag: '$dogru doğru',
               oran: no / tur),
-          SoruKarti('“${sorular[no].baslik}” hangi noktada?'),
+          SoruKarti(kademe == 0
+              ? '${sorular[no].ad} hangi noktada?\n(${sorular[no].baslik})'
+              : '“${sorular[no].baslik}” hangi noktada?'),
           LayoutBuilder(builder: (context, c) {
             final boyut = Size(c.maxWidth, c.maxWidth * 0.56);
             return ClipRRect(
@@ -540,7 +545,7 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
                     size: boyut,
                     child: Stack(clipBehavior: Clip.none, children: [
                       for (var i = 0; i < secenekler.length; i++)
-                        isaret(secenekler[i], 'ABCD'[i], boyut),
+                        isaret(secenekler[i], 'ABCDE'[i], boyut),
                     ]),
                   ),
                 ),
@@ -552,8 +557,8 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
             for (var i = 0; i < secenekler.length; i++)
               ActionChip(
                 label: Text(secim == null
-                    ? 'ABCD'[i]
-                    : '${'ABCD'[i]}: ${secenekler[i].ad}'),
+                    ? 'ABCDE'[i]
+                    : '${'ABCDE'[i]}: ${secenekler[i].ad}'),
                 onPressed: () => cevapla(secenekler[i]),
               ),
           ]),
