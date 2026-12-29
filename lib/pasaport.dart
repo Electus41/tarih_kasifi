@@ -54,9 +54,9 @@ class _IlKutusu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: secili ? kBakir : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Center(
             child: Padding(
@@ -88,15 +88,10 @@ class PasaportSayfasi extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Müze Pasaportu')),
       body: Govde(cocuklar: [
-        Text('$n / ${iller.length} ilde damga',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-            value: n / iller.length, minHeight: 10, color: kBakir),
-        const SizedBox(height: 8),
-        const Text('Bir ilde müze gezdiğinde ile dokun ve damganı bas.',
-            textAlign: TextAlign.center, style: TextStyle(color: kSoluk)),
+        Ozet('$n / ${iller.length} ilde damga'),
+        LinearProgressIndicator(value: n / iller.length),
+        const SizedBox(height: 10),
+        const Aciklama('Bir ilde müze gezdiğinde ile dokun ve damganı bas.'),
         ...bolgeKutulari(
           iller,
           secili: (il) => d.favoriler.contains('$_on$il'),

@@ -4,13 +4,9 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 import 'oyun_veri.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
-
-Widget _sayfa(String baslik, List<Widget> cocuklar) => Scaffold(
-      appBar: AppBar(title: Text(baslik)),
-      body: Govde(cocuklar: cocuklar),
-    );
 
 // ---------------- Hafıza Kartları ----------------
 
@@ -103,6 +99,7 @@ class _HafizaOyunuState extends State<HafizaOyunu> {
           ..puanEkle(y * 10);
       }
     } else {
+      cevapSesi(context, false);
       kapat = Timer(const Duration(milliseconds: 900), () {
         if (mounted) setState(acik.clear);
       });
@@ -114,15 +111,12 @@ class _HafizaOyunuState extends State<HafizaOyunu> {
     final d = deste ??= hafizaDestesi(Kapsam.of(context).kademe);
     final cift = d.length ~/ 2;
     final bitti = bulunan.length == cift;
-    return _sayfa('Hafıza Kartları', [
-      Text(
-          bitti
-              ? '$hamle hamlede bitirdin! +${hafizaYildizi(hamle, cift) * 10} puan'
-              : 'Kişiyi eseriyle eşleştir • $hamle hamle',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-      if (bitti) const Kutlama(),
-      const SizedBox(height: 12),
+    return oyunSayfasi('Hafıza Kartları', [
+      if (bitti)
+        Sonuc(
+            '$hamle hamlede bitirdin! +${hafizaYildizi(hamle, cift) * 10} puan')
+      else
+        Aciklama('Kişiyi eseriyle eşleştir • $hamle hamle'),
       GridView.count(
         crossAxisCount: 3,
         shrinkWrap: true,
@@ -261,46 +255,33 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
   Widget build(BuildContext context) {
     final d = Kapsam.of(context);
     if (!basladi || bitti) {
-      return _sayfa('Yıldırım Turu', [
+      return oyunSayfasi('Yıldırım Turu', [
         if (bitti)
-          const Kutlama(ikon: Icons.bolt)
-        else
+          Sonuc('$dogru doğru • +$puan puan',
+              alt: 'Rekorun: ${d.yildiz('yildirim')}', ikon: Icons.bolt)
+        else ...[
           const Icon(Icons.bolt, size: 90, color: kAltin),
-        Text(
-            bitti
-                ? '$dogru doğru • +$puan puan'
-                : '$yildirimSuresi saniyede kaç soru bilirsin?',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Text('Rekorun: ${d.yildiz('yildirim')}', textAlign: TextAlign.center),
-        const SizedBox(height: 16),
+          const Ozet('$yildirimSuresi saniyede kaç soru bilirsin?'),
+          Text('Rekorun: ${d.yildiz('yildirim')}',
+              textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+        ],
         FilledButton(
             onPressed: basla, child: Text(bitti ? 'Tekrar oyna' : 'Başla')),
       ]);
     }
     final s = sual ??= sualCoz(sorular[no], d.kademe);
-    return _sayfa('Yıldırım Turu', [
-      LinearProgressIndicator(
-          value: kalan / yildirimSuresi,
-          minHeight: 10,
-          color: kalan > 15 ? kYesil : kBakir),
-      const SizedBox(height: 8),
-      Text('$kalan sn • $puan puan',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+    return oyunSayfasi('Yıldırım Turu', [
+      OyunDurumu(
+          sol: '$kalan sn',
+          sag: '$puan puan',
+          oran: kalan / yildirimSuresi,
+          renk: kalan > 15 ? kYesil : kBakir),
       Text(mesaj,
           textAlign: TextAlign.center, style: const TextStyle(color: kSoluk)),
       const SizedBox(height: 12),
-      Kart(
-          child: Text(s.soru,
-              style:
-                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
-      for (final y in s.secenekler)
-        Kart(
-          onTap: () => cevapla(y),
-          child: Text(y, textAlign: TextAlign.center),
-        ),
+      SoruKarti(s.soru),
+      for (final y in s.secenekler) Secenek(y, onTap: () => cevapla(y)),
     ]);
   }
 }

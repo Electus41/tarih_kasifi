@@ -11,6 +11,16 @@ const kAltin = Color(0xFFE9A23B);
 const kYesil = Color(0xFF0F766E);
 const kMor = Color(0xFF6D4C91);
 const kSoluk = Color(0xFF6B7280);
+const kHardal = Color(0xFF9A6A12);
+
+/// Bilgi kutusu, doğru ve yanlış cevap zeminleri.
+const kVurgu = Color(0xFFFFF1D6);
+const kDogruZemin = Color(0xFFCDEBDD);
+const kYanlisZemin = Color(0xFFF6D3CC);
+
+final _koseli =
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
+const _dugmeYazisi = TextStyle(fontSize: 15, fontWeight: FontWeight.w800);
 
 ThemeData tema() => ThemeData(
       useMaterial3: true,
@@ -27,6 +37,28 @@ ThemeData tema() => ThemeData(
       navigationBarTheme: NavigationBarThemeData(
           backgroundColor: Colors.white,
           indicatorColor: kAltin.withValues(alpha: 0.3)),
+      filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+              minimumSize: const Size(64, 50),
+              shape: _koseli,
+              textStyle: _dugmeYazisi)),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size(64, 50),
+              backgroundColor: Colors.white,
+              shape: _koseli,
+              textStyle: _dugmeYazisi)),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+          color: kBakir,
+          linearTrackColor: Color(0xFFEFE6D4),
+          linearMinHeight: 8),
+      chipTheme: ChipThemeData(
+          backgroundColor: Colors.white,
+          selectedColor: kAltin.withValues(alpha: 0.35),
+          disabledColor: const Color(0xFFEFE6D4),
+          side: BorderSide(color: kMurekkep.withValues(alpha: 0.12)),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12))),
       inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
@@ -176,6 +208,68 @@ class Baslik extends StatelessWidget {
         child: Text(yazi,
             style: const TextStyle(
                 color: kMurekkep, fontSize: 18, fontWeight: FontWeight.w800)),
+      );
+}
+
+/// Sayfa ya da liste üstündeki soluk açıklama.
+class Aciklama extends StatelessWidget {
+  const Aciklama(this.yazi, {super.key});
+  final String yazi;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(yazi, style: const TextStyle(color: kSoluk, height: 1.4)),
+      );
+}
+
+/// Ortalanmış büyük sayı ya da sonuç yazısı.
+class Ozet extends StatelessWidget {
+  const Ozet(this.yazi, {super.key});
+  final String yazi;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(yazi,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: kMurekkep, fontSize: 21, fontWeight: FontWeight.w900)),
+      );
+}
+
+/// Olay, kişi ve kıssa sayfalarının renkli başlığı.
+class DetayBasligi extends StatelessWidget {
+  const DetayBasligi(
+      {super.key,
+      required this.ikon,
+      required this.renk,
+      required this.baslik,
+      required this.alt});
+  final IconData ikon;
+  final Color renk;
+  final String baslik, alt;
+
+  @override
+  Widget build(BuildContext context) => Kart(
+        renk: renk,
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(children: [
+            Icon(ikon, size: 56, color: kKagit),
+            const SizedBox(height: 8),
+            Text(baslik,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(alt,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white)),
+          ]),
+        ),
       );
 }
 

@@ -62,10 +62,7 @@ class BasarimSayfasi extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Başarımlar')),
       body: Govde(cocuklar: [
-        Text('$biten / ${liste.length} başarım',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 12),
+        Ozet('$biten / ${liste.length} başarım'),
         for (final x in liste)
           Satir(
             baslik: x.ad,

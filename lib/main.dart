@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'ebeveyn.dart';
 import 'durum.dart';
+import 'efekt_yerel.dart' if (dart.library.js_interop) 'efekt_web.dart';
 import 'ana.dart';
 import 'sayfalar.dart';
 import 'muzeler.dart';
@@ -10,7 +11,11 @@ import 'profil.dart';
 import 'tanitim.dart';
 import 'ortak.dart';
 
-void main() => runApp(const TarihApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  efektHazirla();
+  runApp(const TarihApp());
+}
 
 class TarihApp extends StatefulWidget {
   const TarihApp({super.key});

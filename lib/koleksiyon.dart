@@ -8,7 +8,7 @@ import 'veri.dart';
 /// Kartların açılış sırası; herkes için aynıdır.
 final List<Kisi> kartSirasi = [...kisiler]..shuffle(Random(1453));
 
-const _renkler = [kBakir, kYesil, kMor, kMurekkep, Color(0xFF9A6A12), kYesil];
+const _renkler = [kBakir, kYesil, kMor, kMurekkep, kHardal, kYesil];
 
 class KoleksiyonSayfasi extends StatelessWidget {
   const KoleksiyonSayfasi({super.key});
@@ -18,21 +18,13 @@ class KoleksiyonSayfasi extends StatelessWidget {
     final acik = Kapsam.of(context).kartSayisi(kartSirasi.length);
     return Scaffold(
       appBar: AppBar(title: const Text('Kartlarım')),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(children: [
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                    '$acik / ${kartSirasi.length} kart\n'
-                    'Her 40 puanda ve her günlük görevde yeni kart açılır.',
-                    textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: GridView.builder(
-                  padding: const EdgeInsets.all(12),
+      body: Govde(cocuklar: [
+        Ozet('$acik / ${kartSirasi.length} kart'),
+        const Aciklama('Her 40 puanda ve her günlük görevde yeni kart açılır.'),
+        GridView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   gridDelegate:
                       const SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 140,
@@ -76,12 +68,8 @@ class KoleksiyonSayfasi extends StatelessWidget {
                       ),
                     );
                   },
-                ),
-              ),
-            ]),
-          ),
         ),
-      ),
+      ]),
     );
   }
 }

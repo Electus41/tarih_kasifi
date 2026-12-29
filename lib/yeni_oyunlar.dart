@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 import 'oyun_veri.dart';
 import 'veri.dart';
 
@@ -18,35 +19,6 @@ Sual sualCoz(String satir, int kademe, [Random? r]) {
     secenekler: [p[1], ...yanlis.take(kademe == 0 ? 2 : 3)]..shuffle(r),
   );
 }
-
-Widget _sayfa(String baslik, List<Widget> cocuklar) => Scaffold(
-      appBar: AppBar(title: Text(baslik)),
-      body: Govde(cocuklar: cocuklar),
-    );
-
-Widget _dugme(String yazi, VoidCallback? sec, [Color? renk]) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: renk ?? Colors.white,
-          foregroundColor: renk == null ? kMurekkep : Colors.white,
-          disabledBackgroundColor: renk ?? Colors.white,
-          disabledForegroundColor: renk == null ? kMurekkep : Colors.white,
-          minimumSize: const Size.fromHeight(52),
-          elevation: 1,
-        ),
-        onPressed: sec,
-        child: Text(yazi, textAlign: TextAlign.center),
-      ),
-    );
-
-Color? _renk(String secenek, String? secim, String dogru) => secim == null
-    ? null
-    : secenek == dogru
-        ? kYesil
-        : secenek == secim
-            ? kBakir
-            : null;
 
 Widget _yildizlar(int n, [double boyut = 20]) =>
     Row(mainAxisSize: MainAxisSize.min, children: [
@@ -67,10 +39,8 @@ class YolculukSayfasi extends StatelessWidget {
     final d = Kapsam.of(context);
     final toplam = [for (var i = 0; i < 12; i++) d.yildiz('$i')]
         .fold(0, (a, b) => a + b);
-    return _sayfa('Zaman Yolculuğu', [
-      Text('$toplam / 36 yıldız topladın',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800)),
+    return oyunSayfasi('Zaman Yolculuğu', [
+      Ozet('$toplam / 36 yıldız topladın'),
       for (var c = 0; c < caglar.length; c++) ...[
         Baslik(caglar[c]),
         for (var b = 0; b < 3; b++) durak(context, d, c * 3 + b),
@@ -153,41 +123,42 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
     final baslik = 'Bölüm ${widget.no + 1}';
     if (no >= liste.length) {
       final y = max(0, dogru - 3);
-      return _sayfa(baslik, [
-        if (y > 0) const Kutlama(),
-        const SizedBox(height: 30),
-        Center(child: _yildizlar(y, 64)),
-        const SizedBox(height: 12),
-        Text(
+      return oyunSayfasi(baslik, [
+        Sonuc(
             y == 0
                 ? '$dogru / 6 doğru. Geçmek için 4 doğru gerekiyor.'
                 : '$dogru / 6 doğru. Sıradaki durak açıldı!',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 20),
-        _dugme(
-            'Tekrar oyna',
-            () => setState(() {
+            ikon: Icons.rocket_launch,
+            basari: y > 0),
+        Center(child: _yildizlar(y, 48)),
+        const SizedBox(height: 18),
+        FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Haritaya dön')),
+        const SizedBox(height: 10),
+        OutlinedButton(
+            onPressed: () => setState(() {
                   sualler = null;
                   no = dogru = 0;
                   secim = null;
-                })),
-        _dugme('Haritaya dön', () => Navigator.pop(context), kMurekkep),
+                }),
+            child: const Text('Tekrar oyna')),
       ]);
     }
     final s = liste[no];
-    return _sayfa(baslik, [
-      LinearProgressIndicator(
-          value: no / liste.length, color: _cagRenk[widget.no ~/ 3]),
-      const SizedBox(height: 14),
-      Kart(
-          child: Text(s.soru,
-              style:
-                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+    return oyunSayfasi(baslik, [
+      OyunDurumu(
+          sol: 'Soru ${no + 1} / ${liste.length}',
+          sag: '$dogru doğru',
+          oran: no / liste.length,
+          renk: _cagRenk[widget.no ~/ 3]),
+      SoruKarti(s.soru),
       for (final y in s.secenekler)
-        _dugme(y, secim != null ? null : () => sec(y, s),
-            _renk(y, secim, s.dogru)),
-      if (secim != null) _dugme('Devam et', ileri, kMurekkep),
+        Secenek(y,
+            sonuc: isaret(y, secim, s.dogru),
+            onTap: secim != null ? null : () => sec(y, s)),
+      if (secim != null)
+        FilledButton(onPressed: ileri, child: const Text('Devam et')),
     ]);
   }
 }
@@ -227,22 +198,17 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
   Widget build(BuildContext context) {
     final bildi = secim == dosya[1];
     if (rapor) {
-      return _sayfa('Tarih Dedektifi', [
-        Kutlama(ikon: Icons.local_police, basari: cozulen >= 3),
-        Text('$cozulen / $tur dosya çözüldü\n+$toplam puan',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-        Text(
-            cozulen == tur
+      return oyunSayfasi('Tarih Dedektifi', [
+        Sonuc('$cozulen / $tur dosya çözüldü\n+$toplam puan',
+            alt: cozulen == tur
                 ? 'Unvan: Başdedektif'
                 : cozulen >= 3
                     ? 'Unvan: Usta iz sürücü'
                     : 'Unvan: Stajyer dedektif',
-            textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        _dugme(
-            'Yeni soruşturma',
-            () => setState(() {
+            ikon: Icons.local_police,
+            basari: cozulen >= 3),
+        FilledButton(
+            onPressed: () => setState(() {
                   rapor = false;
                   cozulen = toplam = 0;
                   no++;
@@ -250,25 +216,15 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
                   secim = null;
                   secenekler = sec();
                 }),
-            kMurekkep),
+            child: const Text('Yeni soruşturma')),
       ]);
     }
-    return _sayfa('Tarih Dedektifi', [
-      Text('Dosya ${no % tur + 1} / $tur',
-          style: const TextStyle(color: kSoluk)),
-      const SizedBox(height: 6),
-      Row(children: [
-        const Icon(Icons.search, color: kMor),
-        const SizedBox(width: 8),
-        Expanded(
-            child: Text('Bu ${dosya[0] == 'kişi' ? 'kim' : 'ne'}?',
-                style: const TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w900))),
-        Text('$deger puan',
-            style:
-                const TextStyle(color: kBakir, fontWeight: FontWeight.w800)),
-      ]),
-      const SizedBox(height: 12),
+    return oyunSayfasi('Tarih Dedektifi', [
+      OyunDurumu(
+          sol: 'Dosya ${no % tur + 1} / $tur',
+          sag: '$deger puan',
+          oran: (no % tur) / tur),
+      SoruKarti('Bu ${dosya[0] == 'kişi' ? 'kim' : 'ne'}?'),
       for (var i = 0; i < ipucu; i++)
         Kart(child: Text('${i + 1}. ipucu: ${dosya[i + 2]}')),
       if (secim == null && ipucu < 4)
@@ -278,9 +234,9 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
           label: const Text('Bir ipucu daha (puan azalır)'),
         ),
       for (final y in secenekler)
-        _dugme(
-            y,
-            secim != null
+        Secenek(y,
+            sonuc: isaret(y, secim, dosya[1]),
+            onTap: secim != null
                 ? null
                 : () {
                     cevapSesi(context, y == dosya[1]);
@@ -290,16 +246,14 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
                       toplam += deger;
                     }
                     setState(() => secim = y);
-                  },
-            _renk(y, secim, dosya[1])),
+                  }),
       if (secim != null) ...[
         Text(bildi ? 'Dosya çözüldü, +$deger puan!' : 'Bu kez olmadı.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        _dugme(
-            no % tur == tur - 1 ? 'Raporu gör' : 'Yeni dosya',
-            () => setState(() {
+        FilledButton(
+            onPressed: () => setState(() {
                   if (no % tur == tur - 1) {
                     rapor = true;
                     return;
@@ -309,7 +263,8 @@ class _DedektifOyunuState extends State<DedektifOyunu> {
                   secim = null;
                   secenekler = sec();
                 }),
-            kMurekkep),
+            child:
+                Text(no % tur == tur - 1 ? 'Raporu gör' : 'Yeni dosya')),
       ],
     ]);
   }
@@ -358,6 +313,7 @@ class _KronolojiOyunuState extends State<KronolojiOyunu> {
     final d = Kapsam.of(context);
     final kart = deste.removeLast();
     final oldu = yerDogru(dizi, kart, yer);
+    cevapSesi(context, oldu);
     setState(() {
       // Yanlış da olsa kart doğru yerine girer; oyuncu öğrenir.
       final i = dizi.indexWhere((x) => x.yil > kart.yil);
@@ -381,31 +337,19 @@ class _KronolojiOyunuState extends State<KronolojiOyunu> {
   Widget build(BuildContext context) {
     final rekor = Kapsam.of(context).rekor;
     final bitti = can == 0 || deste.isEmpty;
-    return _sayfa('Kronoloji Kartları', [
-      Row(children: [
-        for (var i = 0; i < 3; i++)
-          Icon(i < can ? Icons.favorite : Icons.favorite_border,
-              color: kBakir),
-        const Spacer(),
-        Text('Seri $seri • Rekor $rekor',
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ]),
-      const SizedBox(height: 10),
+    return oyunSayfasi('Kronoloji Kartları', [
+      OyunDurumu(
+          sol: '${dizi.length} kart', can: can, sag: 'Seri $seri • Rekor $rekor'),
       Text(mesaj, textAlign: TextAlign.center),
       const SizedBox(height: 10),
       if (bitti) ...[
-        const Icon(Icons.hourglass_bottom, size: 60, color: kMor),
-        _dugme('Yeni oyun', () => setState(basla), kMurekkep),
+        Sonuc('${dizi.length} kart dizdin',
+            ikon: Icons.style, basari: dizi.length >= 6),
+        FilledButton(
+            onPressed: () => setState(basla), child: const Text('Yeni oyun')),
+        const SizedBox(height: 12),
       ] else
-        Kart(
-          renk: kMurekkep,
-          child: Text(deste.last.ad,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800)),
-        ),
+        SoruKarti(deste.last.ad),
       for (var i = 0; i <= dizi.length; i++) ...[
         if (!bitti)
           Padding(
@@ -449,6 +393,7 @@ class _DuelloOyunuState extends State<DuelloOyunu> {
 
   void bas(int oyuncu, String y) {
     if (turBitti || yanlis.contains(oyuncu)) return;
+    cevapSesi(context, y == sual!.dogru);
     setState(() {
       if (y == sual!.dogru) {
         kazanan = oyuncu;
@@ -495,8 +440,9 @@ class _DuelloOyunuState extends State<DuelloOyunu> {
                       fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               for (final y in s.secenekler)
-                _dugme(y, () => bas(oyuncu, y),
-                    turBitti && y == s.dogru ? kYesil : null),
+                Secenek(y,
+                    onTap: () => bas(oyuncu, y),
+                    sonuc: turBitti && y == s.dogru ? true : null),
             ]),
           ),
         ),

@@ -15,7 +15,7 @@ class AileSayfasi extends StatelessWidget {
       body: Govde(cocuklar: [
         for (var i = 0; i < sirali.length; i++)
           Kart(
-            renk: i == 0 ? const Color(0xFFFFF1D6) : Colors.white,
+            renk: i == 0 ? kVurgu : Colors.white,
             child: Row(children: [
               CircleAvatar(
                   backgroundColor: i == 0 ? kAltin : kSoluk,

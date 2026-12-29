@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tarih_kasifi/basarimlar.dart';
 import 'package:tarih_kasifi/canli_oyunlar.dart';
 import 'package:tarih_kasifi/durum.dart';
+import 'package:tarih_kasifi/oyun_ortak.dart';
 import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
@@ -17,6 +18,7 @@ import 'package:tarih_kasifi/karar.dart';
 import 'package:tarih_kasifi/pasaport.dart';
 import 'package:tarih_kasifi/serit.dart';
 import 'package:tarih_kasifi/hikaye_secim.dart';
+import 'package:tarih_kasifi/kelime.dart';
 import 'package:tarih_kasifi/zaman_makinesi.dart';
 import 'package:tarih_kasifi/koleksiyon.dart';
 import 'package:tarih_kasifi/ses.dart';
@@ -94,7 +96,7 @@ void main() {
   testWidgets('yarışmada doğru cevap 10 puan verir', (tester) async {
     await ac(tester, ['Oyunlar', 'Bilgi Yarışması']);
     final soru = sorular.firstWhere((s) => find.text(s.soru).evaluate().isNotEmpty);
-    await tester.tap(find.widgetWithText(OutlinedButton, soru.dogru));
+    await tester.tap(find.widgetWithText(Secenek, soru.dogru));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -248,7 +250,7 @@ void main() {
     ];
     for (var i = 0; i < 6; i++) {
       final s = sualler.firstWhere((s) => find.text(s.soru).evaluate().isNotEmpty);
-      await tester.tap(find.widgetWithText(FilledButton, s.dogru));
+      await tester.tap(find.widgetWithText(Secenek, s.dogru));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Devam et'));
       await tester.pumpAndSettle();
@@ -640,5 +642,43 @@ void main() {
     final esyalar = zamanEsyalari.expand((e) => e).toList();
     expect(esyalar.toSet().length, esyalar.length);
     expect(zamanEsyalari.length, caglar.length);
+  });
+
+  testWidgets('Kelime Kur kelimeyi çözünce bilgi verir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Kelime Kur', 'Karışık']);
+    final soz = sozcukler.first
+        .firstWhere((x) => find.text('İpucu: ${x.$2}').evaluate().isNotEmpty);
+    for (final harf in soz.$1.split('')) {
+      final cip = find.byWidgetPredicate((w) =>
+          w is ActionChip &&
+          w.onPressed != null &&
+          (w.label as Text).data == harf);
+      await tester.tap(cip.first);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Doğru, +15 puan! (hız bonusu)'), findsOneWidget);
+    expect(find.text('Biliyor muydun? ${soz.$3}'), findsOneWidget);
+  });
+
+  testWidgets('Kelime Kur harf açma jokeri azalır', (tester) async {
+    await ac(tester, ['Oyunlar', 'Kelime Kur', 'Yapılar', 'Harf aç (3)']);
+    expect(find.text('Harf aç (2)'), findsOneWidget);
+  });
+
+  test('kelime listeleri tutarlı', () {
+    final hepsi = sozcukler.expand((l) => l).map((s) => s.$1).toList();
+    expect(hepsi.toSet().length, hepsi.length);
+    expect(sozcukler.length, seviyeler.length);
+    for (final t in kelimeTemalari.entries.where((t) => t.value.isNotEmpty)) {
+      expect(hepsi.toSet().containsAll(t.value), isTrue, reason: t.key);
+      for (final l in sozcukler) {
+        expect(l.where((s) => t.value.contains(s.$1)).length,
+            greaterThanOrEqualTo(3),
+            reason: t.key);
+      }
+    }
+    for (final s in sifreler) {
+      expect(s.$1.length, 9, reason: s.$1);
+    }
   });
 }

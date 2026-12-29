@@ -6,6 +6,7 @@ import 'hikaye_veri.dart';
 import 'hikaye_secim.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 import 'ses.dart';
 import 'video.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
@@ -134,24 +135,19 @@ class _HikayeOynatState extends State<HikayeOynat> {
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
       const SizedBox(height: 8),
       for (final y in t.secenekler)
-        Kart(
-          renk: verilen == null
-              ? Colors.white
-              : y == t.dogru
-                  ? const Color(0xFFCDEBDD)
-                  : y == verilen
-                      ? const Color(0xFFF6D3CC)
-                      : Colors.white,
+        Secenek(
+          y,
+          sonuc: isaret(y, verilen, t.dogru),
           onTap: verilen != null
               ? null
               : () {
                   cevapSesi(context, y == t.dogru);
-                  if (y == t.dogru && Kapsam.of(context).yildiz('h:${h.baslik}') == 0) {
+                  if (y == t.dogru &&
+                      Kapsam.of(context).yildiz('h:${h.baslik}') == 0) {
                     Kapsam.of(context).puanEkle(3);
                   }
                   setState(() => tahminler[sahne] = y);
                 },
-          child: Text(y, textAlign: TextAlign.center),
         ),
     ];
   }
@@ -195,8 +191,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
     final son = sahne == h.sahneler.length - 1;
     final yol = videoYolu(h.baslik, sahne);
     return [
-      LinearProgressIndicator(
-          value: (sahne + 1) / h.sahneler.length, color: kBakir),
+      LinearProgressIndicator(value: (sahne + 1) / h.sahneler.length),
       const SizedBox(height: 12),
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 500),
@@ -244,13 +239,7 @@ class _HikayeOynatState extends State<HikayeOynat> {
     ];
     if (soru >= liste.length) {
       return [
-        const SizedBox(height: 40),
-        const Icon(Icons.emoji_events, size: 90, color: kAltin),
-        const SizedBox(height: 12),
-        Text('Hikâye tamamlandı!\n$dogru / ${liste.length} doğru',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 20),
+        Sonuc('Hikâye tamamlandı!\n$dogru / ${liste.length} doğru'),
         FilledButton(
           onPressed: () => setState(() {
             sahne = soru = dogru = 0;
@@ -270,23 +259,19 @@ class _HikayeOynatState extends State<HikayeOynat> {
     }
     final s = liste[soru];
     return [
-      Baslik('Soru ${soru + 1} / ${liste.length}'),
-      Kart(
-          child: Text(s.soru,
-              style:
-                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+      OyunDurumu(
+          sol: 'Soru ${soru + 1} / ${liste.length}',
+          sag: '$dogru doğru',
+          oran: soru / liste.length),
+      SoruKarti(s.soru),
       for (final y in s.secenekler)
-        Kart(
-          renk: secim == null
-              ? Colors.white
-              : y == s.dogru
-                  ? const Color(0xFFCDEBDD)
-                  : y == secim
-                      ? const Color(0xFFF6D3CC)
-                      : Colors.white,
+        Secenek(
+          y,
+          sonuc: isaret(y, secim, s.dogru),
           onTap: secim != null
               ? null
               : () {
+                  cevapSesi(context, y == s.dogru);
                   setState(() {
                     secim = y;
                     if (y == s.dogru) dogru++;
@@ -296,7 +281,6 @@ class _HikayeOynatState extends State<HikayeOynat> {
                     durum.puanEkle(5);
                   }
                 },
-          child: Text(y, textAlign: TextAlign.center),
         ),
       if (secim != null)
         FilledButton(
@@ -324,7 +308,7 @@ class Sahne extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         child: SizedBox(
           height: 250,
           child: TweenAnimationBuilder<double>(

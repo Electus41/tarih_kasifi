@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 import 'sinir.dart';
 
 typedef Yer = ({String ad, double enlem, double boylam, String baslik, String bilgi});
@@ -204,12 +205,9 @@ class _HaritaSayfasiState extends State<HaritaSayfasi> {
             label: const Text('Haritada Bul oyunu'),
           ),
           const SizedBox(height: 8),
-          Text(
-              yakin
-                  ? 'Haritayı sağa sola kaydır, bir noktaya dokun.'
-                  : 'Bir noktaya dokun. Büyütmek için sağ üstteki düğme.',
-              style: const TextStyle(color: kSoluk)),
-          const SizedBox(height: 8),
+          Aciklama(yakin
+              ? 'Haritayı sağa sola kaydır, bir noktaya dokun.'
+              : 'Bir noktaya dokun. Büyütmek için sağ üstteki düğme.'),
           LayoutBuilder(builder: (context, sinirlamalar) {
             final en = sinirlamalar.maxWidth * (yakin ? 2.4 : 1);
             return harita(Size(en, en * 0.56));
@@ -227,7 +225,7 @@ class _HaritaSayfasiState extends State<HaritaSayfasi> {
                       child: c)),
               child: Kart(
                 key: ValueKey(secili!.ad),
-                renk: const Color(0xFFFFF1D6),
+                renk: kVurgu,
                 child: SizedBox(
                   width: double.infinity,
                   child: Column(
@@ -512,12 +510,8 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
       appBar: AppBar(title: const Text('Haritada Bul')),
       body: Govde(cocuklar: [
         if (bitti) ...[
-          Kutlama(ikon: Icons.map, basari: dogru >= 6),
-          Text('$dogru / $tur doğru • +${dogru * 5} puan',
-              textAlign: TextAlign.center,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 16),
+          Sonuc('$dogru / $tur doğru • +${dogru * 5} puan',
+              ikon: Icons.map, basari: dogru >= 6),
           FilledButton(
             onPressed: () => setState(() {
               sorular = karistir();
@@ -528,10 +522,11 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
             child: const Text('Tekrar oyna'),
           ),
         ] else ...[
-          Text('${no + 1} / $tur • “${sorular[no].baslik}” hangi noktada?',
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 10),
+          OyunDurumu(
+              sol: 'Soru ${no + 1} / $tur',
+              sag: '$dogru doğru',
+              oran: no / tur),
+          SoruKarti('“${sorular[no].baslik}” hangi noktada?'),
           LayoutBuilder(builder: (context, c) {
             final boyut = Size(c.maxWidth, c.maxWidth * 0.56);
             return ClipRRect(
@@ -566,8 +561,8 @@ class _YerBulOyunuState extends State<YerBulOyunu> {
             const SizedBox(height: 10),
             Kart(
               renk: secim == sorular[no]
-                  ? const Color(0xFFCDEBDD)
-                  : const Color(0xFFF6D3CC),
+                  ? kDogruZemin
+                  : kYanlisZemin,
               child: Text(
                   '${secim == sorular[no] ? 'Doğru!' : 'Doğrusu ${sorular[no].ad}.'} ${sorular[no].bilgi}',
                   textAlign: TextAlign.center),

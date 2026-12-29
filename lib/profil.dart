@@ -42,7 +42,7 @@ class ProfilEkrani extends StatelessWidget {
           Text('${d.puan} puan • ${d.seri} günlük seri'),
           if (sonraki != null) ...[
             const SizedBox(height: 12),
-            LinearProgressIndicator(value: d.puan / sonraki.puan, color: kYesil),
+            LinearProgressIndicator(value: d.puan / sonraki.puan),
             const SizedBox(height: 6),
             Text('Sıradaki rozet: ${sonraki.ad} (${sonraki.puan} puan)',
                 style: const TextStyle(color: kSoluk, fontSize: 12)),

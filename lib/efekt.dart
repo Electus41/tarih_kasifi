@@ -1,16 +1,12 @@
 import 'dart:math';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'durum.dart';
+import 'efekt_yerel.dart' if (dart.library.js_interop) 'efekt_web.dart';
 import 'ortak.dart';
-
-AudioPlayer? _calar;
 
 Future<void> _cal(String ad) async {
   try {
-    final c = _calar ??= AudioPlayer();
-    await c.stop();
-    await c.play(AssetSource('sesler/$ad.wav'));
+    await efektOynat(ad);
   } catch (_) {
     // Ses çalınamazsa oyun sessiz sürer.
   }

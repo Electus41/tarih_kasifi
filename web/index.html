@@ -13,6 +13,47 @@
   <style>body{margin:0;background:#FBF6EC}</style>
 </head>
 <body>
+  <script>
+    // Kısa oyun sesleri bellekte hazır tutulur; dokununca beklemeden çalar.
+    (function () {
+      var C = window.AudioContext || window.webkitAudioContext;
+      var ctx, tampon = {}, ham = {};
+      if (!C) { window.tkSes = function () {}; return; }
+      ['dogru', 'yanlis', 'basari'].forEach(function (ad) {
+        ham[ad] = fetch('assets/assets/sesler/' + ad + '.wav').then(function (y) {
+          if (!y.ok) throw new Error(ad);
+          return y.arrayBuffer();
+        });
+        ham[ad].catch(function () {});
+      });
+      // Tarayıcılar sesi ancak ilk dokunuşta açar.
+      function ac() {
+        if (!ctx) {
+          try {
+            if (navigator.audioSession) navigator.audioSession.type = 'playback';
+          } catch (e) {}
+          ctx = new C({ latencyHint: 'interactive' });
+          Object.keys(ham).forEach(function (ad) {
+            ham[ad].then(function (b) {
+              return new Promise(function (t, h) { ctx.decodeAudioData(b, t, h); });
+            }).then(function (s) { tampon[ad] = s; }).catch(function () {});
+          });
+        }
+        if (ctx.state !== 'running') ctx.resume();
+      }
+      ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (o) {
+        window.addEventListener(o, ac, true);
+      });
+      window.tkSes = function (ad) {
+        ac();
+        if (!tampon[ad]) return;
+        var k = ctx.createBufferSource();
+        k.buffer = tampon[ad];
+        k.connect(ctx.destination);
+        k.start();
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

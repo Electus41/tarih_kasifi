@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'hikaye.dart';
 import 'ortak.dart';
+import 'efekt.dart';
+import 'oyun_ortak.dart';
 import 'oyun_veri.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
 
@@ -20,7 +22,7 @@ class GorevKarti extends StatelessWidget {
     final d = Kapsam.of(context);
     final biten = d.gorevler.where((g) => g).length;
     return Kart(
-      renk: const Color(0xFFFFF1D6),
+      renk: kVurgu,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
             biten == 3
@@ -70,30 +72,22 @@ class _SoruSayfasiState extends State<SoruSayfasi> {
     return Scaffold(
       appBar: AppBar(title: const Text('Günün Sorusu')),
       body: Govde(cocuklar: [
-        Kart(
-            child: Text(s.soru,
-                style: const TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.w700))),
+        SoruKarti(s.soru),
         if (cevaplanmisti)
           Text('Bugünkü soruyu cevapladın. Doğru cevap: ${s.dogru}',
               style: const TextStyle(fontSize: 16))
         else
           for (final y in s.secenekler)
-            Kart(
-              renk: secim == null
-                  ? Colors.white
-                  : y == s.dogru
-                      ? const Color(0xFFCDEBDD)
-                      : y == secim
-                          ? const Color(0xFFF6D3CC)
-                          : Colors.white,
+            Secenek(
+              y,
+              sonuc: isaret(y, secim, s.dogru),
               onTap: secim != null
                   ? null
                   : () {
+                      cevapSesi(context, y == s.dogru);
                       setState(() => secim = y);
                       d.soruCevaplandi(y == s.dogru);
                     },
-              child: Text(y, textAlign: TextAlign.center),
             ),
       ]),
     );

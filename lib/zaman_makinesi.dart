@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 import 'veri.dart';
 
 /// Eşyalar, sıra numarası [caglar] ile aynı olan çağlara ayrılmıştır.
@@ -116,12 +117,8 @@ class _ZamanMakinesiState extends State<ZamanMakinesi> {
         appBar: AppBar(title: const Text('Zaman Makinesi')),
         body: Govde(cocuklar: [
           if (bitti) ...[
-            Kutlama(ikon: Icons.rocket_launch, basari: can > 0),
-            Text('$dogru doğru • +$puan puan',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 22, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 16),
+            Sonuc('$dogru doğru • +$puan puan',
+                ikon: Icons.rocket_launch, basari: can > 0),
             FilledButton(
               onPressed: () => setState(() {
                 deste = karistir();
@@ -132,16 +129,11 @@ class _ZamanMakinesiState extends State<ZamanMakinesi> {
               child: const Text('Tekrar oyna'),
             ),
           ] else ...[
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text('${no + 1} / ${deste.length}'),
-              Row(children: [
-                for (var i = 0; i < _can; i++)
-                  Icon(i < can ? Icons.favorite : Icons.favorite_border,
-                      color: kBakir),
-              ]),
-              Text('$puan puan'),
-            ]),
-            const SizedBox(height: 12),
+            OyunDurumu(
+                sol: '${no + 1} / ${deste.length}',
+                can: can,
+                sag: '$puan puan',
+                oran: no / deste.length),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 350),
               transitionBuilder: (c, a) => ScaleTransition(
@@ -165,11 +157,7 @@ class _ZamanMakinesiState extends State<ZamanMakinesi> {
             Text(mesaj, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             for (var i = 0; i < caglar.length; i++)
-              Kart(
-                  onTap: () => gonder(i),
-                  child: Text(caglar[i],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w800))),
+              Secenek(caglar[i], onTap: () => gonder(i)),
           ],
         ]),
       );

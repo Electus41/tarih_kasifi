@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 
 /// Her adımda ilk seçenek tarihte verilen karardır; ekranda karıştırılır.
 typedef Adim = ({String durum, List<String> secenekler, String gercek});
@@ -338,9 +339,7 @@ class KararSayfasi extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Kararı Sen Ver')),
       body: Govde(cocuklar: [
-        const Text('Tarihin dönüm noktalarında sen olsan ne yapardın?',
-            textAlign: TextAlign.center),
-        const SizedBox(height: 12),
+        const Aciklama('Tarihin dönüm noktalarında sen olsan ne yapardın?'),
         for (var i = 0; i < senaryolar.length; i++)
           Satir(
             baslik: senaryolar[i].ad,
@@ -418,39 +417,22 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
       appBar: AppBar(title: Text(s.ad)),
       body: Govde(cocuklar: [
         if (bitti) ...[
-          Kutlama(ikon: s.ikon, basari: ayni > 1),
-          Text('$ayni / ${s.adimlar.length} kararın tarihle aynı',
-              textAlign: TextAlign.center,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Sonuc('$ayni / ${s.adimlar.length} kararın tarihle aynı',
+              alt: unvan(), ikon: s.ikon, basari: ayni > 1),
           Text('+${ayni * 10} puan', textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(unvan(),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 18, color: kBakir, fontWeight: FontWeight.w900)),
           const SizedBox(height: 16),
           FilledButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Başka bir karar')),
         ] else ...[
-          Text('${s.kim} • ${adim + 1} / ${s.adimlar.length}',
-              style: const TextStyle(color: kSoluk)),
-          const SizedBox(height: 6),
-          LinearProgressIndicator(
-              value: adim / s.adimlar.length, minHeight: 8, color: kAltin),
-          const SizedBox(height: 10),
-          Kart(
-              renk: kMurekkep,
-              child: Text(s.adimlar[adim].durum,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 18, height: 1.5))),
+          OyunDurumu(
+              sol: '${s.kim} • ${adim + 1} / ${s.adimlar.length}',
+              oran: adim / s.adimlar.length),
+          SoruKarti(s.adimlar[adim].durum),
           for (final y in karisik[adim].where((y) => !elenen.contains(y)))
-            Kart(
-              renk: secim == y ? const Color(0xFFFFF1D6) : Colors.white,
-              onTap: secim == null ? () => sec(y) : null,
-              child: Text(y, textAlign: TextAlign.center),
-            ),
+            Secenek(y,
+                sonuc: isaret(y, secim, s.adimlar[adim].secenekler.first),
+                onTap: secim == null ? () => sec(y) : null),
           if (secim == null && joker > 0 && elenen.isEmpty)
             TextButton.icon(
               onPressed: danis,
@@ -459,7 +441,7 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
             ),
           if (secim != null) ...[
             Kart(
-              renk: const Color(0xFFCDEBDD),
+              renk: kVurgu,
               child: Column(children: [
                 Text(
                     secim == s.adimlar[adim].secenekler.first

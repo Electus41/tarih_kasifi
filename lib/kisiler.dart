@@ -16,7 +16,7 @@ const _ikonlar = [
   Icons.explore,
   Icons.public,
 ];
-const _renkler = [kBakir, kYesil, kMor, kMurekkep, Color(0xFF9A6A12), kYesil];
+const _renkler = [kBakir, kYesil, kMor, kMurekkep, kHardal, kYesil];
 
 /// Uzun metni okunur, çocuklara uygun paragraflara ayırır.
 List<String> anlatimAyikla(String metin) => [
@@ -108,8 +108,7 @@ class _KisilerSayfasiState extends State<KisilerSayfasi> {
             ),
         ]),
         const SizedBox(height: 10),
-        Text('${liste.length} kişi', style: const TextStyle(color: kSoluk)),
-        const SizedBox(height: 8),
+        Aciklama('${liste.length} kişi'),
         for (final k in liste) KisiSatiri(kisi: k),
       ]),
     );
@@ -142,27 +141,14 @@ class _KisiSayfasiState extends State<KisiSayfasi> {
         if (b.kategori == k.kategori && b.ad != k.ad) b
     ]..shuffle();
     return Scaffold(
-      appBar: AppBar(actions: [YildizDugmesi(k.ad)]),
+      appBar: AppBar(
+          title: const Text('İz Bırakan'), actions: [YildizDugmesi(k.ad)]),
       body: Govde(cocuklar: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-              color: _renkler[k.kategori],
-              borderRadius: BorderRadius.circular(24)),
-          child: Column(children: [
-            Icon(_ikonlar[k.kategori], size: 56, color: kKagit),
-            const SizedBox(height: 8),
-            Text(k.ad,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900)),
-            Text('${k.unvan} • ${k.donem}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white)),
-          ]),
-        ),
+        DetayBasligi(
+            ikon: _ikonlar[k.kategori],
+            renk: _renkler[k.kategori],
+            baslik: k.ad,
+            alt: '${k.unvan} • ${k.donem}'),
         const Baslik('Kısaca'),
         Kart(
             child: Text(k.hayat,
@@ -170,7 +156,7 @@ class _KisiSayfasiState extends State<KisiSayfasi> {
         SesDugmesi('${k.ad}. ${k.hayat}'),
         const Baslik('Biliyor muydun?'),
         Kart(
-          renk: const Color(0xFFFFF1D6),
+          renk: kVurgu,
           child: Text(k.bilgi,
               style: const TextStyle(fontSize: 16, height: 1.5)),
         ),

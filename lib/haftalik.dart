@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'efekt.dart';
 import 'ortak.dart';
+import 'oyun_ortak.dart';
 import 'oyun_veri.dart';
 import 'veri.dart';
 import 'yeni_oyunlar.dart';
@@ -88,15 +89,11 @@ class _HaftalikSayfasiState extends State<HaftalikSayfasi> {
       appBar: AppBar(title: const Text('Haftanın Görevi')),
       body: Govde(cocuklar: [
         if (bitti) ...[
-          Kutlama(basari: dogru >= _gecme),
-          Text(
+          Sonuc(
               dogru >= _gecme
                   ? '$dogru / ${liste.length} doğru. Haftayı tamamladın!'
                   : '$dogru / ${liste.length} doğru. $_gecme doğru gerekiyor.',
-              textAlign: TextAlign.center,
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 16),
+              basari: dogru >= _gecme),
           FilledButton(
             onPressed: () => setState(() {
               sualler = null;
@@ -106,25 +103,16 @@ class _HaftalikSayfasiState extends State<HaftalikSayfasi> {
             child: const Text('Tekrar oyna'),
           ),
         ] else ...[
-          Text('${caglar[haftaKonusu(hafta)]} • ${no + 1} / ${liste.length}',
-              style: const TextStyle(color: kSoluk)),
-          const SizedBox(height: 8),
-          Kart(
-              child: Text(liste[no].soru,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w700))),
+          OyunDurumu(
+              sol:
+                  '${caglar[haftaKonusu(hafta)]} • ${no + 1} / ${liste.length}',
+              sag: '$dogru doğru',
+              oran: no / liste.length),
+          SoruKarti(liste[no].soru),
           for (final y in liste[no].secenekler)
-            Kart(
-              renk: secim == null
-                  ? Colors.white
-                  : y == liste[no].dogru
-                      ? const Color(0xFFCDEBDD)
-                      : y == secim
-                          ? const Color(0xFFF6D3CB)
-                          : Colors.white,
-              onTap: secim == null ? () => sec(y) : null,
-              child: Text(y, textAlign: TextAlign.center),
-            ),
+            Secenek(y,
+                sonuc: isaret(y, secim, liste[no].dogru),
+                onTap: secim == null ? () => sec(y) : null),
           if (secim != null)
             FilledButton(onPressed: ileri, child: const Text('Devam et')),
         ],

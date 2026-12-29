@@ -121,8 +121,7 @@ class _KesfetEkraniState extends State<KesfetEkrani> {
     ];
     if (sonuc.isEmpty) return [const Text('Sonuç bulunamadı.')];
     return [
-      Text('${sonuc.length} sonuç', style: const TextStyle(color: kSoluk)),
-      const SizedBox(height: 8),
+      Aciklama('${sonuc.length} sonuç'),
       ...sonuc.take(60),
     ];
   }
@@ -165,18 +164,14 @@ class OlaySayfasi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(actions: [YildizDugmesi(olay.baslik)]),
+        appBar: AppBar(
+            title: const Text('Olay'), actions: [YildizDugmesi(olay.baslik)]),
         body: Govde(cocuklar: [
-          Text(olay.tarih,
-              style: const TextStyle(
-                  color: kBakir, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Text(olay.baslik,
-              style: const TextStyle(
-                  color: kMurekkep,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900)),
-          const SizedBox(height: 14),
+          DetayBasligi(
+              ikon: Icons.flag,
+              renk: kBakir,
+              baslik: olay.baslik,
+              alt: olay.tarih),
           Kart(
               child: Text(olay.metin(Kapsam.of(context).kademe),
                   style: const TextStyle(fontSize: 17, height: 1.5))),
@@ -234,9 +229,7 @@ class _ZamanTuneliState extends State<ZamanTuneli> {
                   onSelected: (_) => setState(() => cag = i)),
           ]),
           const SizedBox(height: 10),
-          Text('${olaylar.where((o) => o.cag == cag).length} olay',
-              style: const TextStyle(color: kSoluk)),
-          const SizedBox(height: 8),
+          Aciklama('${olaylar.where((o) => o.cag == cag).length} olay'),
           for (final o in olaylar.where((o) => o.cag == cag))
             OlayKarti(olay: o),
         ]),

@@ -3,24 +3,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 FlutterTts? _tts;
+Future<void>? _hazirlik;
 int _sira = 0;
+bool _konusuyor = false;
 
-Future<void> _seslendir(String metin) async {
-  final no = ++_sira;
-  final t = _tts ??= FlutterTts();
-  await t.stop();
+Future<void> _hazirla() async {
+  final t = _tts = FlutterTts();
   await t.setLanguage('tr-TR');
   await t.setSpeechRate(kIsWeb ? 0.95 : 0.45);
   await t.awaitSpeakCompletion(true);
+}
+
+Future<void> _seslendir(String metin) async {
+  final no = ++_sira;
+  try {
+    // Ayarlar bir kez yapılır; "Dinle" düğmesi sayfa açılırken hazırlar.
+    await (_hazirlik ??= _hazirla());
+  } catch (_) {
+    _hazirlik = null;
+    rethrow;
+  }
+  final t = _tts!;
+  if (_konusuyor) await t.stop();
+  _konusuyor = true;
   // Tarayıcılar uzun metni yarıda kesebildiği için cümle cümle okunur.
   for (final cumle in metin.split(RegExp(r'(?<=[.!?])\s+'))) {
     if (no != _sira) return;
     await t.speak(cumle);
   }
+  if (no == _sira) _konusuyor = false;
 }
 
 Future<void> _durdur() async {
   _sira++;
+  _konusuyor = false;
   await _tts?.stop();
 }
 
@@ -39,6 +55,16 @@ class SesDugmesi extends StatefulWidget {
 
 class _SesDugmesiState extends State<SesDugmesi> {
   bool okuyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (identical(seslendir, _seslendir)) {
+      (_hazirlik ??= _hazirla()).catchError((Object _) {
+        _hazirlik = null;
+      });
+    }
+  }
 
   Future<void> degistir() async {
     if (okuyor) {

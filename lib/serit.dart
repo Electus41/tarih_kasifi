@@ -72,7 +72,7 @@ class _SeritSayfasiState extends State<SeritSayfasi> {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
               color: renk.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14)),
+              borderRadius: BorderRadius.circular(16)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(ust,
                 style: TextStyle(
@@ -87,10 +87,9 @@ class _SeritSayfasiState extends State<SeritSayfasi> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Zaman Şeridi')),
         body: Govde(cocuklar: [
-          const Text('Aynı yıllarda burada ne oluyordu, dünyada ne oluyordu?',
-              textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+          const Aciklama(
+              'Aynı yıllarda burada ne oluyordu, dünyada ne oluyordu?'),
+          Wrap(spacing: 8, runSpacing: 4, children: [
             for (var i = -1; i < caglar.length; i++)
               ChoiceChip(
                   label: Text(i < 0 ? 'Hepsi' : caglar[i]),

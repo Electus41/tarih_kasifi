@@ -14,7 +14,7 @@ const _ikonlar = [
   Icons.verified,
   Icons.flag,
 ];
-const _renkler = [kMurekkep, kBakir, kBakir, kAltin, kYesil, kMor];
+const _renkler = [kMurekkep, kBakir, kBakir, kHardal, kYesil, kMor];
 
 class KissaSatiri extends StatelessWidget {
   const KissaSatiri({super.key, required this.kissa});
@@ -68,25 +68,19 @@ class KissaDetay extends StatelessWidget {
     final sirada = kissalar[(kissalar.indexOf(kissa) + 1) % kissalar.length];
     final buyuk = Kapsam.of(context).kademe == 0;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(title: const Text('Kıssa')),
       body: Govde(cocuklar: [
-        Icon(_ikonlar[kissa.tema], size: 72, color: _renkler[kissa.tema]),
-        const SizedBox(height: 8),
-        Text(kissa.tur.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: kBakir, fontSize: 12, fontWeight: FontWeight.w800)),
-        Text(kissa.baslik,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: kMurekkep, fontSize: 24, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 14),
+        DetayBasligi(
+            ikon: _ikonlar[kissa.tema],
+            renk: _renkler[kissa.tema],
+            baslik: kissa.baslik,
+            alt: kissa.tur.toUpperCase()),
         Kart(
             child: Text(kissa.metin,
                 style: TextStyle(fontSize: buyuk ? 19 : 17, height: 1.6))),
         SesDugmesi('${kissa.metin} ${kissa.ders}'),
         Kart(
-          renk: const Color(0xFFFFF1D6),
+          renk: kVurgu,
           child: Text('Ders: ${kissa.ders}',
               style: const TextStyle(
                   fontSize: 17, fontWeight: FontWeight.w700, color: kYesil)),

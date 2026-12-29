@@ -4,7 +4,7 @@ import 'package:video_player/video_player.dart';
 /// Video yüklenirken (ya da açılamazsa) gösterilen ilk karesi.
 Widget videoKaresi(String yol) => ClipRRect(
       key: ValueKey('kare $yol'),
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(20),
       child: AspectRatio(
         aspectRatio: 854 / 480,
         child: Image.asset(yol.replaceFirst('.mp4', '.jpg'), fit: BoxFit.cover),
@@ -64,7 +64,7 @@ class _VideoSahneState extends State<VideoSahne> {
     final v = video;
     if (v == null) return widget.yedek;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(20),
       child: GestureDetector(
         onTap: yenidenOynat,
         child: AspectRatio(
