@@ -112,7 +112,7 @@ class ProfilEkrani extends StatelessWidget {
       ),
       Satir(
         baslik: 'Gizlilik',
-        alt: 'Hangi bilgiler nerede saklanır?',
+        alt: 'Bilgilerin nerede saklandığı ve yasal bilgiler',
         ikon: Icons.lock_outline,
         onTap: () => git(context, const GizlilikSayfasi()),
       ),
@@ -120,18 +120,27 @@ class ProfilEkrani extends StatelessWidget {
         baslik: 'Hakkında',
         alt: 'Tarih Kâşifi 0.4',
         ikon: Icons.info_outline,
-        onTap: () => showAboutDialog(
+        onTap: () => showDialog<void>(
           context: context,
-          applicationName: 'Tarih Kâşifi',
-          applicationVersion: '0.4',
-          applicationIcon: const Logo(),
-          applicationLegalese: '© 2026 $kImza',
-          children: const [
-            Text('İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.'),
-            SizedBox(height: 12),
-            Text('Günlük kayıtlar ve ayrıntılı anlatımlar: Vikipedi (CC BY-SA 4.0).'),
-            Text('Müze verileri: © OpenStreetMap katkıcıları (ODbL).'),
-          ],
+          builder: (c) => AlertDialog(
+            content: const Column(mainAxisSize: MainAxisSize.min, children: [
+              Logo(boyut: 72),
+              SizedBox(height: 14),
+              Ozet('Tarih Kâşifi'),
+              Text('Sürüm 0.4', style: TextStyle(color: kSoluk)),
+              SizedBox(height: 14),
+              Text(
+                  'İlkokul, ortaokul ve lise öğrencileri için tarih uygulaması.',
+                  textAlign: TextAlign.center),
+              SizedBox(height: 14),
+              Text('© 2026 $kImza', style: TextStyle(color: kSoluk)),
+            ]),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c),
+                  child: const Text('Kapat')),
+            ],
+          ),
         ),
       ),
       const Padding(

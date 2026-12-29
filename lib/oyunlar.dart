@@ -44,7 +44,7 @@ class OyunEkrani extends StatelessWidget {
               SiralamaOyunu()),
           ('Eşleştirme', 'Kişiyi eseriyle buluştur', Icons.join_inner, kMor,
               EslestirmeOyunu()),
-          ('Kelime Kur', 'Harflerden kelimeyi bul', Icons.abc, kAltin,
+          ('Kelime Kur', 'Harflerden kelimeyi bul', Icons.abc, kHardal,
               KelimeOyunu()),
         ]),
       ]);

@@ -8,6 +8,7 @@ import 'sayfalar.dart';
 import 'muzeler.dart';
 import 'oyunlar.dart';
 import 'profil.dart';
+import 'sayac.dart';
 import 'tanitim.dart';
 import 'ortak.dart';
 
@@ -33,9 +34,9 @@ class _TarihAppState extends State<TarihApp> {
     super.initState();
     durum.yukle();
     // Uygulama ekrandayken geçen süre sayılır.
-    sayac = Timer.periodic(const Duration(seconds: 15), (_) {
+    sayac = Timer.periodic(const Duration(seconds: 1), (_) {
       final hal = WidgetsBinding.instance.lifecycleState;
-      if (hal == null || hal == AppLifecycleState.resumed) durum.sureEkle(15);
+      if (hal == null || hal == AppLifecycleState.resumed) durum.tik();
     });
   }
 
@@ -56,7 +57,7 @@ class _TarihAppState extends State<TarihApp> {
           home: const Giris(),
           // Süre kilidi açık olan her sayfanın üstüne gelir.
           builder: (context, child) => Stack(children: [
-            child!,
+            Positioned.fill(child: SayacliEkran(child: child!)),
             if (Kapsam.of(context).sureDoldu)
               Positioned.fill(
                 child: Overlay(initialEntries: [

@@ -74,7 +74,7 @@ class KissaDetay extends StatelessWidget {
             ikon: _ikonlar[kissa.tema],
             renk: _renkler[kissa.tema],
             baslik: kissa.baslik,
-            alt: kissa.tur.toUpperCase()),
+            alt: kissa.tur),
         Kart(
             child: Text(kissa.metin,
                 style: TextStyle(fontSize: buyuk ? 19 : 17, height: 1.6))),

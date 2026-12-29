@@ -126,6 +126,12 @@ class KisiSayfasi extends StatefulWidget {
 class _KisiSayfasiState extends State<KisiSayfasi> {
   Future<List<String>>? anlatim;
 
+  // Sayfa yenilense de aynı öneriler kalır.
+  late final benzer = [
+    for (final b in kisiler)
+      if (b.kategori == widget.kisi.kategori && b.ad != widget.kisi.ad) b
+  ]..shuffle();
+
   void yukle() {
     setState(() {
       anlatim = anlatimGetir(widget.kisi.ad);
@@ -136,10 +142,6 @@ class _KisiSayfasiState extends State<KisiSayfasi> {
   Widget build(BuildContext context) {
     final k = widget.kisi;
     final kademe = Kapsam.of(context).kademe;
-    final benzer = [
-      for (final b in kisiler)
-        if (b.kategori == k.kategori && b.ad != k.ad) b
-    ]..shuffle();
     return Scaffold(
       appBar: AppBar(
           title: const Text('İz Bırakan'), actions: [YildizDugmesi(k.ad)]),

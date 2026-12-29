@@ -17,6 +17,8 @@ import 'package:tarih_kasifi/harita.dart';
 import 'package:tarih_kasifi/karar.dart';
 import 'package:tarih_kasifi/pasaport.dart';
 import 'package:tarih_kasifi/serit.dart';
+import 'package:tarih_kasifi/sayac.dart';
+import 'package:tarih_kasifi/ana.dart';
 import 'package:tarih_kasifi/hikaye_secim.dart';
 import 'package:tarih_kasifi/kelime.dart';
 import 'package:tarih_kasifi/zaman_makinesi.dart';
@@ -680,5 +682,52 @@ void main() {
     for (final s in sifreler) {
       expect(s.$1.length, 9, reason: s.$1);
     }
+  });
+
+  const sinirli = <String, Object>{...hazirProfil, 'sinir': 15};
+
+  testWidgets('süre sayacı bütün sayfalarda geri sayar', (tester) async {
+    await ac(tester, [], sinirli);
+    expect(find.textContaining('Kalan süre'), findsOneWidget);
+    final d = Kapsam.of(tester.element(find.byType(AnaEkran)));
+    final once = d.kalan.value!;
+    await tester.pump(const Duration(seconds: 3));
+    expect(d.kalan.value, once - 3);
+    for (final adim in ['Keşfet', 'Oyunlar', 'Bilgi Yarışması']) {
+      await tester.tap(find.text(adim));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Kalan süre'), findsOneWidget, reason: adim);
+    }
+  });
+
+  testWidgets('sayaç sıfırlanınca kilitlenir, sınır yoksa görünmez',
+      (tester) async {
+    await ac(tester);
+    expect(find.textContaining('Kalan süre'), findsNothing);
+    final d = Kapsam.of(tester.element(find.byType(AnaEkran)));
+    d.sinirSec(15);
+    await tester.pump();
+    expect(find.textContaining('Kalan süre'), findsOneWidget);
+    while (d.kalan.value! > 0) {
+      d.tik();
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünlük bu kadar!'), findsOneWidget);
+  });
+
+  testWidgets('Hakkında penceresinde lisans listesi yok', (tester) async {
+    await ac(tester, ['Profil', 'Hakkında']);
+    expect(find.text('Sürüm 0.4'), findsOneWidget);
+    expect(find.byType(AboutDialog), findsNothing);
+    await tester.tap(find.text('Kapat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gizlilik'));
+    await tester.pumpAndSettle();
+    expect(find.text('Açık kaynak lisansları'), findsOneWidget);
+  });
+
+  test('süre yazımı', () {
+    expect(sureYaz(75), '01:15');
+    expect(sureYaz(3900), '1:05:00');
   });
 }

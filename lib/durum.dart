@@ -117,6 +117,45 @@ class Durum extends ChangeNotifier {
     return p.saniye >= sinir * 60 + p.ekSaniye;
   }
 
+  /// Bugün kalan süre (saniye); sınır yoksa null. Saniyede bir değişir.
+  final kalan = ValueNotifier<int?>(null);
+
+  /// Henüz profile yazılmamış saniyeler; on beşte bir kaydedilir.
+  int _bekleyen = 0;
+
+  void _kalanYaz() {
+    final p = aktif;
+    if (p == null || sinir == 0) {
+      kalan.value = null;
+      return;
+    }
+    final bugun = p.sureGunu == gunNo();
+    final n = sinir * 60 +
+        (bugun ? p.ekSaniye - p.saniye : 0) -
+        _bekleyen;
+    kalan.value = n < 0 ? 0 : n;
+  }
+
+  /// Uygulama açıkken her saniye çağrılır.
+  void tik() {
+    if (aktif == null || sureDoldu) return;
+    _bekleyen++;
+    _kalanYaz();
+    if (_bekleyen >= 15 || kalan.value == 0) _sureyiAktar();
+  }
+
+  void _sureyiAktar() {
+    final n = _bekleyen;
+    _bekleyen = 0;
+    if (n > 0) sureEkle(n);
+  }
+
+  @override
+  void dispose() {
+    kalan.dispose();
+    super.dispose();
+  }
+
   Future<void> yukle() async {
     final k = await SharedPreferences.getInstance();
     _kayit = k;
@@ -160,10 +199,12 @@ class Durum extends ChangeNotifier {
     _kayit?.setInt('sira', sira);
     _kayit?.setString('pin', pin);
     _kayit?.setInt('sinir', sinir);
+    _kalanYaz();
     notifyListeners();
   }
 
   void profilEkle(String ad, int kademe) {
+    _sureyiAktar();
     profiller.add(Profil(ad: ad, kademe: kademe));
     sira = profiller.length - 1;
     _girisSay();
@@ -171,6 +212,7 @@ class Durum extends ChangeNotifier {
   }
 
   void profilSec(int i) {
+    _sureyiAktar();
     sira = i;
     _girisSay();
     _degisti();
@@ -185,11 +227,14 @@ class Durum extends ChangeNotifier {
     sinir = 0;
     tanitildi = false;
     sesli = true;
+    _bekleyen = 0;
+    _kalanYaz();
     notifyListeners();
   }
 
   void profilSil(int i) {
     if (profiller.length < 2) return;
+    _sureyiAktar();
     profiller.removeAt(i);
     if (sira >= i && sira > 0) sira--;
     _degisti();

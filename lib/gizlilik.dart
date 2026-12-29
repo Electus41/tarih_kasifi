@@ -32,6 +32,19 @@ class GizlilikSayfasi extends StatelessWidget {
                     Text(metin, style: const TextStyle(height: 1.5)),
                   ]),
             ),
+          const Baslik('Yasal bilgiler'),
+          const Text(
+              'Günlük kayıtlar ve ayrıntılı anlatımlar: Vikipedi (CC BY-SA 4.0). '
+              'Müze verileri: © OpenStreetMap katkıcıları (ODbL).',
+              style: TextStyle(color: kSoluk, fontSize: 12, height: 1.5)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => showLicensePage(
+                  context: context, applicationName: 'Tarih Kâşifi'),
+              child: const Text('Açık kaynak lisansları'),
+            ),
+          ),
         ]),
       );
 }
