@@ -202,6 +202,11 @@ class _EbeveynSayfasiState extends State<EbeveynSayfasi> {
           },
           child: const Text('PIN’i değiştir'),
         ),
+        TextButton(
+          onPressed: () => hepsiniSilOnayi(d),
+          child: const Text('Tüm verileri sil',
+              style: TextStyle(color: kBakir)),
+        ),
       ];
 
   Widget profilKarti(Durum d, int i) {
@@ -236,6 +241,28 @@ class _EbeveynSayfasiState extends State<EbeveynSayfasi> {
         ),
       ]),
     );
+  }
+
+  Future<void> hepsiniSilOnayi(Durum d) async {
+    final evet = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Tüm veriler silinsin mi?'),
+        content: const Text(
+            'Bütün profiller, puanlar ve ayarlar bu cihazdan kalıcı olarak silinir.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Vazgeç')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Hepsini sil')),
+        ],
+      ),
+    );
+    if (evet != true || !mounted) return;
+    Navigator.popUntil(context, (r) => r.isFirst);
+    await d.herSeyiSil();
   }
 
   Future<void> silOnayi(Durum d, int i) async {

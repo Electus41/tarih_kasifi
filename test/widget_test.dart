@@ -2,12 +2,17 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tarih_kasifi/basarimlar.dart';
+import 'package:tarih_kasifi/canli_oyunlar.dart';
 import 'package:tarih_kasifi/durum.dart';
 import 'package:tarih_kasifi/oyunlar.dart';
 import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/gorev.dart';
+import 'package:tarih_kasifi/harita.dart';
+import 'package:tarih_kasifi/karar.dart';
+import 'package:tarih_kasifi/serit.dart';
 import 'package:tarih_kasifi/koleksiyon.dart';
 import 'package:tarih_kasifi/ses.dart';
 import 'package:tarih_kasifi/video.dart';
@@ -428,5 +433,99 @@ void main() {
     expect(yaklasanOlay(DateTime(2026, 12, 31)).gun, isNotNull);
     expect(yaklasanOlay(DateTime(2026, 10, 29)).baslik,
         'Cumhuriyet ilan edildi');
+  });
+
+  testWidgets('hafıza kartları eşleşince puan verir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Hafıza Kartları']);
+    final ciftler = <int>{
+      for (var i = 0; i < hafizaCiftleri.length; i++)
+        if (find.byKey(Key('kart-$i-0')).evaluate().isNotEmpty) i
+    };
+    expect(ciftler.length, 6);
+    for (final i in ciftler) {
+      await tester.tap(find.byKey(Key('kart-$i-0')));
+      await tester.pump();
+      await tester.tap(find.byKey(Key('kart-$i-1')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('6 hamlede bitirdin! +30 puan'), findsOneWidget);
+  });
+
+  testWidgets('yıldırım turu süre bitince sonucu gösterir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Yıldırım Turu', 'Başla']);
+    await tester.pump(const Duration(seconds: yildirimSuresi + 1));
+    await tester.pumpAndSettle();
+    expect(find.text('0 doğru • +0 puan'), findsOneWidget);
+  });
+
+  test('hafıza destesi ve başarımlar tutarlı', () {
+    expect(hafizaDestesi(0).length, 8);
+    expect(hafizaDestesi(2).length, 16);
+    expect(hafizaYildizi(6, 6), 3);
+    expect(hafizaYildizi(30, 6), 1);
+    final d = Durum()..profilEkle('A', 1);
+    expect(basarimlar(d).where((x) => x.simdi >= x.hedef), isEmpty);
+    d.puanEkle(100);
+    expect(basarimlar(d).where((x) => x.simdi >= x.hedef).length, 2);
+  });
+
+  test('tüm veriler silinince ilk açılışa döner', () async {
+    SharedPreferences.setMockInitialValues(hazirProfil);
+    final d = Durum();
+    await d.yukle();
+    expect(d.aktif, isNotNull);
+    await d.herSeyiSil();
+    expect(d.aktif, isNull);
+    final yeni = Durum();
+    await yeni.yukle();
+    expect(yeni.aktif, isNull);
+  });
+
+  testWidgets('haritada yer seçilir ve yol izlenir', (tester) async {
+    await ac(tester, ['Keşfet', 'Tarih Haritası']);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Malazgirt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Malazgirt • 1071 Zaferi'), findsOneWidget);
+    await tester.tap(find.text('Millî Mücadele yolu'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Samsun → Amasya'), findsOneWidget);
+  });
+
+  testWidgets('kararlar tarihle aynıysa 30 puan verir', (tester) async {
+    await ac(tester, ['Oyunlar', 'Kararı Sen Ver', 'İstanbul kuşatması']);
+    final adimlar = senaryolar.first.adimlar;
+    for (var i = 0; i < adimlar.length; i++) {
+      await tester.tap(find.text(adimlar[i].secenekler.first));
+      await tester.pumpAndSettle();
+      await tester
+          .tap(find.text(i == adimlar.length - 1 ? 'Sonucu gör' : 'Devam et'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('3 / 3 kararın tarihle aynı'), findsOneWidget);
+    expect(find.text('+30 puan'), findsOneWidget);
+  });
+
+  testWidgets('pasaporta damga basılır', (tester) async {
+    await ac(tester, ['Müzeler', 'Müze Pasaportu', 'Adana', 'Damga bas']);
+    expect(find.text('1 / 81 ilde damga'), findsOneWidget);
+  });
+
+  testWidgets('zaman şeridi açılır', (tester) async {
+    await ac(tester, ['Keşfet', 'Zaman Şeridi']);
+    expect(find.text('İstanbul’un Fethi'), findsOneWidget);
+  });
+
+  test('harita, senaryo ve şerit kayıtları tutarlı', () {
+    final adlar = yerler.map((y) => y.ad).toSet();
+    expect(adlar.length, yerler.length);
+    for (final (_, duraklar) in yollar) {
+      expect(adlar.containsAll(duraklar), isTrue, reason: '$duraklar');
+    }
+    for (final s in senaryolar) {
+      expect(s.adimlar.length, 3);
+    }
+    for (var i = 1; i < serit.length; i++) {
+      expect(serit[i].yil, greaterThan(serit[i - 1].yil));
+    }
   });
 }

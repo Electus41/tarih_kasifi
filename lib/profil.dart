@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'basarimlar.dart';
 import 'durum.dart';
 import 'ebeveyn.dart';
 import 'gizlilik.dart';
@@ -46,6 +47,14 @@ class ProfilEkrani extends StatelessWidget {
                 style: const TextStyle(color: kSoluk, fontSize: 12)),
           ],
         ]),
+      ),
+      Satir(
+        baslik: 'Başarımlar',
+        alt:
+            '${basarimlar(d).where((x) => x.simdi >= x.hedef).length} / ${basarimlar(d).length} tamamlandı',
+        ikon: Icons.emoji_events,
+        renk: kBakir,
+        onTap: () => git(context, const BasarimSayfasi()),
       ),
       Satir(
         baslik: 'Kartlarım',

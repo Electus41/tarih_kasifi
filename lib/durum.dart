@@ -175,6 +175,17 @@ class Durum extends ChangeNotifier {
     _degisti();
   }
 
+  /// Cihazdaki bütün kayıtları siler; uygulama ilk açılıştaki haline döner.
+  Future<void> herSeyiSil() async {
+    await _kayit?.clear();
+    profiller.clear();
+    sira = 0;
+    pin = '';
+    sinir = 0;
+    tanitildi = false;
+    notifyListeners();
+  }
+
   void profilSil(int i) {
     if (profiller.length < 2) return;
     profiller.removeAt(i);

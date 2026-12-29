@@ -189,4 +189,30 @@ const hikayeler = [
     'İlk Ay inişi hangi yıl oldu?|1969|1957|1923|2001',
     'Uzay aracının adı nedir?|Apollo 11|Nusret|Bandırma|Titanik',
   ]),
+  Hikaye('İbn Sina’nın merakı', 'Orta Çağ', 'Hastaları iyileştiren bilgin', [
+    'sehir|cocuk|Buhara’da bir çocuk|Yaklaşık bin yıl önce Buhara yakınlarında İbn Sina adında bir çocuk doğdu. Soru sormayı ve okumayı çok severdi.',
+    'ic|kitap|Kitaplarla geçen yıllar|Küçük yaşta pek çok şey öğrendi. Matematik, felsefe ve tıp kitaplarını dikkatle okudu, anlamadığı yere tekrar döndü.',
+    'ic|el|Genç hekim|Henüz çok gençken hekim olarak tanındı. Anlatıya göre hükümdarı iyileştirince saray kütüphanesinde çalışmasına izin verildi.',
+    'col|at|Uzun yolculuklar|Ülkesindeki karışıklıklar yüzünden şehir şehir dolaştı. Zor günlerde bile yazmayı ve hasta bakmayı bırakmadı.',
+    'ic|kalem|Tıp Kanunu|Bildiklerini düzenli biçimde “El-Kanun fi’t-Tıb” adlı büyük eserde topladı. Hastalıkları, belirtilerini ve ilaçları anlattı.',
+    'sehir|dunya|Yüzyıllarca okutuldu|Bu eser Latinceye çevrildi ve Avrupa’da yüzyıllar boyunca tıp derslerinde kullanıldı.',
+    'gece|yildiz|Merakın gücü|İbn Sina’nın hikâyesi bize şunu söyler: merak eden, sabırla okuyan ve gözlem yapan kişi insanlığa yararlı olabilir.',
+  ], [
+    'İbn Sina en çok hangi alandaki eseriyle tanınır?|Tıp|Denizcilik|Mimarlık|Resim',
+    'Büyük tıp eserinin adı nedir?|El-Kanun fi’t-Tıb|Seyahatname|Kitab-ı Bahriye|Mesnevi',
+    'Eseri Avrupa’da nasıl kullanıldı?|Tıp derslerinde okutuldu|Harita yapımında|Gemi yapımında|Hiç kullanılmadı',
+  ]),
+  Hikaye('İpek Yolu’nda bir kervan', 'Orta Çağ', 'Malların ve bilgilerin yolculuğu', [
+    'col|at|Yola çıkış|Çin’den Akdeniz’e doğru uzanan yollarda kervanlar ilerlerdi. Develer ve atlar ipek, baharat ve kâğıt taşırdı.',
+    'dag|cadir|Zorlu geçitler|Yolcular yüksek dağlardan ve geniş çöllerden geçerdi. Bir yolculuk aylarca sürebilirdi, bu yüzden birlikte hareket ederlerdi.',
+    'sehir|ev|Kervansaray|Anadolu’da Selçuklular yollar üzerine kervansaraylar yaptırdı. Yolcular burada dinlenir, hayvanlarını doyurur, güvenle uyurdu.',
+    'sehir|dunya|Pazar yerleri|Semerkant ve Konya gibi şehirlerde farklı diller konuşan insanlar buluşurdu. Alışveriş yaparken birbirlerinden yeni şeyler öğrenirlerdi.',
+    'ic|kitap|Bilgi de yolculuk eder|Yalnızca mallar değil, buluşlar ve hikâyeler de taşındı. Kâğıt yapımı bu yollar boyunca batıya yayıldı.',
+    'deniz|gemi|Deniz yolları|Zamanla denizciler yeni yollar buldu ve ticaretin büyük bölümü gemilere geçti. Eski kervan yolları sakinleşti.',
+    'gece|yildiz|Kalan izler|Bugün Anadolu’da pek çok kervansaray hâlâ ayakta. Her biri uzaktan gelen yolcuların hikâyesini hatırlatır.',
+  ], [
+    'İpek Yolu’nda yolcuların dinlendiği yapıya ne denir?|Kervansaray|Saat kulesi|Tersane|Rasathane',
+    'Bu yollarla batıya yayılan buluşlardan biri hangisidir?|Kâğıt yapımı|Telefon|Elektrik|Otomobil',
+    'Yollarda sık taşınan mallardan biri hangisidir?|İpek|Plastik|Petrol|Pil',
+  ]),
 ];

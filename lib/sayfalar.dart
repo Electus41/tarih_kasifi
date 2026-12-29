@@ -7,6 +7,8 @@ import 'gun.dart';
 import 'hikaye.dart';
 import 'kisiler.dart';
 import 'kissa.dart';
+import 'harita.dart';
+import 'serit.dart';
 
 class KesfetEkrani extends StatefulWidget {
   const KesfetEkrani({super.key});
@@ -38,6 +40,10 @@ class _KesfetEkraniState extends State<KesfetEkrani> {
         for (final (ad, alt, ikon, renk, Widget hedef) in [
           ('Tarihte Bu Gün', 'Dilediğin güne git', Icons.today, kBakir,
               GunSayfasi(tarih: DateTime.now())),
+          ('Tarih Haritası', 'Yerlere dokun, yolları izle', Icons.map,
+              kYesil, const HaritaSayfasi()),
+          ('Zaman Şeridi', 'Bizde ve dünyada aynı yıllar', Icons.view_timeline,
+              kBakir, const SeritSayfasi()),
           ('Zaman Tüneli', 'Çağlara göre büyük olaylar', Icons.timeline,
               kYesil, const ZamanTuneli()),
           ('İz Bırakanlar', 'Hükümdarlar, bilginler, sanatçılar',

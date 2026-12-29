@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'muze_servisi.dart';
 import 'ortak.dart';
+import 'pasaport.dart';
 import 'veri.dart';
 
 class MuzeEkrani extends StatefulWidget {
@@ -17,6 +18,13 @@ class _MuzeEkraniState extends State<MuzeEkrani> {
   @override
   Widget build(BuildContext context) => Govde(cocuklar: [
         const Baslik('İllere Göre Müzeler'),
+        Satir(
+          baslik: 'Müze Pasaportu',
+          alt: 'Gezdiğin illere damga bas',
+          ikon: Icons.approval,
+          renk: kBakir,
+          onTap: () => git(context, const PasaportSayfasi()),
+        ),
         TextField(
           key: const Key('ilKutusu'),
           decoration: const InputDecoration(

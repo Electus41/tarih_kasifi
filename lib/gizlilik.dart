@@ -7,6 +7,8 @@ const _maddeler = [
       'Takma ad, kademe, puan, favoriler ve ebeveyn ayarları yalnızca bu cihazda saklanır. Uygulama verilerini silince hepsi silinir.'),
   ('İnternet bağlantıları',
       'Tarih kayıtları, ayrıntılı anlatımlar ve müze bilgileri için Vikipedi, OpenStreetMap ve GitHub sunucularına bağlanılır. Bu sunucular, her internet bağlantısında olduğu gibi IP adresini görebilir.'),
+  ('Verileri silme',
+      'Profil, ebeveyn bölümünden tek tek silinebilir. “Tüm verileri sil” seçeneği cihazdaki bütün kayıtları kaldırır.'),
   ('Sesli okuma', 'Metinler cihazın ya da tarayıcının ses motoruyla okunur.'),
   ('Reklam ve izleme', 'Uygulamada reklam ve izleme aracı yoktur.'),
 ];

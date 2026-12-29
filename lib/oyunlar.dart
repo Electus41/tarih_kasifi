@@ -1,5 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'canli_oyunlar.dart';
+import 'karar.dart';
 import 'durum.dart';
 import 'ortak.dart';
 import 'veri.dart';
@@ -14,6 +16,12 @@ class OyunEkrani extends StatelessWidget {
         for (final (ad, alt, ikon, renk, Widget hedef) in const [
           ('Zaman Yolculuğu', '12 durak, yıldız topla, çağları aç',
               Icons.rocket_launch, kMor, YolculukSayfasi()),
+          ('Kararı Sen Ver', 'Tarihin yerine sen seç', Icons.alt_route,
+              kYesil, KararSayfasi()),
+          ('Yıldırım Turu', '60 saniyede kaç soru bilirsin?', Icons.bolt,
+              kBakir, YildirimOyunu()),
+          ('Hafıza Kartları', 'Kişiyi eseriyle eşleştir', Icons.psychology,
+              kMor, HafizaOyunu()),
           ('Tarih Dedektifi', 'İpuçlarından dosyayı çöz', Icons.search,
               kYesil, DedektifOyunu()),
           ('Kronoloji Kartları', 'Kartları yerine koy, rekor kır',
