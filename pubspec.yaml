@@ -14,6 +14,7 @@ dependencies:
   url_launcher: ^6.2.0
   flutter_tts: ^4.2.0
   video_player: ^2.9.0
+  audioplayers: ^6.0.0
 
 dev_dependencies:
   flutter_test:
@@ -25,3 +26,4 @@ flutter:
   assets:
     - assets/muzeler.json
     - assets/videolar/
+    - assets/sesler/

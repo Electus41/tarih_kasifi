@@ -10,6 +10,8 @@ import 'package:tarih_kasifi/oyun_veri.dart';
 import 'package:tarih_kasifi/yeni_oyunlar.dart';
 import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/gorev.dart';
+import 'package:tarih_kasifi/efekt.dart';
+import 'package:tarih_kasifi/haftalik.dart';
 import 'package:tarih_kasifi/harita.dart';
 import 'package:tarih_kasifi/karar.dart';
 import 'package:tarih_kasifi/pasaport.dart';
@@ -35,6 +37,7 @@ Future<void> ac(WidgetTester tester,
   vikiGetir =
       (ay, gun, tur) async => [(yil: 1915, metin: '${tur.ad} $gun.$ay')];
   onayliGetir = () async => {};
+  efektCal = (_) async {};
   tester.view.physicalSize = const Size(600, 3000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -545,5 +548,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tarih Haritası'), findsOneWidget);
     expect(find.text('Göbeklitepe • Çok eski bir yapı'), findsOneWidget);
+  });
+
+  testWidgets('haftalık görevde 10 doğru 50 puan kazandırır', (tester) async {
+    await ac(tester);
+    await tester.tap(find.textContaining('Haftanın görevi'));
+    await tester.pumpAndSettle();
+    final sorular = cagSorulari[haftaKonusu(haftaNo())];
+    for (var i = 0; i < 10; i++) {
+      final satir = sorular
+          .firstWhere((s) => find.text(s.split('|')[0]).evaluate().isNotEmpty);
+      await tester.tap(find.text(satir.split('|')[1]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Devam et'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('10 / 10 doğru. Haftayı tamamladın!'), findsOneWidget);
+  });
+
+  testWidgets('aile tablosu açılır ve ses kapatılır', (tester) async {
+    await ac(tester, ['Profil', 'Aile Tablosu']);
+    expect(find.textContaining('puan'), findsWidgets);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
   });
 }

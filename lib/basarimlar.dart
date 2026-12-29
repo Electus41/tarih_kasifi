@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'durum.dart';
 import 'koleksiyon.dart';
 import 'ortak.dart';
+import 'haftalik.dart';
 import 'pasaport.dart';
 
 typedef Basarim = ({String ad, String nasil, IconData ikon, int simdi, int hedef});
@@ -39,6 +40,8 @@ List<Basarim> basarimlar(Durum d) {
         d.yildiz('yildirim'), 15),
     b('Fil Hafızası', 'Hafıza Kartlarında 3 yıldız al', Icons.psychology,
         d.yildiz('hafiza'), 3),
+    b('Sadık Kâşif', '4 haftalık görev tamamla', Icons.event_repeat,
+        haftaSayisi(d), 4),
     b('Müze Gezgini', '5 ilde müze damgası bas', Icons.approval,
         damgaSayisi(d), 5),
     b('Karar Ustası', 'Kararı Sen Ver’de 9 yıldız topla', Icons.alt_route,

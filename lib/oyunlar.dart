@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'canli_oyunlar.dart';
 import 'karar.dart';
 import 'durum.dart';
+import 'efekt.dart';
 import 'ortak.dart';
 import 'veri.dart';
 import 'yeni_oyunlar.dart';
@@ -82,7 +83,7 @@ class _TurState extends State<_Tur> {
   Widget build(BuildContext context) {
     if (no >= liste.length) {
       return _oyunSayfasi(widget.baslik, [
-        const Icon(Icons.emoji_events, size: 90, color: kAltin),
+        Kutlama(basari: dogruSayisi * 2 >= liste.length),
         Text('$dogruSayisi / ${liste.length} doğru',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
@@ -115,6 +116,7 @@ class _TurState extends State<_Tur> {
           secim != null
               ? null
               : () {
+                  cevapSesi(context, y == s.dogru);
                   if (y == s.dogru) {
                     dogruSayisi++;
                     Kapsam.of(context).puanEkle(10);

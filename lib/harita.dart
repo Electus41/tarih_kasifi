@@ -1,5 +1,7 @@
+import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'ortak.dart';
+import 'sinir.dart';
 
 typedef Yer = ({String ad, double enlem, double boylam, String baslik, String bilgi});
 
@@ -37,28 +39,12 @@ const yollar = <(String, List<String>)>[
   ('Büyük Taarruz', ['Afyon', 'İzmir']),
 ];
 
-const _anadolu = <(double, double)>[
-  (29.1, 41.2), (30.5, 41.15), (31.8, 41.45), (33.3, 42.0), (35.1, 42.05), //
-  (36.3, 41.35), (38.0, 41.0), (39.7, 41.0), (41.5, 41.55), (42.8, 41.6),
-  (43.5, 41.1), (43.7, 40.2), (44.8, 39.7), (44.4, 39.4), (44.3, 38.4),
-  (44.8, 37.2), (42.4, 37.1), (40.7, 37.1), (38.0, 36.7), (36.7, 36.8),
-  (36.2, 35.9), (35.8, 36.3), (36.2, 36.9), (35.4, 36.6), (34.0, 36.2),
-  (32.8, 36.0), (31.7, 36.7), (30.6, 36.8), (30.4, 36.2), (29.1, 36.3),
-  (28.0, 36.7), (27.4, 37.0), (27.2, 37.9), (26.3, 38.3), (27.0, 38.5),
-  (26.7, 39.3), (26.1, 39.5), (26.2, 40.0), (26.7, 40.4), (27.8, 40.4),
-  (29.0, 40.7), (29.9, 40.75), (29.0, 40.95),
-];
+/// Haritanın gösterdiği alan (derece).
+const _bati = 25.8, _dogu = 45.0, _kuzey = 42.3, _guney = 35.6;
 
-const _trakya = <(double, double)>[
-  (26.1, 40.6), (26.6, 41.35), (26.3, 41.7), (27.0, 42.1), (28.0, 41.95), //
-  (29.0, 41.25), (29.0, 41.0), (27.5, 40.95), (26.8, 40.6), (26.2, 40.05),
-];
-
-const _boyut = Size(760, 340);
-
-Offset konum(double enlem, double boylam) => Offset(
-    (boylam - 25.6) / 19.6 * (_boyut.width - 40) + 20,
-    (42.4 - enlem) / 6.7 * (_boyut.height - 40) + 16);
+Offset konum(double enlem, double boylam, Size boyut) => Offset(
+    (boylam - _bati) / (_dogu - _bati) * boyut.width,
+    (_kuzey - enlem) / (_kuzey - _guney) * boyut.height);
 
 class HaritaSayfasi extends StatefulWidget {
   const HaritaSayfasi({super.key, this.ilkYer});
@@ -71,44 +57,47 @@ class HaritaSayfasi extends StatefulWidget {
 class _HaritaSayfasiState extends State<HaritaSayfasi> {
   late Yer? secili = widget.ilkYer;
   int? yol;
+  bool yakin = false;
 
-  List<Offset> noktalar(int i) => [
+  List<(double, double)> duraklar(int i) => [
         for (final ad in yollar[i].$2)
-          for (final y in yerler.where((y) => y.ad == ad))
-            konum(y.enlem, y.boylam)
+          for (final y in yerler.where((y) => y.ad == ad)) (y.enlem, y.boylam)
       ];
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Tarih Haritası')),
-        body: Govde(cocuklar: [
-          const Text('Haritayı sağa sola kaydır, bir yere dokun.',
-              style: TextStyle(color: kSoluk)),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: ColoredBox(
-              color: const Color(0xFFBFE3F5),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox.fromSize(
-                  size: _boyut,
-                  child: TweenAnimationBuilder<double>(
-                    key: ValueKey(yol),
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(seconds: 3),
-                    builder: (context, ilerleme, child) => CustomPaint(
-                        painter: _HaritaCizer(
-                            yol == null ? const [] : noktalar(yol!), ilerleme),
-                        child: child),
-                    child: Stack(children: [
-                      for (final y in yerler) isaret(y),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
+        appBar: AppBar(title: const Text('Tarih Haritası'), actions: [
+          IconButton(
+            tooltip: yakin ? 'Tümünü göster' : 'Yakınlaştır',
+            icon: Icon(yakin ? Icons.zoom_out : Icons.zoom_in),
+            onPressed: () => setState(() => yakin = !yakin),
           ),
+        ]),
+        body: Govde(cocuklar: [
+          Text(
+              yakin
+                  ? 'Haritayı sağa sola kaydır, bir noktaya dokun.'
+                  : 'Bir noktaya dokun. Büyütmek için sağ üstteki düğme.',
+              style: const TextStyle(color: kSoluk)),
+          const SizedBox(height: 8),
+          LayoutBuilder(builder: (context, sinirlamalar) {
+            final en = sinirlamalar.maxWidth * (yakin ? 2.4 : 1);
+            return harita(Size(en, en * 0.56));
+          }),
+          const SizedBox(height: 10),
+          if (secili != null)
+            Kart(
+              renk: const Color(0xFFFFF1D6),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${secili!.ad} • ${secili!.baslik}',
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 6),
+                    Text(secili!.bilgi, style: const TextStyle(height: 1.5)),
+                  ]),
+            ),
           const Baslik('Yolları izle'),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (var i = 0; i < yollar.length; i++)
@@ -123,20 +112,6 @@ class _HaritaSayfasiState extends State<HaritaSayfasi> {
               padding: const EdgeInsets.only(top: 6),
               child: Text(yollar[yol!].$2.join(' → ')),
             ),
-          const SizedBox(height: 12),
-          if (secili != null)
-            Kart(
-              renk: const Color(0xFFFFF1D6),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${secili!.ad} • ${secili!.baslik}',
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 6),
-                    Text(secili!.bilgi, style: const TextStyle(height: 1.5)),
-                  ]),
-            ),
           const Baslik('Tüm yerler'),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (final y in yerler)
@@ -149,26 +124,92 @@ class _HaritaSayfasiState extends State<HaritaSayfasi> {
         ]),
       );
 
-  Widget isaret(Yer y) {
-    final p = konum(y.enlem, y.boylam);
+  /// Üst üste binmeyen adlar yazılır; seçili yerin adı her zaman görünür.
+  Set<String> gorunenAdlar(Size boyut) {
+    final dolu = <Rect>[
+      for (final y in yerler)
+        Rect.fromCircle(center: konum(y.enlem, y.boylam, boyut), radius: 4)
+    ];
+    final sonuc = <String>{};
+    for (final y in [if (secili != null) secili!, ...yerler]) {
+      final p = konum(y.enlem, y.boylam, boyut);
+      final alan =
+          Rect.fromLTWH(p.dx - y.ad.length * 3, p.dy + 5, y.ad.length * 6, 12);
+      if (y.ad != secili?.ad && dolu.any(alan.overlaps)) continue;
+      dolu.add(alan);
+      sonuc.add(y.ad);
+    }
+    return sonuc;
+  }
+
+  Widget harita(Size boyut) {
+    final adlar = gorunenAdlar(boyut);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: ColoredBox(
+        color: const Color(0xFFBFE3F5),
+        child: ScrollConfiguration(
+          // Bilgisayarda fareyle de sürüklenebilsin.
+          behavior: ScrollConfiguration.of(context)
+              .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox.fromSize(
+              size: boyut,
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey(yol),
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(seconds: 3),
+                builder: (context, ilerleme, child) => CustomPaint(
+                    painter: _HaritaCizer(
+                        yol == null ? const [] : duraklar(yol!), ilerleme),
+                    child: child),
+                child: Stack(clipBehavior: Clip.none, children: [
+                  for (final y in yerler) isaret(y, boyut, adlar.contains(y.ad)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget isaret(Yer y, Size boyut, bool adiGorunsun) {
+    final p = konum(y.enlem, y.boylam, boyut);
     final sec = secili?.ad == y.ad;
     return Positioned(
-      left: p.dx - 34,
-      top: p.dy - 12,
-      width: 68,
+      left: p.dx - 32,
+      top: p.dy - 10,
+      width: 64,
       child: GestureDetector(
+        behavior: HitTestBehavior.deferToChild,
         onTap: () => setState(() => secili = y),
         child: Column(children: [
-          Icon(Icons.location_on,
-              size: sec ? 24 : 18, color: sec ? kBakir : kMurekkep),
-          Text(y.ad,
-              maxLines: 1,
-              overflow: TextOverflow.visible,
-              softWrap: false,
-              style: TextStyle(
-                  fontSize: sec ? 11 : 9,
-                  fontWeight: FontWeight.w800,
-                  color: sec ? kBakir : kMurekkep)),
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            color: Colors.transparent,
+            child: Container(
+              width: sec ? 14 : 8,
+              height: sec ? 14 : 8,
+              decoration: BoxDecoration(
+                  color: sec ? kBakir : kMurekkep,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.5)),
+            ),
+          ),
+          if (adiGorunsun)
+            Text(y.ad,
+                maxLines: 1,
+                overflow: TextOverflow.visible,
+                softWrap: false,
+                style: TextStyle(
+                    fontSize: sec ? 11 : 9,
+                    height: 1.1,
+                    fontWeight: FontWeight.w800,
+                    color: sec ? kBakir : kMurekkep)),
         ]),
       ),
     );
@@ -177,25 +218,26 @@ class _HaritaSayfasiState extends State<HaritaSayfasi> {
 
 class _HaritaCizer extends CustomPainter {
   _HaritaCizer(this.yol, this.ilerleme);
-  final List<Offset> yol;
+  final List<(double, double)> yol;
   final double ilerleme;
 
   @override
   void paint(Canvas c, Size size) {
-    for (final sinir in const [_anadolu, _trakya]) {
+    for (final sinir in sinirlar) {
       final p = Path()
-        ..addPolygon([for (final (b, e) in sinir) konum(e, b)], true);
+        ..addPolygon([for (final (b, e) in sinir) konum(e, b, size)], true);
       c.drawPath(p, Paint()..color = const Color(0xFFF3E3BC));
       c.drawPath(
           p,
           Paint()
             ..color = const Color(0xFFB08D57)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
+            ..strokeWidth = 1.5);
     }
     if (yol.length < 2) return;
-    final cizgi = Path()..moveTo(yol.first.dx, yol.first.dy);
-    for (final n in yol.skip(1)) {
+    final noktalar = [for (final (e, b) in yol) konum(e, b, size)];
+    final cizgi = Path()..moveTo(noktalar.first.dx, noktalar.first.dy);
+    for (final n in noktalar.skip(1)) {
       cizgi.lineTo(n.dx, n.dy);
     }
     final kalem = Paint()

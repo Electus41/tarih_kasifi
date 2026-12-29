@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'durum.dart';
+import 'efekt.dart';
 import 'ortak.dart';
 import 'oyun_veri.dart';
 import 'yeni_oyunlar.dart' show Sual, sualCoz;
@@ -82,6 +83,7 @@ class _HafizaOyunuState extends State<HafizaOyunu> {
         bulunan.add(d[i].cift);
         acik.clear();
       });
+      cevapSesi(context, true);
       if (bulunan.length == d.length ~/ 2) {
         final y = hafizaYildizi(hamle, bulunan.length);
         Kapsam.of(context)
@@ -107,6 +109,7 @@ class _HafizaOyunuState extends State<HafizaOyunu> {
               : 'Kişiyi eseriyle eşleştir • $hamle hamle',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      if (bitti) const Kutlama(),
       const SizedBox(height: 12),
       GridView.count(
         crossAxisCount: 3,
@@ -224,6 +227,7 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
   void cevapla(String y) {
     final s = sual!;
     final bildi = y == s.dogru;
+    cevapSesi(context, bildi);
     setState(() {
       if (bildi) {
         dogru++;
@@ -246,7 +250,10 @@ class _YildirimOyunuState extends State<YildirimOyunu> {
     final d = Kapsam.of(context);
     if (!basladi || bitti) {
       return _sayfa('Yıldırım Turu', [
-        const Icon(Icons.bolt, size: 90, color: kAltin),
+        if (bitti)
+          const Kutlama(ikon: Icons.bolt)
+        else
+          const Icon(Icons.bolt, size: 90, color: kAltin),
         Text(
             bitti
                 ? '$dogru doğru • +$puan puan'

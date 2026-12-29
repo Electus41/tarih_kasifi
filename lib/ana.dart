@@ -5,6 +5,8 @@ import 'veri.dart';
 import 'wiki.dart';
 import 'gun.dart';
 import 'gorev.dart';
+import 'haftalik.dart';
+import 'harita.dart';
 import 'hikaye.dart';
 import 'sayfalar.dart';
 import 'oyunlar.dart';
@@ -34,24 +36,6 @@ class _AnaEkranState extends State<AnaEkran> {
           GunSayfasi(tarih: DateTime(2024, t.ay, t.gun), yil: t.yil));
     }
   }
-
-  Widget kisayol(String ad, IconData ikon, Color renk, Widget hedef) =>
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Kart(
-            onTap: () => git(context, hedef),
-            child: Column(children: [
-              Icon(ikon, color: renk, size: 28),
-              const SizedBox(height: 8),
-              FittedBox(
-                  child: Text(ad,
-                      style: const TextStyle(
-                          color: kMurekkep, fontWeight: FontWeight.w700))),
-            ]),
-          ),
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +85,7 @@ class _AnaEkranState extends State<AnaEkran> {
         ]),
       ),
       const GorevKarti(),
+      const HaftalikKarti(),
       const Baslik('Bir güne yolculuk'),
       TextField(
         key: const Key('tarihKutusu'),
@@ -125,10 +110,14 @@ class _AnaEkranState extends State<AnaEkran> {
         ),
       ),
       const SizedBox(height: 6),
-      Row(children: [
-        kisayol('Zaman Tüneli', Icons.timeline, kYesil, const ZamanTuneli()),
-        kisayol('Hikâyeler', Icons.movie_filter, kMor, const HikayeSayfasi()),
-        kisayol('Yarışma', Icons.emoji_events, kBakir, const YarismaOyunu()),
+      const Izgara([
+        ('Zaman Tüneli', 'Büyük olaylar', Icons.timeline, kYesil,
+            ZamanTuneli()),
+        ('Hikâyeler', 'Canlandırmalar', Icons.movie_filter, kMor,
+            HikayeSayfasi()),
+        ('Yarışma', '10 soruluk tur', Icons.emoji_events, kBakir,
+            YarismaOyunu()),
+        ('Harita', 'Yolları izle', Icons.map, kMurekkep, HaritaSayfasi()),
       ]),
     ]);
   }

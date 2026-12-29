@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'durum.dart';
+import 'efekt.dart';
 import 'ortak.dart';
 
 /// Her adımda ilk seçenek tarihte verilen karardır; ekranda karıştırılır.
@@ -87,10 +88,14 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
   int adim = 0, ayni = 0;
   String? secim;
 
-  void sec(String y) => setState(() {
-        secim = y;
-        if (y == s.adimlar[adim].secenekler.first) ayni++;
-      });
+  void sec(String y) {
+    final bildi = y == s.adimlar[adim].secenekler.first;
+    cevapSesi(context, bildi);
+    setState(() {
+      secim = y;
+      if (bildi) ayni++;
+    });
+  }
 
   void ilerle() {
     setState(() {
@@ -111,7 +116,7 @@ class _SenaryoSayfasiState extends State<SenaryoSayfasi> {
       appBar: AppBar(title: Text(s.ad)),
       body: Govde(cocuklar: [
         if (bitti) ...[
-          Icon(s.ikon, size: 90, color: kAltin),
+          Kutlama(ikon: s.ikon, basari: ayni > 1),
           Text('$ayni / ${s.adimlar.length} kararın tarihle aynı',
               textAlign: TextAlign.center,
               style:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'basarimlar.dart';
+import 'aile.dart';
 import 'durum.dart';
 import 'ebeveyn.dart';
 import 'gizlilik.dart';
@@ -78,6 +79,13 @@ class ProfilEkrani extends StatelessWidget {
         ),
       const Baslik('Aile'),
       Satir(
+        baslik: 'Aile Tablosu',
+        alt: 'Bu cihazdaki profillerin puan yarışı',
+        ikon: Icons.leaderboard,
+        renk: kAltin,
+        onTap: () => git(context, const AileSayfasi()),
+      ),
+      Satir(
         baslik: 'Ebeveyn bölümü',
         alt: 'Süre sınırı, profiller, ilerleme',
         ikon: Icons.family_restroom,
@@ -85,7 +93,8 @@ class ProfilEkrani extends StatelessWidget {
         onTap: () => git(context, const EbeveynSayfasi()),
       ),
       const Baslik('Kaydettiklerim'),
-      if (d.favoriler.isEmpty)
+      // ':' içeren kayıtlar damga ve haftalık rozettir.
+      if (d.favoriler.every((f) => f.contains(':')))
         const Text('Olay ve kişilerdeki yer imi simgesine dokunarak kaydet.',
             style: TextStyle(color: kSoluk)),
       for (final o in olaylar.where((o) => d.favoriler.contains(o.baslik)))
@@ -93,6 +102,14 @@ class ProfilEkrani extends StatelessWidget {
       for (final k in kisiler.where((k) => d.favoriler.contains(k.ad)))
         KisiSatiri(kisi: k),
       const Baslik('Uygulama'),
+      Kart(
+        child: Row(children: [
+          const Icon(Icons.volume_up, color: kYesil),
+          const SizedBox(width: 14),
+          const Expanded(child: Text('Ses efektleri')),
+          Switch(value: d.sesli, onChanged: d.sesSec),
+        ]),
+      ),
       Satir(
         baslik: 'Gizlilik',
         alt: 'Hangi bilgiler nerede saklanır?',

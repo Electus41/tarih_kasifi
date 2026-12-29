@@ -17,6 +17,63 @@ const bolgeler = <String, List<String>>{
   'Güneydoğu Anadolu': ['Adıyaman', 'Batman', 'Diyarbakır', 'Gaziantep', 'Kilis', 'Mardin', 'Siirt', 'Şanlıurfa', 'Şırnak'],
 };
 
+/// [gosterilen] iller bölge başlıkları altında eşit kutularla dizilir.
+List<Widget> bolgeKutulari(Iterable<String> gosterilen,
+    {required void Function(String il) onTap,
+    bool Function(String il)? secili}) {
+  final izin = gosterilen.toSet();
+  return [
+    for (final b in bolgeler.entries)
+      if (b.value.any(izin.contains)) ...[
+        Baslik(secili == null
+            ? b.key
+            : '${b.key}  ${b.value.where(secili).length}/${b.value.length}'),
+        GridView.count(
+          padding: EdgeInsets.zero,
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 2.2,
+          children: [
+            for (final il in b.value.where(izin.contains))
+              _IlKutusu(il, secili?.call(il) ?? false, () => onTap(il)),
+          ],
+        ),
+      ],
+  ];
+}
+
+class _IlKutusu extends StatelessWidget {
+  const _IlKutusu(this.il, this.secili, this.onTap);
+  final String il;
+  final bool secili;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: secili ? kBakir : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(secili ? '✓ $il' : il,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: secili ? Colors.white : kMurekkep)),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 /// Damgalar favorilerle birlikte, yalnızca bu cihazda saklanır.
 int damgaSayisi(Durum d) =>
     d.favoriler.where((f) => f.startsWith(_on)).length;
@@ -40,44 +97,12 @@ class PasaportSayfasi extends StatelessWidget {
         const SizedBox(height: 8),
         const Text('Bir ilde müze gezdiğinde ile dokun ve damganı bas.',
             textAlign: TextAlign.center, style: TextStyle(color: kSoluk)),
-        for (final b in bolgeler.entries) ...[
-          Baslik(
-              '${b.key}  ${b.value.where((il) => d.favoriler.contains('$_on$il')).length}/${b.value.length}'),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.2,
-            children: [for (final il in b.value) kutu(context, d, il)],
-          ),
-        ],
-      ]),
-    );
-  }
-
-  Widget kutu(BuildContext context, Durum d, String il) {
-    final damgali = d.favoriler.contains('$_on$il');
-    return Material(
-      color: damgali ? kBakir : Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => dokun(context, d, il),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(damgali ? '✓ $il' : il,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: damgali ? Colors.white : kMurekkep)),
-            ),
-          ),
+        ...bolgeKutulari(
+          iller,
+          secili: (il) => d.favoriler.contains('$_on$il'),
+          onTap: (il) => dokun(context, d, il),
         ),
-      ),
+      ]),
     );
   }
 

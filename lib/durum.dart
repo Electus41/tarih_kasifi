@@ -82,7 +82,7 @@ class Profil {
 }
 
 class Durum extends ChangeNotifier {
-  bool hazir = false, tanitildi = false;
+  bool hazir = false, tanitildi = false, sesli = true;
   final profiller = <Profil>[];
   int sira = 0;
 
@@ -123,6 +123,7 @@ class Durum extends ChangeNotifier {
     pin = k.getString('pin') ?? '';
     tanitildi = k.getBool('tanitildi') ?? false;
     sinir = k.getInt('sinir') ?? 0;
+    sesli = k.getBool('ses') ?? true;
     final metin = k.getString('profiller');
     if (metin != null) {
       profiller.addAll([
@@ -183,6 +184,7 @@ class Durum extends ChangeNotifier {
     pin = '';
     sinir = 0;
     tanitildi = false;
+    sesli = true;
     notifyListeners();
   }
 
@@ -211,6 +213,12 @@ class Durum extends ChangeNotifier {
     final p = aktif!;
     p.ekSaniye = p.saniye - sinir * 60 + dakika * 60;
     _degisti();
+  }
+
+  void sesSec(bool acik) {
+    sesli = acik;
+    _kayit?.setBool('ses', acik);
+    notifyListeners();
   }
 
   void sinirSec(int dakika) {

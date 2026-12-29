@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'durum.dart';
+import 'efekt.dart';
 import 'ortak.dart';
 import 'oyun_veri.dart';
 import 'veri.dart';
@@ -132,6 +133,7 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
       secim = y;
       if (y == s.dogru) dogru++;
     });
+    cevapSesi(context, y == s.dogru);
     if (y == s.dogru) d.puanEkle(5);
   }
 
@@ -152,6 +154,7 @@ class _BolumSayfasiState extends State<BolumSayfasi> {
     if (no >= liste.length) {
       final y = max(0, dogru - 3);
       return _sayfa(baslik, [
+        if (y > 0) const Kutlama(),
         const SizedBox(height: 30),
         Center(child: _yildizlar(y, 64)),
         const SizedBox(height: 12),

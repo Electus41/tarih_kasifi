@@ -31,14 +31,10 @@ class _MuzeEkraniState extends State<MuzeEkrani> {
               prefixIcon: Icon(Icons.search), hintText: 'İl ara'),
           onChanged: (v) => setState(() => q = kucuk(v.trim())),
         ),
-        const SizedBox(height: 12),
-        for (final il in iller.where((il) => kucuk(il).contains(q)))
-          Satir(
-            baslik: il,
-            alt: 'Müzeleri gör',
-            ikon: Icons.location_city,
-            onTap: () => git(context, IlSayfasi(il: il)),
-          ),
+        ...bolgeKutulari(
+          iller.where((il) => kucuk(il).contains(q)),
+          onTap: (il) => git(context, IlSayfasi(il: il)),
+        ),
       ]);
 }
 
