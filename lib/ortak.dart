@@ -181,3 +181,59 @@ class Baslik extends StatelessWidget {
 
 void git(BuildContext context, Widget sayfa) =>
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => sayfa));
+
+typedef Kutu = (String, String, IconData, Color, Widget);
+
+/// Aynı boyda renkli kutular, iki sütun.
+class Izgara extends StatelessWidget {
+  const Izgara(this.kutular, {super.key});
+  final List<Kutu> kutular;
+
+  @override
+  Widget build(BuildContext context) => GridView(
+      padding: EdgeInsets.zero,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisExtent: 168,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10),
+      children: [
+        for (final (ad, alt, ikon, renk, hedef) in kutular)
+          Material(
+            color: renk,
+            borderRadius: BorderRadius.circular(20),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => git(context, hedef),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(ikon, size: 40, color: Colors.white),
+                      const SizedBox(height: 8),
+                      Text(ad,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 4),
+                      Flexible(
+                        child: Text(alt,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12)),
+                      ),
+                    ]),
+              ),
+            ),
+          ),
+      ],
+    );
+}

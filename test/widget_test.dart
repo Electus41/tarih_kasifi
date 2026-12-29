@@ -12,6 +12,7 @@ import 'package:tarih_kasifi/main.dart';
 import 'package:tarih_kasifi/gorev.dart';
 import 'package:tarih_kasifi/harita.dart';
 import 'package:tarih_kasifi/karar.dart';
+import 'package:tarih_kasifi/pasaport.dart';
 import 'package:tarih_kasifi/serit.dart';
 import 'package:tarih_kasifi/koleksiyon.dart';
 import 'package:tarih_kasifi/ses.dart';
@@ -527,5 +528,22 @@ void main() {
     for (var i = 1; i < serit.length; i++) {
       expect(serit[i].yil, greaterThan(serit[i - 1].yil));
     }
+  });
+
+  test('pasaport bölgeleri 81 ili birer kez içerir', () {
+    final hepsi = bolgeler.values.expand((b) => b).toList();
+    expect(hepsi.length, 81);
+    expect(hepsi.toSet(), iller.toSet());
+  });
+
+  testWidgets('keşfet araması haritadaki yeri açar', (tester) async {
+    await ac(tester, ['Keşfet']);
+    await tester.enterText(
+        find.byKey(const Key('aramaKutusu')), 'göbeklitepe');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Göbeklitepe • Çok eski bir yapı'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tarih Haritası'), findsOneWidget);
+    expect(find.text('Göbeklitepe • Çok eski bir yapı'), findsOneWidget);
   });
 }

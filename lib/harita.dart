@@ -61,14 +61,15 @@ Offset konum(double enlem, double boylam) => Offset(
     (42.4 - enlem) / 6.7 * (_boyut.height - 40) + 16);
 
 class HaritaSayfasi extends StatefulWidget {
-  const HaritaSayfasi({super.key});
+  const HaritaSayfasi({super.key, this.ilkYer});
+  final Yer? ilkYer;
 
   @override
   State<HaritaSayfasi> createState() => _HaritaSayfasiState();
 }
 
 class _HaritaSayfasiState extends State<HaritaSayfasi> {
-  Yer? secili;
+  late Yer? secili = widget.ilkYer;
   int? yol;
 
   List<Offset> noktalar(int i) => [

@@ -9,6 +9,8 @@ import 'kisiler.dart';
 import 'kissa.dart';
 import 'harita.dart';
 import 'serit.dart';
+import 'muze_servisi.dart';
+import 'muzeler.dart';
 
 class KesfetEkrani extends StatefulWidget {
   const KesfetEkrani({super.key});
@@ -19,6 +21,19 @@ class KesfetEkrani extends StatefulWidget {
 
 class _KesfetEkraniState extends State<KesfetEkrani> {
   String q = '';
+  Map<String, OnayliListe> resmi = {};
+  bool istendi = false;
+
+  void ara(String v) {
+    setState(() => q = kucuk(v.trim()));
+    if (q.isEmpty || istendi) return;
+    istendi = true;
+    onayliGetir().then((l) {
+      if (mounted) setState(() => resmi = l);
+    }).catchError((Object _) {
+      istendi = false;
+    });
+  }
 
   bool uyar(String s) => kucuk(s).contains(q);
 
@@ -29,37 +44,49 @@ class _KesfetEkraniState extends State<KesfetEkrani> {
           key: const Key('aramaKutusu'),
           decoration: const InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Olay, kişi, kıssa veya müze ara'),
-          onChanged: (v) => setState(() => q = kucuk(v.trim())),
+              hintText: 'Olay, kişi, yer, hikâye veya müze ara'),
+          onChanged: ara,
         ),
         const SizedBox(height: 14),
         if (q.isEmpty) ...bolumler(context) else ...sonuclar(context),
       ]);
 
   List<Widget> bolumler(BuildContext context) => [
-        for (final (ad, alt, ikon, renk, Widget hedef) in [
+        const Baslik('Zaman ve mekân'),
+        Izgara([
           ('Tarihte Bu Gün', 'Dilediğin güne git', Icons.today, kBakir,
               GunSayfasi(tarih: DateTime.now())),
-          ('Tarih Haritası', 'Yerlere dokun, yolları izle', Icons.map,
-              kYesil, const HaritaSayfasi()),
-          ('Zaman Şeridi', 'Bizde ve dünyada aynı yıllar', Icons.view_timeline,
-              kBakir, const SeritSayfasi()),
+          ('Tarih Haritası', 'Yerlere dokun, yolları izle', Icons.map, kYesil,
+              const HaritaSayfasi()),
           ('Zaman Tüneli', 'Çağlara göre büyük olaylar', Icons.timeline,
-              kYesil, const ZamanTuneli()),
-          ('İz Bırakanlar', 'Hükümdarlar, bilginler, sanatçılar',
-              Icons.groups, kMurekkep, const KisilerSayfasi()),
+              kMor, const ZamanTuneli()),
+          ('Zaman Şeridi', 'Bizde ve dünyada aynı yıllar', Icons.view_timeline,
+              kMurekkep, const SeritSayfasi()),
+        ]),
+        const Baslik('İnsanlar ve anlatılar'),
+        const Izgara([
+          ('İz Bırakanlar', 'Hükümdarlar, bilginler, sanatçılar', Icons.groups,
+              kMurekkep, KisilerSayfasi()),
           ('Kıssalar', 'Gençlere ders veren anlatılar', Icons.menu_book,
-              kAltin, const KissaSayfasi()),
+              kBakir, KissaSayfasi()),
           ('Canlı Hikâyeler', 'Sahne sahne canlandırmalar',
-              Icons.movie_filter, kMor, const HikayeSayfasi()),
-        ])
-          Satir(
-              baslik: ad,
-              alt: alt,
-              ikon: ikon,
-              renk: renk,
-              onTap: () => git(context, hedef)),
+              Icons.movie_filter, kMor, HikayeSayfasi()),
+        ]),
       ];
+
+  /// İl → müze adları; uygulamadaki kısa liste ve resmî liste birlikte.
+  Map<String, List<String>> get tumMuzeler {
+    final hepsi = {
+      for (final e in muzeler.entries) e.key: [...e.value]
+    };
+    for (final e in resmi.entries) {
+      final adlar = hepsi.putIfAbsent(e.key, () => []);
+      for (final m in e.value.muzeler) {
+        if (!adlar.any((a) => ayniMuze(a, m.ad, e.key))) adlar.add(m.ad);
+      }
+    }
+    return hepsi;
+  }
 
   List<Widget> sonuclar(BuildContext context) {
     final sonuc = <Widget>[
@@ -67,14 +94,37 @@ class _KesfetEkraniState extends State<KesfetEkrani> {
         OlayKarti(olay: o),
       for (final k in kisiler.where((k) => uyar('${k.ad} ${k.hayat}')))
         KisiSatiri(kisi: k),
+      for (final y
+          in yerler.where((y) => uyar('${y.ad} ${y.baslik} ${y.bilgi}')))
+        Satir(
+            baslik: '${y.ad} • ${y.baslik}',
+            alt: 'Haritada gör',
+            ikon: Icons.map,
+            onTap: () => git(context, HaritaSayfasi(ilkYer: y))),
+      for (final h in hikayeler.where((h) => uyar('${h.baslik} ${h.ozet}')))
+        Satir(
+            baslik: h.baslik,
+            alt: 'Canlı hikâye',
+            ikon: Icons.movie_filter,
+            renk: kMor,
+            onTap: () => git(context, HikayeOynat(hikaye: h))),
       for (final k in kissalar.where((k) => uyar('${k.baslik} ${k.metin}')))
         KissaSatiri(kissa: k),
-      for (final il in muzeler.entries)
+      for (final il in tumMuzeler.entries)
         for (final m in il.value)
           if (uyar('${il.key} $m'))
-            Satir(baslik: m, alt: il.key, ikon: Icons.account_balance),
+            Satir(
+                baslik: m,
+                alt: il.key,
+                ikon: Icons.account_balance,
+                onTap: () => git(context, IlSayfasi(il: il.key))),
     ];
-    return sonuc.isEmpty ? [const Text('Sonuç bulunamadı.')] : sonuc;
+    if (sonuc.isEmpty) return [const Text('Sonuç bulunamadı.')];
+    return [
+      Text('${sonuc.length} sonuç', style: const TextStyle(color: kSoluk)),
+      const SizedBox(height: 8),
+      ...sonuc.take(60),
+    ];
   }
 }
 

@@ -13,7 +13,7 @@ class OyunEkrani extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Govde(cocuklar: [
         const Baslik('Oyunlar'),
-        for (final (ad, alt, ikon, renk, Widget hedef) in const [
+        Izgara(const [
           ('Zaman Yolculuğu', '12 durak, yıldız topla, çağları aç',
               Icons.rocket_launch, kMor, YolculukSayfasi()),
           ('Kararı Sen Ver', 'Tarihin yerine sen seç', Icons.alt_route,
@@ -28,33 +28,9 @@ class OyunEkrani extends StatelessWidget {
               Icons.style, kBakir, KronolojiOyunu()),
           ('Düello', 'Aynı telefonda iki kişi yarış', Icons.sports_kabaddi,
               kMurekkep, DuelloOyunu()),
-        ])
-          Kart(
-            renk: renk,
-            onTap: () => git(context, hedef),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(children: [
-                Icon(ikon, size: 44, color: Colors.white),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(ad,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900)),
-                        Text(alt,
-                            style: const TextStyle(color: Colors.white)),
-                      ]),
-                ),
-              ]),
-            ),
-          ),
+        ]),
         const Baslik('Hızlı oyunlar'),
-        for (final (ad, alt, ikon, renk, Widget hedef) in const [
+        Izgara(const [
           ('Bilgi Yarışması', '10 soruluk tur', Icons.emoji_events, kBakir,
               YarismaOyunu()),
           ('Hangi Yıl?', 'Olayın yılını bul', Icons.event, kYesil, YilOyunu()),
@@ -64,13 +40,7 @@ class OyunEkrani extends StatelessWidget {
               EslestirmeOyunu()),
           ('Kelime Kur', 'Harflerden kelimeyi bul', Icons.abc, kAltin,
               KelimeOyunu()),
-        ])
-          Satir(
-              baslik: ad,
-              alt: alt,
-              ikon: ikon,
-              renk: renk,
-              onTap: () => git(context, hedef)),
+        ]),
       ]);
 }
 
